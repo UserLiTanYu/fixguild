@@ -46,6 +46,10 @@ springdoc:
       display-name: 账号权限
       paths-to-match: /**
       packages-to-scan: com.fixguild.account.controller
+    - group: core
+      display-name: 工单核心
+      paths-to-match: /**
+      packages-to-scan: com.fixguild.core.controller
     - group: web
       display-name: 公共接口
       paths-to-match: /**

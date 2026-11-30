@@ -309,7 +309,7 @@ com.fixguild.common
 |---|---|---|
 | 平台端 | `platform` | `platform:tenant:page` |
 | 租户端 | `tenant` | `tenant:work-order:assign` |
-| 技师端 | `tech` | `tech:work-order:accept` |
+| 技师端 | `technician` | `technician:work-order:accept` |
 
 - 权限串**必须**与 URL 的资源和动作对应。
 - 权限串**必须**集中维护在 `sys_menu.perms`，禁止在代码里临时拼权限字符串。

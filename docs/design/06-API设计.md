@@ -101,7 +101,7 @@
 | 技师新增 | `POST /tenant/api/technician/create` | `tenant:technician:create` |
 | 技师编辑 | `POST /tenant/api/technician/update` | `tenant:technician:update` |
 | 技师启停 | `POST /tenant/api/technician/status` | `tenant:technician:status` |
-| 技师工作量 | `POST /tenant/api/technician/workload` | `tenant:technician:page` |
+| 技师工作量 | `POST /tenant/api/technician/workload` | `tenant:technician:workload` |
 | 客户分页 | `POST /tenant/api/customer/page` | `tenant:customer:page` |
 | 客户新增 | `POST /tenant/api/customer/create` | `tenant:customer:create` |
 | 客户编辑 | `POST /tenant/api/customer/update` | `tenant:customer:update` |
@@ -133,16 +133,16 @@
 
 | 功能 | 路径 | 权限 |
 |---|---|---|
-| 我的工单分页 | `POST /technician/api/work-order/page` | `tech:work-order:page` |
-| 工单详情 | `POST /technician/api/work-order/detail` | `tech:work-order:detail` |
-| 接单 | `POST /technician/api/work-order/accept` | `tech:work-order:accept` |
-| 拒单 | `POST /technician/api/work-order/reject` | `tech:work-order:reject` |
-| 开始 | `POST /technician/api/work-order/start` | `tech:work-order:start` |
-| 完工 | `POST /technician/api/work-order/complete` | `tech:work-order:complete` |
-| 上传附件 | `POST /technician/api/work-order/attachment` | `tech:work-order:attachment` |
-| 今日概览 | `POST /technician/api/work-order/today` | `tech:work-order:today` |
-| 通知分页 | `POST /technician/api/notification/page` | `tech:notification:page` |
-| 通知已读 | `POST /technician/api/notification/read` | `tech:notification:read` |
+| 我的工单分页 | `POST /technician/api/work-order/page` | `technician:work-order:page` |
+| 工单详情 | `POST /technician/api/work-order/detail` | `technician:work-order:detail` |
+| 接单 | `POST /technician/api/work-order/accept` | `technician:work-order:accept` |
+| 拒单 | `POST /technician/api/work-order/reject` | `technician:work-order:reject` |
+| 开始 | `POST /technician/api/work-order/start` | `technician:work-order:start` |
+| 完工 | `POST /technician/api/work-order/complete` | `technician:work-order:complete` |
+| 上传附件 | `POST /technician/api/work-order/attachment` | `technician:work-order:attachment` |
+| 今日概览 | `POST /technician/api/work-order/today` | `technician:work-order:today` |
+| 通知分页 | `POST /technician/api/notification/page` | `technician:notification:page` |
+| 通知已读 | `POST /technician/api/notification/read` | `technician:notification:read` |
 
 ## 7.6 公共接口
 

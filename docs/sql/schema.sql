@@ -307,6 +307,7 @@ CREATE TABLE IF NOT EXISTS `technician` (
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_uid` (`uid`),
     UNIQUE KEY `uk_tenant_technician_code` (`tenant_id`, `technician_code`),
+    UNIQUE KEY `uk_tenant_user` (`tenant_id`, `user_id`),
     KEY `idx_tenant_status` (`tenant_id`, `status`),
     KEY `idx_mobile_hash` (`mobile_hash`),
     KEY `idx_user` (`user_id`)
@@ -530,6 +531,19 @@ CREATE TABLE IF NOT EXISTS `work_order_command` (
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '请求幂等记录';
 
 -- -------------------------------------------------------------
+-- 20.1 工单号序列（M3 数据库临时方案，M5 迁移 Redis）
+-- -------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `work_order_seq` (
+    `id`            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+    `tenant_id`     VARCHAR(32)     NOT NULL COMMENT '租户编码',
+    `seq_date`      DATE            NOT NULL COMMENT '序列日期',
+    `current_value` INT             NOT NULL DEFAULT 0 COMMENT '当前序号',
+    `update_time`   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_tenant_date` (`tenant_id`, `seq_date`)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '工单号序列';
+
+-- -------------------------------------------------------------
 -- 21. MQ 消费幂等
 -- -------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `mq_consume_log` (
@@ -653,6 +667,6 @@ SET FOREIGN_KEY_CHECKS = 1;
 --    tenant:customer:page/create/update/detail
 --    tenant:equipment:page/create/update/detail
 --    tenant:work-order:page/create/detail/update/assign/cancel/confirm/reopen/log/attachment/export/statistics
---    tech:work-order:page/detail/accept/reject/start/complete/attachment/today
+--    technician:work-order:page/detail/accept/reject/start/complete/attachment/today
 -- 4. 插入字典：work_order_status、work_order_priority、work_order_source、technician_status
 -- =============================================================

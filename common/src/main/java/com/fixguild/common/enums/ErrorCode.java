@@ -20,6 +20,8 @@ public enum ErrorCode {
     SUCCESS(0, "success"),
     /** 参数错误 */
     BAD_REQUEST(400, "参数错误"),
+    /** 状态流转不合法 */
+    INVALID_STATUS_TRANSITION(400, "当前状态不允许该操作"),
     /** 未登录 */
     UNAUTHORIZED(401, "未登录"),
     /** 无权限 */

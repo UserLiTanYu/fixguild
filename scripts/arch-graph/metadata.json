@@ -1,0 +1,315 @@
+{
+  "projectName": "Fixguild · 匠盟",
+  "projectDesc": "多租户维保工单 SaaS 项目文件依赖与调用关系图谱",
+  "basePackage": "com.fixguild",
+  "modules": {
+    "web": {
+      "label": "web（启动与聚合）",
+      "order": 1,
+      "color": "#2563eb",
+      "bg": "#eff6ff",
+      "border": "#bfdbfe",
+      "desc": "应用启动入口、跨模块组件装配与公共基础接口（不写核心业务逻辑）",
+      "boundary": "允许依赖 common / account / core；禁止写核心业务逻辑"
+    },
+    "account": {
+      "label": "account（账号与权限）",
+      "order": 2,
+      "color": "#7c3aed",
+      "bg": "#f5f3ff",
+      "border": "#ddd6fe",
+      "desc": "平台端/租户端/技师端三端登录、租户管理、RBAC 用户/角色/菜单与权限加载",
+      "boundary": "仅允许依赖 common；禁止依赖 core / web"
+    },
+    "core": {
+      "label": "core（工单核心）",
+      "order": 3,
+      "color": "#059669",
+      "bg": "#ecfdf5",
+      "border": "#a7f3d0",
+      "desc": "工单状态机、派工、客户、设备、技师、附件与序列号等核心业务领域（M3 演进中）",
+      "boundary": "仅允许依赖 common；禁止依赖 account / web"
+    },
+    "common": {
+      "label": "common（公共基础设施）",
+      "order": 4,
+      "color": "#d97706",
+      "bg": "#fffbeb",
+      "border": "#fde68a",
+      "desc": "统一响应/分页/实体基类、全局异常处理、TraceId、Sa-Token 鉴权拦截、多租户上下文与 MyBatis-Flex 配置",
+      "boundary": "不依赖任何业务模块，只沉淀与业务无关的公共能力"
+    }
+  },
+  "packages": {
+    "com.fixguild.web": "Web 启动模块根包：Spring Boot 启动入口与组件/Mapper 扫描装配",
+    "com.fixguild.web.controller": "公共 Web 接口：健康检查探针与 Swagger 旧版路径兼容跳转",
+    "com.fixguild.account": "账号与租户模块根包：覆盖多端登录、租户管理与 RBAC 权限体系",
+    "com.fixguild.account.controller.common": "登录态公共接口：当前用户信息、权限菜单树、退出登录与修改密码",
+    "com.fixguild.account.controller.platform": "平台端控制器：平台管理员登录与租户分页/新增/编辑/详情/启停",
+    "com.fixguild.account.controller.technician": "技师端控制器：技师登录入口",
+    "com.fixguild.account.controller.tenant": "租户端控制器：租户登录及本租户内用户、角色、菜单管理接口",
+    "com.fixguild.account.service.auth": "认证鉴权服务接口：三端登录、登录日志记录与 RBAC 权限快照查询",
+    "com.fixguild.account.service.auth.impl": "认证鉴权服务实现：密码校验、锁定防护、Sa-Token 会话写入与 RBAC 链路查询",
+    "com.fixguild.account.service.common": "当前登录用户账号服务接口：自助改密等通用账号能力",
+    "com.fixguild.account.service.common.impl": "当前登录用户账号服务实现：旧密码校验、BCrypt 更新与失败计数清理",
+    "com.fixguild.account.service.platform": "平台端管理服务接口：平台租户生命周期管理",
+    "com.fixguild.account.service.platform.impl": "平台端管理服务实现：租户 CRUD、开户跨租户初始化管理员与手机号脱敏",
+    "com.fixguild.account.service.tenant": "租户端业务服务接口：新租户自动初始化、用户管理、角色与菜单绑定",
+    "com.fixguild.account.service.tenant.impl": "租户端业务服务实现：租户内用户/角色/菜单 CRUD、上限校验与防误删最后管理员",
+    "com.fixguild.account.security": "安全扩展组件：Sa-Token StpInterface 权限回调实现与登录失败防爆破锁定器",
+    "com.fixguild.account.support": "账号域辅助工具：BCrypt/初始密码/用户编码生成、菜单树构建与内置角色常量",
+    "com.fixguild.account.mapper": "账号域数据访问层（MyBatis-Flex BaseMapper）：租户/用户/角色/菜单/关联与登录日志表",
+    "com.fixguild.account.entity": "账号域数据库实体：映射 sys_tenant / sys_user / sys_role / sys_menu / sys_login_log 等表",
+    "com.fixguild.account.enums": "账号域枚举：数据权限范围（DataScope）、登录方式（LoginType）、菜单类型（MenuType）",
+    "com.fixguild.account.dto": "账号域内部传输对象：客户端 IP 与 User-Agent 等请求元信息",
+    "com.fixguild.account.param": "账号域接口入参：带 Jakarta Validation 校验规则的查询、创建、编辑、状态变更参数",
+    "com.fixguild.account.vo": "账号域接口出参：脱敏与字段裁剪后的视图对象，避免 Entity 直接暴露",
+    "com.fixguild.core": "工单核心模块根包：面向维保工单闭环、派工、客户、设备与技师管理",
+    "com.fixguild.core.entity": "工单核心域实体：客户、设备、技师、工单主表、派工单、操作日志、附件、序号与幂等指令表",
+    "com.fixguild.core.enums": "工单核心枚举与状态机：WorkOrderStatus 与 WorkOrderAction 统一约束合法状态流转",
+    "com.fixguild.core.mapper": "工单核心域数据访问层（MyBatis-Flex BaseMapper）：对应 9 张工单核心业务表",
+    "com.fixguild.core.controller": "工单核心域控制器（M3 持续扩展）",
+    "com.fixguild.core.service": "工单核心域服务层（M3 持续扩展）",
+    "com.fixguild.core.param": "工单核心域接口入参（M3 持续扩展）",
+    "com.fixguild.core.vo": "工单核心域接口出参（M3 持续扩展）",
+    "com.fixguild.common": "公共基础模块根包：被业务与启动模块共享的横切基础设施",
+    "com.fixguild.common.annotation": "通用注解：如 @IgnoreTenant（临时关闭多租户自动 SQL 过滤）",
+    "com.fixguild.common.aspect": "通用 AOP 切面：拦截 @IgnoreTenant 并在执行前后安全切换与恢复租户忽略标记",
+    "com.fixguild.common.auth": "鉴权上下文与常量：LoginContext 线程变量、LoginUser 快照、白名单与会话常量",
+    "com.fixguild.common.config": "框架全局配置：Sa-Token 拦截链注册、MyBatis-Flex 方言/SQL 审计/监听器、OpenAPI 鉴权头",
+    "com.fixguild.common.domain": "公共模型基类：统一响应 CommonResponse、分页 PageParam/PageResult、实体基类 BaseEntity/TenantEntity",
+    "com.fixguild.common.enums": "公共枚举：客户端标识 ClientCode、启停状态 EnableStatus、是否标记 YesNo、统一错误码 ErrorCode",
+    "com.fixguild.common.exception": "统一异常体系：BusinessException 业务异常与 GlobalExceptionHandler 全局异常转换器",
+    "com.fixguild.common.filter": "Servlet 过滤器：TraceIdFilter 为全链路注入 MDC traceId 与 X-Trace-Id 响应头",
+    "com.fixguild.common.interceptor": "Spring MVC 拦截器：SaTokenAuthInterceptor 校验登录态、端匹配、写入租户/用户上下文并续期",
+    "com.fixguild.common.listener": "MyBatis-Flex 实体监听器：AuditFieldListener 自动填充创建/更新人及时间戳与逻辑删除默认值",
+    "com.fixguild.common.tenant": "多租户基础设施：TenantContext 线程上下文与 MyTenantFactory 自动拼接 tenant_id 条件"
+  },
+  "fileOverrides": {},
+  "coreSpecialClasses": [
+    "com.fixguild.core.enums.WorkOrderStatus",
+    "com.fixguild.core.enums.WorkOrderAction",
+    "com.fixguild.common.auth.LoginContext",
+    "com.fixguild.common.auth.AuthWhitelist",
+    "com.fixguild.common.tenant.TenantContext",
+    "com.fixguild.common.tenant.MyTenantFactory",
+    "com.fixguild.common.listener.AuditFieldListener",
+    "com.fixguild.common.aspect.IgnoreTenantAspect",
+    "com.fixguild.common.annotation.IgnoreTenant",
+    "com.fixguild.common.exception.GlobalExceptionHandler",
+    "com.fixguild.common.filter.TraceIdFilter",
+    "com.fixguild.common.interceptor.SaTokenAuthInterceptor",
+    "com.fixguild.common.config.SaTokenConfig",
+    "com.fixguild.common.config.MyBatisFlexConfig",
+    "com.fixguild.common.config.OpenApiConfig"
+  ],
+  "runtimeEdges": [
+    {
+      "source": "com.fixguild.web.WebApplication",
+      "target": "com.fixguild.common.filter.TraceIdFilter",
+      "kind": "runtime",
+      "shortLabel": "注册请求过滤器",
+      "label": "Spring Boot 装配最高优先级 TraceIdFilter"
+    },
+    {
+      "source": "com.fixguild.web.WebApplication",
+      "target": "com.fixguild.common.config.SaTokenConfig",
+      "kind": "runtime",
+      "shortLabel": "装配 Sa-Token",
+      "label": "Spring 扫描装配 Sa-Token 拦截链"
+    },
+    {
+      "source": "com.fixguild.web.WebApplication",
+      "target": "com.fixguild.common.config.MyBatisFlexConfig",
+      "kind": "runtime",
+      "shortLabel": "装配 MyBatis-Flex",
+      "label": "Spring 扫描装配 MyBatis-Flex 与 @MapperScan"
+    },
+    {
+      "source": "com.fixguild.web.WebApplication",
+      "target": "com.fixguild.common.config.OpenApiConfig",
+      "kind": "runtime",
+      "shortLabel": "装配 OpenAPI",
+      "label": "Spring 扫描装配 springdoc 文档与鉴权头定义"
+    },
+    {
+      "source": "com.fixguild.common.filter.TraceIdFilter",
+      "target": "com.fixguild.common.interceptor.SaTokenAuthInterceptor",
+      "kind": "runtime",
+      "shortLabel": "透传 traceId",
+      "label": "Filter 链透传 traceId 后进入 MVC 鉴权拦截"
+    },
+    {
+      "source": "com.fixguild.common.config.SaTokenConfig",
+      "target": "com.fixguild.common.interceptor.SaTokenAuthInterceptor",
+      "kind": "runtime",
+      "shortLabel": "注册鉴权拦截器",
+      "label": "构造注入并注册为 order=0 鉴权与租户上下文拦截器"
+    },
+    {
+      "source": "com.fixguild.common.config.SaTokenConfig",
+      "target": "com.fixguild.account.security.StpInterfaceImpl",
+      "kind": "runtime",
+      "shortLabel": "权限校验回调",
+      "label": "order=1 SaInterceptor 校验 @SaCheckPermission 时回调权限加载"
+    },
+    {
+      "source": "com.fixguild.common.interceptor.SaTokenAuthInterceptor",
+      "target": "com.fixguild.common.auth.LoginUser",
+      "kind": "runtime",
+      "shortLabel": "构造登录快照",
+      "label": "解析 TokenSession 构造 LoginUser 写入 LoginContext"
+    },
+    {
+      "source": "com.fixguild.common.interceptor.SaTokenAuthInterceptor",
+      "target": "com.fixguild.common.auth.AuthConstants",
+      "kind": "runtime",
+      "shortLabel": "读取会话键常量",
+      "label": "读取请求头、Session 键、MDC 键与续期阈值常量"
+    },
+    {
+      "source": "com.fixguild.common.config.MyBatisFlexConfig",
+      "target": "com.fixguild.common.listener.AuditFieldListener",
+      "kind": "runtime",
+      "shortLabel": "注册审计监听器",
+      "label": "构造注入并注册为全局 Insert / Update 审计字段监听器"
+    },
+    {
+      "source": "com.fixguild.common.config.MyBatisFlexConfig",
+      "target": "com.fixguild.common.tenant.MyTenantFactory",
+      "kind": "runtime",
+      "shortLabel": "装配多租户工厂",
+      "label": "MyBatis-Flex 自动装配 TenantFactory，对租户表 SQL 自动拼接 tenant_id"
+    },
+    {
+      "source": "com.fixguild.common.tenant.MyTenantFactory",
+      "target": "com.fixguild.common.tenant.TenantContext",
+      "kind": "runtime",
+      "shortLabel": "读取当前租户",
+      "label": "MyBatis-Flex 执行 SQL 前动态读取当前线程租户 ID"
+    },
+    {
+      "source": "com.fixguild.common.aspect.IgnoreTenantAspect",
+      "target": "com.fixguild.common.annotation.IgnoreTenant",
+      "kind": "aop",
+      "shortLabel": "切点监听注解",
+      "label": "AOP 环绕切点监听 @IgnoreTenant"
+    },
+    {
+      "source": "com.fixguild.common.exception.GlobalExceptionHandler",
+      "target": "com.fixguild.common.exception.BusinessException",
+      "kind": "runtime",
+      "shortLabel": "捕获业务异常",
+      "label": "全局拦截 BusinessException 与 Sa-Token/校验异常"
+    },
+    {
+      "source": "com.fixguild.common.exception.GlobalExceptionHandler",
+      "target": "com.fixguild.common.domain.CommonResponse",
+      "kind": "runtime",
+      "shortLabel": "包装统一响应",
+      "label": "所有异常统一转换为 HTTP 200 的 CommonResponse 失败体"
+    },
+    {
+      "source": "com.fixguild.common.exception.GlobalExceptionHandler",
+      "target": "com.fixguild.common.enums.ErrorCode",
+      "kind": "runtime",
+      "shortLabel": "映射错误码",
+      "label": "按异常类型映射 400 / 401 / 403 / 404 / 409 / 500 统一业务码"
+    }
+  ],
+  "runtimeStages": [
+    { "id": 1, "key": "boot",        "title": "① 启动与配置",       "desc": "应用入口与框架装配",       "color": "#1d4ed8", "bg": "#eff6ff", "border": "#bfdbfe" },
+    { "id": 2, "key": "ingress",     "title": "② 过滤拦截与上下文", "desc": "TraceId、登录态与线程变量", "color": "#d97706", "bg": "#fffbeb", "border": "#fde68a" },
+    { "id": 3, "key": "security",    "title": "③ 权限回调与安全",   "desc": "RBAC 回调与防爆破锁定",     "color": "#be123c", "bg": "#fff1f2", "border": "#fecdd3" },
+    { "id": 4, "key": "controller",  "title": "④ HTTP 控制器入口",  "desc": "全部对外 API 路由入口",     "color": "#2563eb", "bg": "#eff6ff", "border": "#bfdbfe" },
+    { "id": 5, "key": "service",     "title": "⑤ 业务服务接口",     "desc": "领域服务契约定义",         "color": "#7c3aed", "bg": "#f5f3ff", "border": "#ddd6fe" },
+    { "id": 6, "key": "serviceImpl", "title": "⑥ 业务实现与 AOP",   "desc": "事务、@IgnoreTenant 与工具","color": "#6d28d9", "bg": "#faf5ff", "border": "#e9d5ff" },
+    { "id": 7, "key": "persistence", "title": "⑦ 数据访问与 ORM",   "desc": "Mapper、多租户与审计填充", "color": "#059669", "bg": "#ecfdf5", "border": "#a7f3d0" },
+    { "id": 8, "key": "response",    "title": "⑧ 全局异常与响应",   "desc": "统一异常处理与返回体封装", "color": "#475569", "bg": "#f8fafc", "border": "#cbd5e1" }
+  ],
+  "domains": [
+    {
+      "id": "auth-login",
+      "title": "三端登录与登录审计链路",
+      "desc": "平台端、租户端、技师端统一委托 LoginService 完成租户校验、防爆破锁定检查、BCrypt 校验、Sa-Token 会话写入与独立事务登录日志落库。",
+      "seeds": [
+        "com.fixguild.account.controller.platform.PlatformLoginController",
+        "com.fixguild.account.controller.tenant.TenantLoginController",
+        "com.fixguild.account.controller.technician.TechnicianLoginController",
+        "com.fixguild.account.service.auth.LoginService",
+        "com.fixguild.account.service.auth.impl.LoginServiceImpl",
+        "com.fixguild.account.service.auth.LoginRecordService",
+        "com.fixguild.account.service.auth.impl.LoginRecordServiceImpl",
+        "com.fixguild.account.security.LoginAttemptGuard",
+        "com.fixguild.account.support.AccountCredentialGenerator"
+      ],
+      "includeDirectMappers": true,
+      "includeDirectEntities": false
+    },
+    {
+      "id": "current-user-rbac",
+      "title": "当前用户与 RBAC 鉴权加载链路",
+      "desc": "既服务前端查询当前用户信息/权限菜单树/修改密码，也承接 Sa-Token 鉴权拦截器对 StpInterfaceImpl 的实时角色与权限码回调。",
+      "seeds": [
+        "com.fixguild.account.controller.common.CurrentUserController",
+        "com.fixguild.account.security.StpInterfaceImpl",
+        "com.fixguild.account.service.auth.AuthService",
+        "com.fixguild.account.service.auth.impl.AuthServiceImpl",
+        "com.fixguild.account.service.common.CurrentUserService",
+        "com.fixguild.account.service.common.impl.CurrentUserServiceImpl",
+        "com.fixguild.account.support.MenuTreeBuilder",
+        "com.fixguild.account.security.LoginAttemptGuard",
+        "com.fixguild.account.support.AccountCredentialGenerator"
+      ],
+      "includeDirectMappers": true,
+      "includeDirectEntities": false
+    },
+    {
+      "id": "platform-tenant",
+      "title": "平台端租户管理与新租户自动初始化链路",
+      "desc": "平台管理员管理租户生命周期；新增租户时通过 @IgnoreTenant 跨租户创建初始管理员，并同事务调用 TenantProvisionService 初始化默认管理员角色与租户端菜单权限。",
+      "seeds": [
+        "com.fixguild.account.controller.platform.PlatformTenantController",
+        "com.fixguild.account.service.platform.PlatformTenantService",
+        "com.fixguild.account.service.platform.impl.PlatformTenantServiceImpl",
+        "com.fixguild.account.service.tenant.TenantProvisionService",
+        "com.fixguild.account.service.tenant.impl.TenantProvisionServiceImpl",
+        "com.fixguild.common.aspect.IgnoreTenantAspect",
+        "com.fixguild.account.support.AccountCredentialGenerator"
+      ],
+      "includeDirectMappers": true,
+      "includeDirectEntities": false
+    },
+    {
+      "id": "tenant-rbac",
+      "title": "租户端用户、角色与菜单管理链路",
+      "desc": "租户管理员在本租户隔离范围内维护用户、角色与菜单授权；包含用户上限校验、禁止删除最后一个管理员、停用/删号即时踢下线等安全保护。",
+      "seeds": [
+        "com.fixguild.account.controller.tenant.TenantUserController",
+        "com.fixguild.account.controller.tenant.TenantRoleController",
+        "com.fixguild.account.controller.tenant.TenantMenuController",
+        "com.fixguild.account.service.tenant.TenantUserService",
+        "com.fixguild.account.service.tenant.impl.TenantUserServiceImpl",
+        "com.fixguild.account.service.tenant.TenantRoleService",
+        "com.fixguild.account.service.tenant.impl.TenantRoleServiceImpl",
+        "com.fixguild.account.service.tenant.TenantMenuService",
+        "com.fixguild.account.service.tenant.impl.TenantMenuServiceImpl",
+        "com.fixguild.account.support.MenuTreeBuilder",
+        "com.fixguild.account.security.LoginAttemptGuard",
+        "com.fixguild.account.support.AccountCredentialGenerator"
+      ],
+      "includeDirectMappers": true,
+      "includeDirectEntities": false
+    },
+    {
+      "id": "core-workorder",
+      "title": "工单核心领域模型与状态机（core 模块）",
+      "desc": "M3 工单核心基础骨架：包含 WorkOrderStatus 与 WorkOrderAction 状态机枚举及 9 张核心业务表的 Mapper → Entity 映射（后续新增 Controller/Service 后重跑脚本即自动纳入）。",
+      "packagePrefixes": [
+        "com.fixguild.core"
+      ],
+      "includeDirectMappers": true,
+      "includeDirectEntities": true
+    }
+  ]
+}

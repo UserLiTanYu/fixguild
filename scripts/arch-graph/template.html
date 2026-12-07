@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>__PAGE_TITLE__</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-dots: #dce3ee;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --node-bg: #ffffff;
+      --node-border: #cbd5e1;
+      --lane-opacity: 0.55;
+      --edge-uses: #94a3b8;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-dots: #1e293b;
+      --surface: #111827;
+      --surface-muted: #1e293b;
+      --surface-hover: #334155;
+      --border: #1f2937;
+      --border-strong: #374151;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.22);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+      --node-bg: #172033;
+      --node-border: #334155;
+      --lane-opacity: 0.16;
+      --edge-uses: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      font-size: 13px;
+    }
+
+    /* Top Toolbar */
+    .topbar {
+      height: 54px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 30;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      margin-right: 4px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+    }
+
+    .divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: 8px;
+    }
+
+    .pill {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover { color: var(--text); background: var(--surface-hover); }
+    .pill.active {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 280px;
+      min-width: 150px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 28px 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 10px;
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 0 4px;
+      pointer-events: none;
+    }
+
+    .search-dropdown {
+      position: absolute;
+      top: 36px;
+      left: 0;
+      right: 0;
+      max-height: 340px;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      box-shadow: var(--shadow-md);
+      z-index: 60;
+      display: none;
+    }
+
+    .search-dropdown.open { display: block; }
+
+    .search-item {
+      padding: 7px 10px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: var(--surface-muted); }
+    .search-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .search-item-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-muted); color: var(--text); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn.primary:hover { filter: brightness(1.08); }
+
+    /* Workspace Layout */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: 256px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      flex-shrink: 0;
+      z-index: 20;
+      transition: width 0.2s ease, padding 0.2s ease;
+    }
+    .sidebar.collapsed { width: 0; border-right: none; overflow: hidden; }
+
+    .panel-section {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mini-link {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent);
+      cursor: pointer;
+      border: none;
+      background: none;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .mini-link:hover { text-decoration: underline; }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      padding: 2px 4px;
+      border-radius: 5px;
+    }
+    .check-item:hover { background: var(--surface-muted); color: var(--text); }
+    .check-item input { accent-color: var(--accent); cursor: pointer; }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .line-swatch {
+      width: 18px;
+      height: 0;
+      flex-shrink: 0;
+    }
+
+    .count-badge {
+      margin-left: auto;
+      font-size: 10px;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .select-box {
+      width: 100%;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+
+    /* Main Canvas */
+    .canvas-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-dots) 1px, transparent 1px);
+      background-size: 20px 20px;
+      cursor: grab;
+    }
+    .canvas-stage.panning { cursor: grabbing; }
+
+    svg#graphSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Focus toolbar overlay */
+    .focus-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 6px 12px;
+      box-shadow: var(--shadow-md);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 25;
+      font-size: 12px;
+    }
+    .focus-banner.open { display: flex; }
+
+    .canvas-controls {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .zoom-pill {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .zoom-pill button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      width: 30px;
+      height: 28px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .zoom-pill button:hover { background: var(--surface-muted); color: var(--text); }
+    .zoom-pill span {
+      padding: 0 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .stats-bar {
+      position: absolute;
+      bottom: 16px;
+      right: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-sm);
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    /* Right Inspector Drawer */
+    .inspector {
+      width: 370px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+      z-index: 22;
+      box-shadow: -4px 0 16px rgba(15, 23, 42, 0.05);
+    }
+    .inspector.hidden { display: none; }
+
+    .inspector-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .inspector-title {
+      font-size: 15px;
+      font-weight: 700;
+      word-break: break-all;
+      line-height: 1.3;
+    }
+    .inspector-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+    }
+
+    .inspector-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .info-block-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .desc-box {
+      background: var(--surface-muted);
+      border-radius: 8px;
+      padding: 10px 12px;
+      line-height: 1.55;
+      color: var(--text);
+      font-size: 12.5px;
+    }
+    .desc-detail {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .meta-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      word-break: break-all;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .endpoint-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .endpoint-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+    }
+    .endpoint-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .http-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .http-tag.GET { background: #dcfce7; color: #15803d; }
+    .perm-tag {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #b45309;
+      background: #fef3c7;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .rel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rel-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .rel-item:hover {
+      border-color: var(--accent);
+      background: var(--surface-muted);
+    }
+    .rel-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .rel-kind {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .rel-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* SVG Elements */
+    .lane-rect { transition: opacity 0.2s ease; }
+    .lane-title { font-size: 13px; font-weight: 700; }
+    .lane-sub { font-size: 11px; fill: var(--text-muted); }
+    .col-header { font-size: 11px; font-weight: 700; fill: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+
+    .node-group { cursor: pointer; transition: opacity 0.18s ease; }
+    .node-card {
+      fill: var(--node-bg);
+      stroke: var(--node-border);
+      stroke-width: 1.2;
+      transition: stroke 0.15s ease, stroke-width 0.15s ease;
+    }
+    .node-group:hover .node-card {
+      stroke: var(--accent);
+      stroke-width: 2;
+    }
+    .node-group.selected .node-card {
+      stroke: var(--accent);
+      stroke-width: 2.5;
+      filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.35));
+    }
+    .node-group.dimmed { opacity: 0.14; }
+    .node-name { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .node-desc { font-size: 10.5px; fill: var(--text-muted); }
+    .node-layer-txt { font-size: 9.5px; font-weight: 700; }
+    .node-tag-txt { font-size: 9px; font-weight: 600; fill: #b45309; }
+
+    .edge-path {
+      fill: none;
+      transition: opacity 0.18s ease, stroke-width 0.18s ease;
+      pointer-events: stroke;
+    }
+    .edge-path.dimmed { opacity: 0.05 !important; }
+    .edge-path.highlighted { opacity: 0.98 !important; stroke-width: 2.5 !important; }
+    .edge-label-bg { fill: var(--surface); stroke: var(--border); stroke-width: 0.8; }
+    .edge-label-txt { font-size: 10px; fill: var(--text-secondary); font-weight: 500; }
+
+    .empty-hint {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 20px 28px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      display: none;
+    }
+    .empty-hint.open { display: block; }
+
+    /* Tooltip */
+    .edge-tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      max-width: 340px;
+      box-shadow: var(--shadow-md);
+      z-index: 100;
+      display: none;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button class="btn" id="btnToggleSidebar" title="收起/展开筛选栏">☰</button>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span id="brandTitle">Fixguild 架构依赖图谱</span>
+      <span class="brand-sub" id="brandStats">0 文件</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="pill-group" id="presetGroup">
+      <button class="pill active" data-preset="core" title="聚焦 Controller/Service/Mapper/基础设施等核心行为类">核心调用主线</button>
+      <button class="pill" data-preset="domain" title="在核心调用主线基础上开启 Entity 数据表模型">业务与落表</button>
+      <button class="pill" data-preset="runtime" title="查看 HTTP 请求从 Filter 到拦截器、AOP、多租户与全局异常的完整链路">请求运行时链路</button>
+      <button class="pill" data-preset="all" title="展开全部主代码文件（含 Param/VO/DTO/全部 common）">全量文件</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="pill-group" id="layoutGroup">
+      <button class="pill active" data-layout="lanes">分层架构泳道</button>
+      <button class="pill" data-layout="pipeline">请求阶段管线</button>
+      <button class="pill" data-layout="focus">聚焦调用树</button>
+    </div>
+
+    <div class="search-wrap">
+      <input id="searchInput" class="search-input" type="text" placeholder="搜索类名 / 中文说明 / API / 权限码..." autocomplete="off" />
+      <span class="search-kbd">/</span>
+      <div id="searchDropdown" class="search-dropdown"></div>
+    </div>
+
+    <button class="btn" id="btnFit" title="自适应缩放画布">自适应</button>
+    <button class="btn" id="btnTheme" title="切换深/浅色主题">深色</button>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" id="sidebar">
+      <div class="panel-section">
+        <div class="panel-title">
+          <span>Maven 模块</span>
+          <button class="mini-link" id="btnAllModules">全选</button>
+        </div>
+        <div class="check-list" id="moduleFilters"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">
+          <span>包过滤</span>
+          <button class="mini-link" id="btnClearPkg">重置</button>
+        </div>
+        <select id="packageSelect" class="select-box">
+          <option value="">全部包</option>
+        </select>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">
+          <span>工程分层</span>
+          <div>
+            <button class="mini-link" id="btnCoreLayers">仅核心</button>
+            ·
+            <button class="mini-link" id="btnAllLayers">全选</button>
+          </div>
+        </div>
+        <div class="check-list" id="layerFilters"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">
+          <span>依赖与调用关系</span>
+          <button class="mini-link" id="btnAllEdges">全选</button>
+        </div>
+        <div class="check-list" id="edgeFilters"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title"><span>快捷操作</span></div>
+        <div style="font-size:11.5px; color:var(--text-muted); line-height:1.6;">
+          • 点击节点：高亮上下游 + 查看中文职责与接口<br/>
+          • 双击节点：一键进入「聚焦调用树」<br/>
+          • 滚轮缩放，拖拽画布平移，<code>Esc</code> 清除选中
+        </div>
+      </div>
+    </aside>
+
+    <main class="canvas-stage" id="canvasStage">
+      <div class="focus-banner" id="focusBanner">
+        <span>聚焦中心：<strong id="focusCenterName">-</strong></span>
+        <div class="pill-group" id="depthGroup">
+          <button class="pill" data-depth="1">1 跳</button>
+          <button class="pill active" data-depth="2">2 跳</button>
+          <button class="pill" data-depth="6">全链路</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12px;">
+          <input type="checkbox" id="chkResolveImpl" checked />
+          穿透接口→实现
+        </label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-size:12px;">
+          <input type="checkbox" id="chkFocusUses" />
+          含 Param/VO/引用
+        </label>
+        <button class="btn" id="btnExitFocus">返回泳道图</button>
+      </div>
+
+      <svg id="graphSvg" xmlns="http://www.w3.org/2000/svg">
+        <defs id="svgDefs"></defs>
+        <g id="viewport">
+          <g id="lanesLayer"></g>
+          <g id="edgesLayer"></g>
+          <g id="nodesLayer"></g>
+          <g id="labelsLayer"></g>
+        </g>
+      </svg>
+
+      <div class="empty-hint" id="emptyHint">
+        <div style="font-weight:700;font-size:14px;margin-bottom:6px;">当前筛选条件下无匹配节点</div>
+        <div style="font-size:12px;margin-bottom:12px;">尝试切换顶部预设视图或放宽左侧筛选条件</div>
+        <button class="btn primary" id="btnResetFilters">恢复默认视图</button>
+      </div>
+
+      <div class="canvas-controls">
+        <div class="zoom-pill">
+          <button id="btnZoomOut" title="缩小">−</button>
+          <span id="zoomLabel">100%</span>
+          <button id="btnZoomIn" title="放大">+</button>
+        </div>
+        <button class="btn" id="btnClearSelect" style="display:none;">清除选中 (Esc)</button>
+      </div>
+
+      <div class="stats-bar" id="statsBar">加载中...</div>
+    </main>
+
+    <aside class="inspector hidden" id="inspector">
+      <div class="inspector-header">
+        <div>
+          <div class="inspector-title" id="inspName">-</div>
+          <div class="inspector-badges" id="inspBadges"></div>
+        </div>
+        <button class="btn" id="btnCloseInspector" title="关闭面板">✕</button>
+      </div>
+      <div class="inspector-body" id="inspBody"></div>
+    </aside>
+  </div>
+
+  <div class="edge-tooltip" id="edgeTooltip"></div>
+
+  <script id="arch-graph-data" type="application/json">__GRAPH_DATA_JSON__</script>
+  <script>
+    (() => {
+      const DATA = JSON.parse(document.getElementById("arch-graph-data").textContent);
+
+      const LAYER_META = {
+        bootstrap:    { label: "启动入口",     short: "Boot",   col: 0, color: "#1d4ed8", bg: "#dbeafe" },
+        infra:        { label: "拦截/AOP/配置", short: "Infra",  col: 0, color: "#d97706", bg: "#fef3c7" },
+        controller:   { label: "Controller",  short: "Ctrl",   col: 1, color: "#2563eb", bg: "#dbeafe" },
+        service:      { label: "Service 接口", short: "Svc",    col: 2, color: "#7c3aed", bg: "#ede9fe" },
+        service_impl: { label: "Service 实现", short: "Impl",   col: 3, color: "#6d28d9", bg: "#f3e8ff" },
+        security:     { label: "Security 安全",short: "Sec",    col: 4, color: "#be123c", bg: "#ffe4e6" },
+        support:      { label: "Support 工具", short: "Util",   col: 4, color: "#0f766e", bg: "#ccfbf1" },
+        mapper:       { label: "Mapper 数据层",short: "Mapper", col: 5, color: "#059669", bg: "#d1fae5" },
+        entity:       { label: "Entity 实体",  short: "Entity", col: 6, color: "#047857", bg: "#ecfdf5" },
+        domain_enum:  { label: "枚举/基类/异常",short: "Model",  col: 7, color: "#475569", bg: "#f1f5f9" },
+        param:        { label: "Param 入参",   short: "Param",  col: 8, color: "#0369a1", bg: "#e0f2fe" },
+        vo_dto:       { label: "VO / DTO 出参",short: "VO",     col: 9, color: "#9333ea", bg: "#faf5ff" }
+      };
+
+      const EDGE_META = {
+        injects:    { label: "依赖注入 / 调用", color: "#2563eb", dash: "",       width: 1.9, bg: "#dbeafe" },
+        implements: { label: "接口实现",        color: "#7c3aed", dash: "6,4",    width: 1.7, bg: "#ede9fe" },
+        calls:      { label: "静态 / 工具调用", color: "#0d9488", dash: "",       width: 1.6, bg: "#ccfbf1" },
+        aop:        { label: "AOP 切面织入",    color: "#ea580c", dash: "4,3",    width: 2.0, bg: "#ffedd5" },
+        runtime:    { label: "Spring 运行时链路",color: "#ea580c", dash: "2,4",   width: 2.0, bg: "#ffedd5" },
+        extends:    { label: "继承 / 映射实体", color: "#059669", dash: "",       width: 1.5, bg: "#d1fae5" },
+        uses:       { label: "类型引用",        color: "#94a3b8", dash: "",       width: 1.1, bg: "#f1f5f9" }
+      };
+
+      const NODE_W = 212;
+      const NODE_H = 58;
+      const COL_GAP = 72;
+      const ROW_GAP = 16;
+
+      // Index maps
+      const nodeMap = new Map(DATA.nodes.map(n => [n.id, n]));
+      const outEdgesMap = new Map();
+      const inEdgesMap = new Map();
+      const implsByInterface = new Map();
+      const interfacesByImpl = new Map();
+
+      DATA.nodes.forEach(n => {
+        outEdgesMap.set(n.id, []);
+        inEdgesMap.set(n.id, []);
+      });
+      DATA.edges.forEach((e, idx) => {
+        e._idx = idx;
+        if (outEdgesMap.has(e.source) && inEdgesMap.has(e.target)) {
+          outEdgesMap.get(e.source).push(e);
+          inEdgesMap.get(e.target).push(e);
+          if (e.kind === "implements") {
+            if (!implsByInterface.has(e.target)) implsByInterface.set(e.target, []);
+            implsByInterface.get(e.target).push(e.source);
+            if (!interfacesByImpl.has(e.source)) interfacesByImpl.set(e.source, []);
+            interfacesByImpl.get(e.source).push(e.target);
+          }
+        }
+      });
+
+      const state = {
+        preset: "core",
+        layout: "lanes", // 'lanes' | 'pipeline' | 'focus'
+        prevLayout: "lanes",
+        selectedId: null,
+        hoveredId: null,
+        focusDepth: 2,
+        resolveImpl: true,
+        focusUses: false,
+        packageFilter: "",
+        modules: new Set(DATA.modules.map(m => m.id)),
+        layers: new Set(["bootstrap", "infra", "controller", "service", "service_impl", "security", "support", "mapper"]),
+        edgeKinds: new Set(["injects", "implements", "calls", "aop", "runtime", "extends"]),
+        onlyCoreFlag: true,
+        runtimeOnly: false,
+        transform: { x: 40, y: 40, scale: 0.9 },
+        positions: new Map(),
+        visibleNodes: [],
+        visibleEdges: [],
+        contentBounds: { minX: 0, minY: 0, maxX: 1200, maxY: 800 }
+      };
+
+      // DOM refs
+      const svg = document.getElementById("graphSvg");
+      const svgDefs = document.getElementById("svgDefs");
+      const viewport = document.getElementById("viewport");
+      const lanesLayer = document.getElementById("lanesLayer");
+      const edgesLayer = document.getElementById("edgesLayer");
+      const nodesLayer = document.getElementById("nodesLayer");
+      const labelsLayer = document.getElementById("labelsLayer");
+      const stage = document.getElementById("canvasStage");
+      const inspector = document.getElementById("inspector");
+      const inspName = document.getElementById("inspName");
+      const inspBadges = document.getElementById("inspBadges");
+      const inspBody = document.getElementById("inspBody");
+      const focusBanner = document.getElementById("focusBanner");
+      const focusCenterName = document.getElementById("focusCenterName");
+      const statsBar = document.getElementById("statsBar");
+      const emptyHint = document.getElementById("emptyHint");
+      const zoomLabel = document.getElementById("zoomLabel");
+      const btnClearSelect = document.getElementById("btnClearSelect");
+      const searchInput = document.getElementById("searchInput");
+      const searchDropdown = document.getElementById("searchDropdown");
+      const edgeTooltip = document.getElementById("edgeTooltip");
+
+      // Init header
+      document.getElementById("brandTitle").textContent = `${DATA.meta.projectName} · 架构依赖图谱`;
+      document.getElementById("brandStats").textContent = `${DATA.meta.totalClasses} 文件 · ${DATA.meta.totalEdges} 关系`;
+
+      // Init SVG Arrow Markers
+      function initMarkers() {
+        svgDefs.innerHTML = "";
+        Object.entries(EDGE_META).forEach(([kind, meta]) => {
+          const m = document.createElementNS("http://www.w3.org/2000/svg", "marker");
+          m.setAttribute("id", `arrow-${kind}`);
+          m.setAttribute("viewBox", "0 0 10 10");
+          m.setAttribute("refX", "8.5");
+          m.setAttribute("refY", "5");
+          m.setAttribute("markerWidth", "6.5");
+          m.setAttribute("markerHeight", "6.5");
+          m.setAttribute("orient", "auto-start-reverse");
+          const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          p.setAttribute("d", "M 0 1.2 L 9 5 L 0 8.8 z");
+          p.setAttribute("fill", meta.color);
+          m.appendChild(p);
+          svgDefs.appendChild(m);
+        });
+      }
+
+      // Build sidebar filters
+      function buildFilters() {
+        const modBox = document.getElementById("moduleFilters");
+        modBox.innerHTML = "";
+        DATA.modules.forEach(mod => {
+          const el = document.createElement("label");
+          el.className = "check-item";
+          el.innerHTML = `
+            <input type="checkbox" data-mod="${mod.id}" ${state.modules.has(mod.id) ? "checked" : ""} />
+            <span class="swatch" style="background:${mod.color}"></span>
+            <span>${mod.id}</span>
+            <span class="count-badge">${mod.classCount}</span>
+          `;
+          el.querySelector("input").addEventListener("change", (ev) => {
+            if (ev.target.checked) state.modules.add(mod.id);
+            else state.modules.delete(mod.id);
+            state.runtimeOnly = false;
+            syncPresetButtons(null);
+            render(true);
+          });
+          modBox.appendChild(el);
+        });
+
+        const pkgSel = document.getElementById("packageSelect");
+        pkgSel.innerHTML = `<option value="">全部包 (${DATA.packages.length})</option>`;
+        DATA.packages.forEach(pkg => {
+          const opt = document.createElement("option");
+          opt.value = pkg.name;
+          opt.textContent = `${pkg.name.replace("com.fixguild.", "")} (${pkg.classCount})`;
+          pkgSel.appendChild(opt);
+        });
+        pkgSel.addEventListener("change", () => {
+          state.packageFilter = pkgSel.value;
+          state.runtimeOnly = false;
+          render(true);
+        });
+
+        const layerBox = document.getElementById("layerFilters");
+        layerBox.innerHTML = "";
+        const layerCounts = {};
+        DATA.nodes.forEach(n => { layerCounts[n.layer] = (layerCounts[n.layer] || 0) + 1; });
+        Object.entries(LAYER_META).forEach(([id, meta]) => {
+          const cnt = layerCounts[id] || 0;
+          const el = document.createElement("label");
+          el.className = "check-item";
+          el.innerHTML = `
+            <input type="checkbox" data-layer="${id}" ${state.layers.has(id) ? "checked" : ""} />
+            <span class="swatch" style="background:${meta.color}"></span>
+            <span>${meta.label}</span>
+            <span class="count-badge">${cnt}</span>
+          `;
+          el.querySelector("input").addEventListener("change", (ev) => {
+            if (ev.target.checked) state.layers.add(id);
+            else state.layers.delete(id);
+            state.onlyCoreFlag = false;
+            state.runtimeOnly = false;
+            syncPresetButtons(null);
+            render(true);
+          });
+          layerBox.appendChild(el);
+        });
+
+        const edgeBox = document.getElementById("edgeFilters");
+        edgeBox.innerHTML = "";
+        const edgeCounts = {};
+        DATA.edges.forEach(e => { edgeCounts[e.kind] = (edgeCounts[e.kind] || 0) + 1; });
+        Object.entries(EDGE_META).forEach(([kind, meta]) => {
+          const cnt = edgeCounts[kind] || 0;
+          const borderStyle = meta.dash ? "dashed" : "solid";
+          const el = document.createElement("label");
+          el.className = "check-item";
+          el.innerHTML = `
+            <input type="checkbox" data-edge="${kind}" ${state.edgeKinds.has(kind) ? "checked" : ""} />
+            <span class="line-swatch" style="border-top:2px ${borderStyle} ${meta.color}"></span>
+            <span>${meta.label}</span>
+            <span class="count-badge">${cnt}</span>
+          `;
+          el.querySelector("input").addEventListener("change", (ev) => {
+            if (ev.target.checked) state.edgeKinds.add(kind);
+            else state.edgeKinds.delete(kind);
+            syncPresetButtons(null);
+            render(false);
+          });
+          edgeBox.appendChild(el);
+        });
+      }
+
+      function syncFilterCheckboxes() {
+        document.querySelectorAll("[data-mod]").forEach(el => {
+          el.checked = state.modules.has(el.dataset.mod);
+        });
+        document.querySelectorAll("[data-layer]").forEach(el => {
+          el.checked = state.layers.has(el.dataset.layer);
+        });
+        document.querySelectorAll("[data-edge]").forEach(el => {
+          el.checked = state.edgeKinds.has(el.dataset.edge);
+        });
+        document.getElementById("packageSelect").value = state.packageFilter;
+      }
+
+      function syncPresetButtons(active) {
+        document.querySelectorAll("#presetGroup .pill").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.preset === active);
+        });
+      }
+
+      function syncLayoutButtons() {
+        document.querySelectorAll("#layoutGroup .pill").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.layout === state.layout);
+        });
+        focusBanner.classList.toggle("open", state.layout === "focus");
+      }
+
+      function applyPreset(preset) {
+        state.preset = preset;
+        state.packageFilter = "";
+        state.modules = new Set(DATA.modules.map(m => m.id));
+        state.runtimeOnly = false;
+        state.onlyCoreFlag = false;
+
+        if (preset === "core") {
+          state.onlyCoreFlag = true;
+          state.layers = new Set(["bootstrap", "infra", "controller", "service", "service_impl", "security", "support", "mapper", "domain_enum"]);
+          state.edgeKinds = new Set(["injects", "implements", "calls", "aop", "runtime", "extends"]);
+        } else if (preset === "domain") {
+          state.layers = new Set(["bootstrap", "infra", "controller", "service", "service_impl", "security", "support", "mapper", "entity", "domain_enum"]);
+          state.edgeKinds = new Set(["injects", "implements", "calls", "aop", "runtime", "extends"]);
+        } else if (preset === "runtime") {
+          state.runtimeOnly = true;
+          state.layers = new Set(Object.keys(LAYER_META));
+          state.edgeKinds = new Set(["injects", "implements", "calls", "aop", "runtime"]);
+        } else if (preset === "all") {
+          state.layers = new Set(Object.keys(LAYER_META));
+          state.edgeKinds = new Set(Object.keys(EDGE_META));
+        }
+
+        state.layout = preset === "runtime" ? "pipeline" : "lanes";
+        state.prevLayout = state.layout;
+        syncPresetButtons(preset);
+        syncLayoutButtons();
+        syncFilterCheckboxes();
+        render(true);
+      }
+
+      // Compute visible subset & layout positions
+      function computeLanesLayout() {
+        const runtimeSet = new Set(DATA.meta.runtimeChainNodes || []);
+        const nodes = DATA.nodes.filter(n => {
+          if (state.runtimeOnly) return runtimeSet.has(n.id);
+          if (!state.modules.has(n.module)) return false;
+          if (state.packageFilter && n.pkg !== state.packageFilter) return false;
+          if (state.onlyCoreFlag) return n.isCore;
+          return state.layers.has(n.layer);
+        });
+
+        const nodeIds = new Set(nodes.map(n => n.id));
+        const edges = DATA.edges.filter(e =>
+          nodeIds.has(e.source) &&
+          nodeIds.has(e.target) &&
+          state.edgeKinds.has(e.kind)
+        );
+
+        // Group by module order, then by visual column
+        const modOrder = new Map(DATA.modules.map(m => [m.id, m.order]));
+        const visibleModules = DATA.modules
+          .filter(m => nodes.some(n => n.module === m.id))
+          .sort((a, b) => a.order - b.order);
+
+        // Determine active columns globally so columns align nicely across modules
+        const usedCols = [...new Set(nodes.map(n => LAYER_META[n.layer]?.col ?? 7))].sort((a, b) => a - b);
+        const colIndexMap = new Map(usedCols.map((c, i) => [c, i]));
+
+        const positions = new Map();
+        const lanes = [];
+        const PAD_X = 28;
+        const LANE_HEADER_H = 44;
+        const LANE_PAD_BOTTOM = 24;
+        const LANE_GAP = 28;
+
+        let cursorY = 30;
+        let maxW = 0;
+
+        visibleModules.forEach(mod => {
+          const modNodes = nodes.filter(n => n.module === mod.id);
+          // Group by column index
+          const byCol = new Map();
+          modNodes.forEach(n => {
+            const cIdx = colIndexMap.get(LAYER_META[n.layer]?.col ?? 7);
+            if (!byCol.has(cIdx)) byCol.set(cIdx, []);
+            byCol.get(cIdx).push(n);
+          });
+
+          let maxRows = 1;
+          const colHeaders = [];
+          byCol.forEach((arr, cIdx) => {
+            arr.sort((a, b) => a.pkg.localeCompare(b.pkg) || a.name.localeCompare(b.name));
+            maxRows = Math.max(maxRows, arr.length);
+            const layersInCol = [...new Set(arr.map(x => LAYER_META[x.layer]?.label || x.layer))];
+            colHeaders.push({
+              x: PAD_X + cIdx * (NODE_W + COL_GAP),
+              y: cursorY + LANE_HEADER_H - 6,
+              text: layersInCol.join(" / ")
+            });
+            arr.forEach((n, rowIdx) => {
+              const x = PAD_X + cIdx * (NODE_W + COL_GAP);
+              const y = cursorY + LANE_HEADER_H + 10 + rowIdx * (NODE_H + ROW_GAP);
+              positions.set(n.id, { x, y });
+            });
+          });
+
+          const laneW = PAD_X * 2 + Math.max(1, usedCols.length) * NODE_W + Math.max(0, usedCols.length - 1) * COL_GAP;
+          const laneH = LANE_HEADER_H + 10 + maxRows * NODE_H + Math.max(0, maxRows - 1) * ROW_GAP + LANE_PAD_BOTTOM;
+          maxW = Math.max(maxW, laneW);
+
+          lanes.push({
+            id: mod.id,
+            label: mod.label,
+            desc: mod.desc,
+            color: mod.color,
+            bg: mod.bg,
+            border: mod.border,
+            count: modNodes.length,
+            x: 8,
+            y: cursorY,
+            w: laneW,
+            h: laneH,
+            colHeaders
+          });
+
+          cursorY += laneH + LANE_GAP;
+        });
+
+        return {
+          nodes,
+          edges,
+          positions,
+          lanes,
+          bounds: { minX: 0, minY: 0, maxX: maxW + 24, maxY: cursorY + 10 }
+        };
+      }
+
+      // Compute 8-Stage HTTP Request Runtime Pipeline Layout (left-to-right execution order)
+      function computePipelineLayout() {
+        const stages = DATA.meta.runtimeStages || [];
+        const nodes = DATA.nodes.filter(n => {
+          if (n.runtimeStage == null) return false;
+          if (!state.modules.has(n.module)) return false;
+          if (state.packageFilter && n.pkg !== state.packageFilter) return false;
+          return true;
+        });
+
+        const nodeIds = new Set(nodes.map(n => n.id));
+        const edges = DATA.edges.filter(e =>
+          nodeIds.has(e.source) &&
+          nodeIds.has(e.target) &&
+          state.edgeKinds.has(e.kind)
+        );
+
+        const ingressOrder = { whitelist: 0, login: 1, permission: 2, "": 3 };
+        const layerSubOrder = {
+          bootstrap: 0, infra: 0, controller: 1, service: 2,
+          service_impl: 3, security: 3, support: 4, mapper: 5, domain_enum: 6
+        };
+
+        const activeStages = stages.filter(st => nodes.some(n => n.runtimeStage === st.id));
+        const COL_PAD_X = 16;
+        const COL_W = NODE_W + COL_PAD_X * 2;
+        const STAGE_GAP = 54;
+        const HEADER_H = 56;
+        const PAD_BOTTOM = 22;
+
+        let maxRows = 1;
+        const grouped = new Map();
+        activeStages.forEach(st => {
+          const arr = nodes.filter(n => n.runtimeStage === st.id);
+          arr.sort((a, b) => {
+            if (st.id === 4) {
+              const ia = ingressOrder[a.ingressMode || ""] ?? 3;
+              const ib = ingressOrder[b.ingressMode || ""] ?? 3;
+              if (ia !== ib) return ia - ib;
+            }
+            const la = layerSubOrder[a.layer] ?? 9;
+            const lb = layerSubOrder[b.layer] ?? 9;
+            if (la !== lb) return la - lb;
+            return a.module.localeCompare(b.module) || a.name.localeCompare(b.name);
+          });
+          grouped.set(st.id, arr);
+          maxRows = Math.max(maxRows, arr.length);
+        });
+
+        const totalColH = HEADER_H + 10 + maxRows * NODE_H + Math.max(0, maxRows - 1) * ROW_GAP + PAD_BOTTOM;
+        const positions = new Map();
+        const lanes = [];
+
+        activeStages.forEach((st, idx) => {
+          const arr = grouped.get(st.id) || [];
+          const colX = 24 + idx * (COL_W + STAGE_GAP);
+          const colY = 26;
+
+          arr.forEach((n, rIdx) => {
+            positions.set(n.id, {
+              x: colX + COL_PAD_X,
+              y: colY + HEADER_H + 10 + rIdx * (NODE_H + ROW_GAP)
+            });
+          });
+
+          lanes.push({
+            id: `stage-${st.id}`,
+            isStage: true,
+            label: `${st.title} (${arr.length})`,
+            desc: st.desc,
+            color: st.color,
+            bg: st.bg,
+            border: st.border,
+            x: colX,
+            y: colY,
+            w: COL_W,
+            h: totalColH,
+            hasNext: idx < activeStages.length - 1,
+            stageGap: STAGE_GAP
+          });
+        });
+
+        const totalW = 48 + activeStages.length * COL_W + Math.max(0, activeStages.length - 1) * STAGE_GAP;
+        return {
+          nodes,
+          edges,
+          positions,
+          lanes,
+          bounds: { minX: 0, minY: 0, maxX: totalW, maxY: totalColH + 56 }
+        };
+      }
+
+      // Compute Focus Call-Tree Layout around selectedId
+      function computeFocusLayout() {
+        let centerId = state.selectedId;
+        if (!centerId || !nodeMap.has(centerId)) {
+          const fallback = DATA.nodes.find(n => n.name === "TenantUserController") || DATA.nodes[0];
+          centerId = fallback?.id;
+          state.selectedId = centerId;
+        }
+        const centerNode = nodeMap.get(centerId);
+        focusCenterName.textContent = centerNode ? centerNode.name : "-";
+
+        const allowedKinds = new Set(["injects", "implements", "calls", "aop", "runtime", "extends"]);
+        if (state.focusUses) allowedKinds.add("uses");
+
+        const depthMap = new Map([[centerId, 0]]);
+        const visitedUp = new Set([centerId]);
+        const visitedDown = new Set([centerId]);
+        const collectedEdges = new Map();
+
+        // BFS Upstream (left: negative depths)
+        let q = [{ id: centerId, d: 0 }];
+        while (q.length) {
+          const { id, d } = q.shift();
+          if (d >= state.focusDepth) continue;
+          const inEdges = inEdgesMap.get(id) || [];
+          inEdges.forEach(e => {
+            if (!allowedKinds.has(e.kind)) return;
+            // If e is Impl -> Interface (implements), treat Interface as upstream of Impl only when exploring downstream/upstream logically
+            if (e.kind === "implements") return;
+            collectedEdges.set(e._idx, e);
+            if (!visitedUp.has(e.source)) {
+              visitedUp.add(e.source);
+              if (!depthMap.has(e.source)) depthMap.set(e.source, -(d + 1));
+              q.push({ id: e.source, d: d + 1 });
+            }
+          });
+          // If current node is an Impl and resolveImpl is on, step up to its interface so callers of interface appear upstream!
+          if (state.resolveImpl && interfacesByImpl.has(id)) {
+            interfacesByImpl.get(id).forEach(ifaceId => {
+              const implEdge = (outEdgesMap.get(id) || []).find(e => e.kind === "implements" && e.target === ifaceId);
+              if (implEdge) collectedEdges.set(implEdge._idx, implEdge);
+              if (!visitedUp.has(ifaceId)) {
+                visitedUp.add(ifaceId);
+                if (!depthMap.has(ifaceId)) depthMap.set(ifaceId, -(d + 1));
+                q.push({ id: ifaceId, d: d + 1 });
+              }
+            });
+          }
+        }
+
+        // BFS Downstream (right: positive depths)
+        q = [{ id: centerId, d: 0 }];
+        while (q.length) {
+          const { id, d } = q.shift();
+          if (d >= state.focusDepth) continue;
+          const outEdges = outEdgesMap.get(id) || [];
+          outEdges.forEach(e => {
+            if (!allowedKinds.has(e.kind)) return;
+            if (e.kind === "implements") return;
+            collectedEdges.set(e._idx, e);
+            if (!visitedDown.has(e.target)) {
+              visitedDown.add(e.target);
+              if (!depthMap.has(e.target)) depthMap.set(e.target, d + 1);
+              q.push({ id: e.target, d: d + 1 });
+            }
+          });
+          // If current node is an interface and resolveImpl is on, resolve to its Impl class(es)
+          if (state.resolveImpl && implsByInterface.has(id)) {
+            implsByInterface.get(id).forEach(implId => {
+              const implEdge = (outEdgesMap.get(implId) || []).find(e => e.kind === "implements" && e.target === id);
+              if (implEdge) collectedEdges.set(implEdge._idx, implEdge);
+              if (!visitedDown.has(implId)) {
+                visitedDown.add(implId);
+                if (!depthMap.has(implId)) depthMap.set(implId, d + 1);
+                q.push({ id: implId, d: d + 1 });
+              }
+            });
+          }
+        }
+
+        const nodes = [...depthMap.keys()].map(id => nodeMap.get(id)).filter(Boolean);
+        const nodeIdSet = new Set(nodes.map(n => n.id));
+
+        // Also include any direct edges between collected nodes
+        DATA.edges.forEach(e => {
+          if (nodeIdSet.has(e.source) && nodeIdSet.has(e.target) && allowedKinds.has(e.kind)) {
+            collectedEdges.set(e._idx, e);
+          }
+        });
+        const edges = [...collectedEdges.values()];
+
+        const byCol = new Map();
+        nodes.forEach(n => {
+          const col = depthMap.get(n.id);
+          if (!byCol.has(col)) byCol.set(col, []);
+          byCol.get(col).push(n);
+        });
+
+        const sortedCols = [...byCol.keys()].sort((a, b) => a - b);
+        const positions = new Map();
+        const TREE_COL_GAP = 152;
+        const TREE_ROW_GAP = 26;
+
+        let maxColH = 0;
+        sortedCols.forEach(c => {
+          const arr = byCol.get(c);
+          arr.sort((a, b) => (LAYER_META[a.layer]?.col ?? 9) - (LAYER_META[b.layer]?.col ?? 9) || a.name.localeCompare(b.name));
+          const h = arr.length * NODE_H + Math.max(0, arr.length - 1) * TREE_ROW_GAP;
+          maxColH = Math.max(maxColH, h);
+        });
+
+        const colHeaders = [];
+        sortedCols.forEach((c, idx) => {
+          const arr = byCol.get(c);
+          const colH = arr.length * NODE_H + Math.max(0, arr.length - 1) * TREE_ROW_GAP;
+          const startY = 80 + (maxColH - colH) / 2;
+          const x = 40 + idx * (NODE_W + TREE_COL_GAP);
+          const title = c === 0 ? "★ 当前焦点" : (c < 0 ? `上游调用 (${Math.abs(c)} 跳)` : `下游依赖 (${c} 跳)`);
+          colHeaders.push({ x, y: 54, text: title });
+          arr.forEach((n, rIdx) => {
+            positions.set(n.id, { x, y: startY + rIdx * (NODE_H + TREE_ROW_GAP) });
+          });
+        });
+
+        const totalW = 80 + sortedCols.length * NODE_W + Math.max(0, sortedCols.length - 1) * TREE_COL_GAP;
+        const totalH = Math.max(360, maxColH + 140);
+
+        return {
+          nodes,
+          edges,
+          positions,
+          lanes: [{
+            id: "focus-stage",
+            isFocus: true,
+            colHeaders
+          }],
+          bounds: { minX: 0, minY: 0, maxX: totalW, maxY: totalH }
+        };
+      }
+
+      // Compute bezier path between two nodes
+      function edgeGeometry(e) {
+        const p1 = state.positions.get(e.source);
+        const p2 = state.positions.get(e.target);
+        if (!p1 || !p2) return null;
+
+        let x1, y1, x2, y2, cx1, cy1, cx2, cy2;
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+
+        if (Math.abs(dx) >= NODE_W * 0.6) {
+          // Horizontal flow
+          const forward = dx > 0;
+          x1 = forward ? p1.x + NODE_W : p1.x;
+          y1 = p1.y + NODE_H / 2;
+          x2 = forward ? p2.x : p2.x + NODE_W;
+          y2 = p2.y + NODE_H / 2;
+          const bend = Math.min(130, Math.max(40, Math.abs(x2 - x1) * 0.42));
+          cx1 = forward ? x1 + bend : x1 - bend;
+          cy1 = y1;
+          cx2 = forward ? x2 - bend : x2 + bend;
+          cy2 = y2;
+        } else {
+          // Same column vertical arc on right side
+          x1 = p1.x + NODE_W;
+          y1 = p1.y + NODE_H / 2;
+          x2 = p2.x + NODE_W;
+          y2 = p2.y + NODE_H / 2;
+          const arc = Math.min(90, 36 + Math.abs(dy) * 0.16);
+          cx1 = x1 + arc;
+          cy1 = y1;
+          cx2 = x2 + arc;
+          cy2 = y2;
+        }
+
+        const d = `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`;
+        // Midpoint on cubic bezier t=0.5
+        const mx = 0.125 * x1 + 0.375 * cx1 + 0.375 * cx2 + 0.125 * x2;
+        const my = 0.125 * y1 + 0.375 * cy1 + 0.375 * cy2 + 0.125 * y2;
+        return { d, mx, my };
+      }
+
+      function truncate(str, max) {
+        if (!str) return "";
+        return str.length > max ? str.slice(0, max - 1) + "…" : str;
+      }
+
+      function measurePillWidth(text) {
+        let w = 14;
+        for (const ch of String(text || "")) {
+          w += ch.charCodeAt(0) > 127 ? 10.6 : 6.4;
+        }
+        return Math.max(42, Math.ceil(w));
+      }
+
+      function getEdgeShortLabel(e) {
+        if (e.shortLabel) return truncate(e.shortLabel, 14);
+        if (e.kind === "injects") {
+          if (e.methods && e.methods.length) return "调用: " + truncate(e.methods.slice(0, 2).join("/"), 14);
+          return e.label ? truncate(e.label, 12) : "构造注入";
+        }
+        if (e.kind === "calls") {
+          if (e.methods && e.methods.length) return "调用: " + truncate(e.methods.slice(0, 2).join("/"), 14);
+          return "静态调用";
+        }
+        if (e.kind === "implements") return "实现接口";
+        if (e.kind === "extends") return (e.label && e.label.startsWith("映射实体")) ? "映射实体" : "继承";
+        if (e.kind === "aop") return "AOP 拦截";
+        if (e.kind === "runtime") return e.label ? truncate(e.label, 12) : "运行时链路";
+        if (e.kind === "uses") return "类型引用";
+        return "";
+      }
+
+      function createEdgeLabelElement(e, geom) {
+        const shortText = getEdgeShortLabel(e);
+        if (!shortText) return null;
+        const meta = EDGE_META[e.kind] || EDGE_META.uses;
+        const lg = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        lg.setAttribute("class", "edge-label-group");
+        lg.dataset.source = e.source;
+        lg.dataset.target = e.target;
+        const tw = measurePillWidth(shortText);
+        const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        bg.setAttribute("class", "edge-label-bg");
+        bg.setAttribute("x", geom.mx - tw / 2);
+        bg.setAttribute("y", geom.my - 10);
+        bg.setAttribute("width", tw);
+        bg.setAttribute("height", 19);
+        bg.setAttribute("rx", "5");
+        bg.setAttribute("stroke", meta.color);
+        bg.setAttribute("stroke-opacity", "0.55");
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("class", "edge-label-txt");
+        txt.setAttribute("x", geom.mx);
+        txt.setAttribute("y", geom.my + 3);
+        txt.setAttribute("text-anchor", "middle");
+        txt.textContent = shortText;
+        lg.appendChild(bg);
+        lg.appendChild(txt);
+
+        // Hovering label shows full edge explanation tooltip too
+        lg.style.cursor = "help";
+        lg.addEventListener("mouseenter", (ev) => showEdgeTooltip(ev, e));
+        lg.addEventListener("mousemove", (ev) => moveEdgeTooltip(ev));
+        lg.addEventListener("mouseleave", () => { edgeTooltip.style.display = "none"; });
+        return lg;
+      }
+
+      function showEdgeTooltip(ev, e) {
+        const meta = EDGE_META[e.kind] || EDGE_META.uses;
+        const src = nodeMap.get(e.source)?.name || e.source;
+        const tgt = nodeMap.get(e.target)?.name || e.target;
+        const extra = e.methods && e.methods.length ? `<br/>调用方法：<code>${e.methods.join(", ")}</code>` : "";
+        const lbl = e.label ? `<br/>说明：${e.label}` : "";
+        edgeTooltip.innerHTML = `<strong>${src} → ${tgt}</strong><br/>关系：${meta.label}${lbl}${extra}`;
+        edgeTooltip.style.display = "block";
+        moveEdgeTooltip(ev);
+      }
+
+      function moveEdgeTooltip(ev) {
+        edgeTooltip.style.left = (ev.clientX + 12) + "px";
+        edgeTooltip.style.top = (ev.clientY + 12) + "px";
+      }
+
+      function render(shouldFit = false) {
+        const res = state.layout === "focus"
+          ? computeFocusLayout()
+          : (state.layout === "pipeline" ? computePipelineLayout() : computeLanesLayout());
+        state.visibleNodes = res.nodes;
+        state.visibleEdges = res.edges;
+        state.positions = res.positions;
+        state.contentBounds = res.bounds;
+
+        lanesLayer.innerHTML = "";
+        edgesLayer.innerHTML = "";
+        nodesLayer.innerHTML = "";
+        labelsLayer.innerHTML = "";
+
+        emptyHint.classList.toggle("open", res.nodes.length === 0);
+
+        // 1. Render Lanes / Pipeline Stages / Column Headers
+        res.lanes.forEach(lane => {
+          if (lane.isStage) {
+            const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+            rect.setAttribute("class", "lane-rect");
+            rect.setAttribute("x", lane.x);
+            rect.setAttribute("y", lane.y);
+            rect.setAttribute("width", lane.w);
+            rect.setAttribute("height", lane.h);
+            rect.setAttribute("rx", "12");
+            rect.setAttribute("fill", lane.bg);
+            rect.setAttribute("fill-opacity", "var(--lane-opacity)");
+            rect.setAttribute("stroke", lane.border);
+            rect.setAttribute("stroke-width", "1.2");
+            g.appendChild(rect);
+
+            const title = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            title.setAttribute("class", "lane-title");
+            title.setAttribute("x", lane.x + 14);
+            title.setAttribute("y", lane.y + 23);
+            title.setAttribute("fill", lane.color);
+            title.textContent = lane.label;
+            g.appendChild(title);
+
+            const sub = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            sub.setAttribute("class", "lane-sub");
+            sub.setAttribute("x", lane.x + 14);
+            sub.setAttribute("y", lane.y + 41);
+            sub.textContent = truncate(lane.desc, 22);
+            g.appendChild(sub);
+
+            if (lane.hasNext) {
+              const arrow = document.createElementNS("http://www.w3.org/2000/svg", "text");
+              arrow.setAttribute("x", lane.x + lane.w + lane.stageGap / 2);
+              arrow.setAttribute("y", lane.y + 28);
+              arrow.setAttribute("text-anchor", "middle");
+              arrow.setAttribute("font-size", "18");
+              arrow.setAttribute("font-weight", "700");
+              arrow.setAttribute("fill", "#94a3b8");
+              arrow.textContent = "→";
+              g.appendChild(arrow);
+            }
+
+            lanesLayer.appendChild(g);
+          } else if (!lane.isFocus) {
+            const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+            rect.setAttribute("class", "lane-rect");
+            rect.setAttribute("x", lane.x);
+            rect.setAttribute("y", lane.y);
+            rect.setAttribute("width", lane.w);
+            rect.setAttribute("height", lane.h);
+            rect.setAttribute("rx", "12");
+            rect.setAttribute("fill", lane.bg);
+            rect.setAttribute("fill-opacity", "var(--lane-opacity)");
+            rect.setAttribute("stroke", lane.border);
+            rect.setAttribute("stroke-width", "1.2");
+            g.appendChild(rect);
+
+            const title = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            title.setAttribute("class", "lane-title");
+            title.setAttribute("x", lane.x + 16);
+            title.setAttribute("y", lane.y + 22);
+            title.setAttribute("fill", lane.color);
+            title.textContent = `${lane.label} (${lane.count})`;
+            g.appendChild(title);
+
+            const sub = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            sub.setAttribute("class", "lane-sub");
+            sub.setAttribute("x", lane.x + 210);
+            sub.setAttribute("y", lane.y + 22);
+            sub.textContent = truncate(lane.desc, 68);
+            g.appendChild(sub);
+
+            lanesLayer.appendChild(g);
+          }
+
+          (lane.colHeaders || []).forEach(ch => {
+            const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            t.setAttribute("class", "col-header");
+            t.setAttribute("x", ch.x + 4);
+            t.setAttribute("y", ch.y);
+            t.textContent = ch.text;
+            lanesLayer.appendChild(t);
+          });
+        });
+
+        // 2. Render Edges
+        res.edges.forEach(e => {
+          const geom = edgeGeometry(e);
+          if (!geom) return;
+          const meta = EDGE_META[e.kind] || EDGE_META.uses;
+
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("class", "edge-path");
+          path.setAttribute("d", geom.d);
+          path.setAttribute("stroke", meta.color);
+          path.setAttribute("stroke-width", meta.width);
+          if (meta.dash) path.setAttribute("stroke-dasharray", meta.dash);
+          path.setAttribute("stroke-opacity", e.kind === "uses" ? "0.2" : "0.62");
+          path.setAttribute("marker-end", `url(#arrow-${e.kind})`);
+          path.dataset.source = e.source;
+          path.dataset.target = e.target;
+          path.dataset.kind = e.kind;
+
+          path.addEventListener("mouseenter", (ev) => showEdgeTooltip(ev, e));
+          path.addEventListener("mousemove", (ev) => moveEdgeTooltip(ev));
+          path.addEventListener("mouseleave", () => {
+            edgeTooltip.style.display = "none";
+          });
+
+          edgesLayer.appendChild(path);
+
+          // In Focus mode, draw clear relationship labels on every visible edge
+          if (state.layout === "focus") {
+            const lg = createEdgeLabelElement(e, geom);
+            if (lg) labelsLayer.appendChild(lg);
+          }
+        });
+
+        // 3. Render Nodes
+        res.nodes.forEach(n => {
+          const pos = res.positions.get(n.id);
+          if (!pos) return;
+          const lm = LAYER_META[n.layer] || LAYER_META.domain_enum;
+
+          const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+          g.setAttribute("class", "node-group");
+          g.setAttribute("transform", `translate(${pos.x}, ${pos.y})`);
+          g.dataset.id = n.id;
+
+          const card = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          card.setAttribute("class", "node-card");
+          card.setAttribute("width", NODE_W);
+          card.setAttribute("height", NODE_H);
+          card.setAttribute("rx", "8");
+          g.appendChild(card);
+
+          // Left accent bar
+          const bar = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          bar.setAttribute("x", "0");
+          bar.setAttribute("y", "0");
+          bar.setAttribute("width", "4.5");
+          bar.setAttribute("height", NODE_H);
+          bar.setAttribute("rx", "2");
+          bar.setAttribute("fill", lm.color);
+          g.appendChild(bar);
+
+          // Layer mini pill top-right
+          const pillW = lm.short.length * 6.4 + 10;
+          const pill = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          pill.setAttribute("x", NODE_W - pillW - 7);
+          pill.setAttribute("y", "7");
+          pill.setAttribute("width", pillW);
+          pill.setAttribute("height", "16");
+          pill.setAttribute("rx", "4");
+          pill.setAttribute("fill", lm.bg);
+          g.appendChild(pill);
+
+          const pillTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          pillTxt.setAttribute("class", "node-layer-txt");
+          pillTxt.setAttribute("x", NODE_W - pillW / 2 - 7);
+          pillTxt.setAttribute("y", "18.5");
+          pillTxt.setAttribute("text-anchor", "middle");
+          pillTxt.setAttribute("fill", lm.color);
+          pillTxt.textContent = lm.short;
+          g.appendChild(pillTxt);
+
+          // Class Name
+          const nameTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          nameTxt.setAttribute("class", "node-name");
+          nameTxt.setAttribute("x", "12");
+          nameTxt.setAttribute("y", "21");
+          nameTxt.textContent = truncate(n.name, 20);
+          g.appendChild(nameTxt);
+
+          // Summary line
+          const descTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          descTxt.setAttribute("class", "node-desc");
+          descTxt.setAttribute("x", "12");
+          descTxt.setAttribute("y", "38");
+          descTxt.textContent = truncate(n.summary || n.pkg, 18);
+          g.appendChild(descTxt);
+
+          // Bottom micro meta (table / endpoint count / ingress mode / @IgnoreTenant)
+          const microParts = [];
+          if (n.endpoints && n.endpoints.length) microParts.push(`${n.endpoints.length} API`);
+          if (n.ingressMode === "whitelist") microParts.push("白名单免登录");
+          else if (n.ingressMode === "login") microParts.push("需登录");
+          else if (n.ingressMode === "permission") microParts.push("需权限");
+          if (n.tableName) microParts.push(`表: ${n.tableName}`);
+          if (n.annotations && n.annotations.includes("IgnoreTenant")) microParts.push("@IgnoreTenant");
+          if (n.annotations && n.annotations.includes("Transactional")) microParts.push("@Tx");
+
+          if (microParts.length) {
+            const metaTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            metaTxt.setAttribute("class", "node-tag-txt");
+            metaTxt.setAttribute("x", "12");
+            metaTxt.setAttribute("y", "52");
+            metaTxt.textContent = truncate(microParts.join(" · "), 28);
+            g.appendChild(metaTxt);
+          }
+
+          g.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            selectNode(n.id);
+          });
+          g.addEventListener("dblclick", (ev) => {
+            ev.stopPropagation();
+            selectNode(n.id);
+            enterFocusMode(n.id);
+          });
+
+          nodesLayer.appendChild(g);
+        });
+
+        statsBar.textContent = `当前视图：${res.nodes.length} / ${DATA.meta.totalClasses} 个文件 · ${res.edges.length} 条关系`;
+
+        applyHighlight();
+        if (shouldFit) fitView();
+      }
+
+      function applyHighlight() {
+        const sel = state.selectedId;
+        btnClearSelect.style.display = sel ? "inline-flex" : "none";
+
+        if (!sel) {
+          nodesLayer.querySelectorAll(".node-group").forEach(el => {
+            el.classList.remove("selected", "dimmed");
+          });
+          edgesLayer.querySelectorAll(".edge-path").forEach(el => {
+            el.classList.remove("highlighted", "dimmed");
+          });
+          if (state.layout !== "focus") labelsLayer.innerHTML = "";
+          return;
+        }
+
+        const neighbors = new Set([sel]);
+        state.visibleEdges.forEach(e => {
+          if (e.source === sel) neighbors.add(e.target);
+          if (e.target === sel) neighbors.add(e.source);
+        });
+
+        nodesLayer.querySelectorAll(".node-group").forEach(el => {
+          const id = el.dataset.id;
+          el.classList.toggle("selected", id === sel);
+          el.classList.toggle("dimmed", !neighbors.has(id));
+        });
+
+        edgesLayer.querySelectorAll(".edge-path").forEach(el => {
+          const connected = el.dataset.source === sel || el.dataset.target === sel;
+          el.classList.toggle("highlighted", connected);
+          el.classList.toggle("dimmed", !connected);
+        });
+
+        // In Lanes and Pipeline modes, dynamically show relationship labels on edges connected to the selected node
+        if (state.layout !== "focus") {
+          labelsLayer.innerHTML = "";
+          if (sel) {
+            state.visibleEdges.forEach(e => {
+              if (e.source !== sel && e.target !== sel) return;
+              const geom = edgeGeometry(e);
+              if (!geom) return;
+              const lg = createEdgeLabelElement(e, geom);
+              if (lg) labelsLayer.appendChild(lg);
+            });
+          }
+        }
+      }
+
+      function selectNode(id, centerOnNode = false) {
+        const node = nodeMap.get(id);
+        if (!node) return;
+        state.selectedId = id;
+
+        // If node is hidden in current non-focus view, automatically ensure it's visible
+        if (state.layout !== "focus" && !state.positions.has(id)) {
+          if (state.layout === "pipeline" && node.runtimeStage == null) {
+            state.layout = "lanes";
+            state.prevLayout = "lanes";
+            syncLayoutButtons();
+          }
+          state.modules.add(node.module);
+          state.layers.add(node.layer);
+          state.onlyCoreFlag = false;
+          state.runtimeOnly = false;
+          state.packageFilter = "";
+          syncFilterCheckboxes();
+          syncPresetButtons(null);
+          render(false);
+        } else if (state.layout === "focus") {
+          render(true);
+        }
+
+        applyHighlight();
+        renderInspector(node);
+
+        if (centerOnNode && state.positions.has(id)) {
+          const pos = state.positions.get(id);
+          const rect = stage.getBoundingClientRect();
+          const scale = Math.max(state.transform.scale, 0.95);
+          state.transform.scale = scale;
+          state.transform.x = rect.width / 2 - (pos.x + NODE_W / 2) * scale;
+          state.transform.y = rect.height / 2 - (pos.y + NODE_H / 2) * scale;
+          applyTransform();
+        }
+      }
+
+      function clearSelection() {
+        state.selectedId = null;
+        inspector.classList.add("hidden");
+        applyHighlight();
+      }
+
+      function enterFocusMode(id) {
+        if (state.layout !== "focus") state.prevLayout = state.layout;
+        state.selectedId = id;
+        state.layout = "focus";
+        syncLayoutButtons();
+        render(true);
+        const node = nodeMap.get(id);
+        if (node) renderInspector(node);
+      }
+
+      function renderInspector(n) {
+        inspector.classList.remove("hidden");
+        inspName.textContent = n.name;
+        const lm = LAYER_META[n.layer] || LAYER_META.domain_enum;
+        const mod = DATA.modules.find(m => m.id === n.module);
+
+        inspBadges.innerHTML = `
+          <span class="badge" style="background:${lm.bg};color:${lm.color}">${lm.label}</span>
+          <span class="badge" style="background:${mod?.bg || '#f1f5f9'};color:${mod?.color || '#334155'}">模块: ${n.module}</span>
+          <span class="badge">${n.kind}</span>
+          ${n.tableName ? `<span class="badge" style="background:#d1fae5;color:#065f46">表: ${n.tableName}</span>` : ""}
+          ${(n.annotations || []).includes("IgnoreTenant") ? `<span class="badge" style="background:#ffedd5;color:#c2410c">@IgnoreTenant</span>` : ""}
+          ${(n.annotations || []).includes("Transactional") ? `<span class="badge" style="background:#fef3c7;color:#92400e">@Transactional</span>` : ""}
+        `;
+
+        const inEdges = (inEdgesMap.get(n.id) || []).slice().sort((a, b) => edgePriority(a.kind) - edgePriority(b.kind));
+        const outEdges = (outEdgesMap.get(n.id) || []).slice().sort((a, b) => edgePriority(a.kind) - edgePriority(b.kind));
+
+        const coreOut = outEdges.filter(e => e.kind !== "uses");
+        const usesOut = outEdges.filter(e => e.kind === "uses");
+        const coreIn = inEdges.filter(e => e.kind !== "uses");
+        const usesIn = inEdges.filter(e => e.kind === "uses");
+
+        let html = `
+          <div style="display:flex;gap:8px;">
+            <button class="btn primary" id="btnInspFocus" style="flex:1;justify-content:center;">🔍 聚焦上下游调用树</button>
+            <button class="btn" id="btnInspCenter">定位居中</button>
+          </div>
+
+          <div>
+            <div class="info-block-title"><span>职责说明</span></div>
+            <div class="desc-box">
+              <div><strong>${escapeHtml(n.summary || "（暂无摘要）")}</strong></div>
+              ${n.detail ? `<div class="desc-detail">${escapeHtml(n.detail)}</div>` : ""}
+            </div>
+          </div>
+
+          <div>
+            <div class="info-block-title"><span>包与源码路径</span></div>
+            <div class="meta-path">
+              <span>${escapeHtml(n.filePath)}</span>
+              <button class="mini-link" id="btnCopyPath">复制</button>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">包：<code>${escapeHtml(n.pkg)}</code></div>
+          </div>
+        `;
+
+        if (n.endpoints && n.endpoints.length) {
+          html += `
+            <div>
+              <div class="info-block-title"><span>暴露接口 (${n.endpoints.length})</span></div>
+              <div class="endpoint-list">
+                ${n.endpoints.map(ep => `
+                  <div class="endpoint-item">
+                    <div class="endpoint-top">
+                      <span class="http-tag ${ep.httpMethod}">${ep.httpMethod}</span>
+                      <span>${escapeHtml(ep.path)}</span>
+                    </div>
+                    <div style="margin-top:3px;color:var(--text-secondary);">${escapeHtml(ep.summary || ep.methodName)}</div>
+                    ${ep.permission ? `<span class="perm-tag">@SaCheckPermission("${escapeHtml(ep.permission)}")</span>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        html += renderRelSection(`上游调用方 / 拦截方 (${coreIn.length})`, coreIn, "source");
+        html += renderRelSection(`下游核心调用 / 依赖 (${coreOut.length})`, coreOut, "target");
+
+        if (usesOut.length) {
+          html += renderRelSection(`引用的数据模型 / 公共类型 (${usesOut.length})`, usesOut, "target");
+        }
+        if (usesIn.length) {
+          html += renderRelSection(`被以下文件作为类型引用 (${usesIn.length})`, usesIn, "source");
+        }
+
+        inspBody.innerHTML = html;
+
+        document.getElementById("btnInspFocus").addEventListener("click", () => enterFocusMode(n.id));
+        document.getElementById("btnInspCenter").addEventListener("click", () => selectNode(n.id, true));
+        document.getElementById("btnCopyPath").addEventListener("click", () => {
+          navigator.clipboard?.writeText(n.filePath);
+          const btn = document.getElementById("btnCopyPath");
+          btn.textContent = "已复制";
+          setTimeout(() => { btn.textContent = "复制"; }, 1200);
+        });
+
+        inspBody.querySelectorAll(".rel-item").forEach(el => {
+          el.addEventListener("click", () => {
+            selectNode(el.dataset.targetId, true);
+          });
+        });
+      }
+
+      function edgePriority(kind) {
+        return { injects: 1, implements: 2, runtime: 3, aop: 4, calls: 5, extends: 6, uses: 7 }[kind] || 9;
+      }
+
+      function renderRelSection(title, list, side) {
+        if (!list.length) {
+          return `<div><div class="info-block-title"><span>${title}</span></div><div style="font-size:11.5px;color:var(--text-muted);">无</div></div>`;
+        }
+        return `
+          <div>
+            <div class="info-block-title"><span>${title}</span></div>
+            <div class="rel-list">
+              ${list.map(e => {
+                const otherId = e[side];
+                const other = nodeMap.get(otherId);
+                const em = EDGE_META[e.kind] || EDGE_META.uses;
+                const methods = e.methods && e.methods.length ? `方法: ${e.methods.join(", ")}` : (e.label || other?.summary || "");
+                // Hint implementation if target is an interface
+                const implHint = side === "target" && implsByInterface.has(otherId)
+                  ? ` → 实现: ${implsByInterface.get(otherId).map(id => nodeMap.get(id)?.name).join(", ")}`
+                  : "";
+                return `
+                  <div class="rel-item" data-target-id="${otherId}">
+                    <div class="rel-item-top">
+                      <span>${escapeHtml(other?.name || otherId)}</span>
+                      <span class="rel-kind" style="background:${em.bg};color:${em.color}">${em.label}</span>
+                    </div>
+                    <div class="rel-meta">${escapeHtml(methods + implHint)}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+      }
+
+      // Pan & Zoom
+      function applyTransform() {
+        const { x, y, scale } = state.transform;
+        viewport.setAttribute("transform", `translate(${x}, ${y}) scale(${scale})`);
+        zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+      }
+
+      function fitView() {
+        const rect = stage.getBoundingClientRect();
+        const b = state.contentBounds;
+        const bw = Math.max(100, b.maxX - b.minX);
+        const bh = Math.max(100, b.maxY - b.minY);
+        const pad = 42;
+        const scale = Math.min(1.15, Math.max(0.22, Math.min((rect.width - pad) / bw, (rect.height - pad) / bh)));
+        state.transform.scale = scale;
+        state.transform.x = (rect.width - bw * scale) / 2 - b.minX * scale;
+        state.transform.y = Math.max(16, (rect.height - bh * scale) / 2 - b.minY * scale);
+        applyTransform();
+      }
+
+      let isPanning = false;
+      let panStart = { x: 0, y: 0 };
+
+      stage.addEventListener("mousedown", (ev) => {
+        if (ev.target.closest(".node-group") || ev.target.closest(".focus-banner") || ev.target.closest(".canvas-controls")) return;
+        isPanning = true;
+        stage.classList.add("panning");
+        panStart = { x: ev.clientX - state.transform.x, y: ev.clientY - state.transform.y };
+      });
+      window.addEventListener("mousemove", (ev) => {
+        if (!isPanning) return;
+        state.transform.x = ev.clientX - panStart.x;
+        state.transform.y = ev.clientY - panStart.y;
+        applyTransform();
+      });
+      window.addEventListener("mouseup", () => {
+        if (isPanning) {
+          isPanning = false;
+          stage.classList.remove("panning");
+        }
+      });
+      stage.addEventListener("click", (ev) => {
+        if (ev.target === svg || ev.target === stage || ev.target.classList.contains("lane-rect")) {
+          if (state.layout !== "focus") clearSelection();
+        }
+      });
+      stage.addEventListener("wheel", (ev) => {
+        ev.preventDefault();
+        const rect = stage.getBoundingClientRect();
+        const mx = ev.clientX - rect.left;
+        const my = ev.clientY - rect.top;
+        const factor = ev.deltaY < 0 ? 1.12 : 0.89;
+        const nextScale = Math.min(2.4, Math.max(0.18, state.transform.scale * factor));
+        const ratio = nextScale / state.transform.scale;
+        state.transform.x = mx - (mx - state.transform.x) * ratio;
+        state.transform.y = my - (my - state.transform.y) * ratio;
+        state.transform.scale = nextScale;
+        applyTransform();
+      }, { passive: false });
+
+      // Search
+      function runSearch(q) {
+        const kw = q.trim().toLowerCase();
+        if (!kw) {
+          searchDropdown.classList.remove("open");
+          return;
+        }
+        const matches = DATA.nodes.filter(n => {
+          if (n.name.toLowerCase().includes(kw)) return true;
+          if ((n.summary || "").toLowerCase().includes(kw)) return true;
+          if (n.pkg.toLowerCase().includes(kw)) return true;
+          if ((n.tableName || "").toLowerCase().includes(kw)) return true;
+          if ((n.endpoints || []).some(ep => ep.path.toLowerCase().includes(kw) || (ep.permission || "").toLowerCase().includes(kw) || (ep.summary || "").toLowerCase().includes(kw))) return true;
+          return false;
+        }).slice(0, 15);
+
+        if (!matches.length) {
+          searchDropdown.innerHTML = `<div class="search-item"><div class="search-item-sub">无匹配文件</div></div>`;
+        } else {
+          searchDropdown.innerHTML = matches.map(n => {
+            const lm = LAYER_META[n.layer] || LAYER_META.domain_enum;
+            return `
+              <div class="search-item" data-id="${n.id}">
+                <div class="search-item-head">
+                  <span>${escapeHtml(n.name)}</span>
+                  <span class="badge" style="background:${lm.bg};color:${lm.color}">${n.module} · ${lm.short}</span>
+                </div>
+                <div class="search-item-sub">${escapeHtml(n.summary || n.pkg)}</div>
+              </div>
+            `;
+          }).join("");
+          searchDropdown.querySelectorAll(".search-item").forEach(el => {
+            el.addEventListener("click", () => {
+              searchDropdown.classList.remove("open");
+              searchInput.value = "";
+              selectNode(el.dataset.id, true);
+            });
+          });
+        }
+        searchDropdown.classList.add("open");
+      }
+
+      searchInput.addEventListener("input", () => runSearch(searchInput.value));
+      searchInput.addEventListener("focus", () => { if (searchInput.value.trim()) runSearch(searchInput.value); });
+      document.addEventListener("click", (ev) => {
+        if (!ev.target.closest(".search-wrap")) searchDropdown.classList.remove("open");
+      });
+
+      // Global shortcuts & buttons
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "/" && document.activeElement !== searchInput) {
+          ev.preventDefault();
+          searchInput.focus();
+        } else if (ev.key === "Escape") {
+          searchDropdown.classList.remove("open");
+          searchInput.blur();
+          if (state.layout !== "focus") clearSelection();
+        }
+      });
+
+      document.querySelectorAll("#presetGroup .pill").forEach(btn => {
+        btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+      });
+      document.querySelectorAll("#layoutGroup .pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.layout;
+          if (next === "focus" && state.layout !== "focus") {
+            state.prevLayout = state.layout;
+          } else if (next !== "focus") {
+            state.prevLayout = next;
+          }
+          if (next === "pipeline") {
+            state.edgeKinds = new Set(["injects", "implements", "calls", "aop", "runtime"]);
+            syncFilterCheckboxes();
+            syncPresetButtons("runtime");
+          } else if (next === "lanes" && state.runtimeOnly) {
+            applyPreset("core");
+            return;
+          }
+          state.layout = next;
+          syncLayoutButtons();
+          render(true);
+          if (state.layout === "focus" && state.selectedId) {
+            renderInspector(nodeMap.get(state.selectedId));
+          }
+        });
+      });
+      document.querySelectorAll("#depthGroup .pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.focusDepth = Number(btn.dataset.depth);
+          document.querySelectorAll("#depthGroup .pill").forEach(b => b.classList.toggle("active", b === btn));
+          render(true);
+        });
+      });
+      document.getElementById("chkResolveImpl").addEventListener("change", (ev) => {
+        state.resolveImpl = ev.target.checked;
+        render(true);
+      });
+      document.getElementById("chkFocusUses").addEventListener("change", (ev) => {
+        state.focusUses = ev.target.checked;
+        render(true);
+      });
+      document.getElementById("btnExitFocus").addEventListener("click", () => {
+        state.layout = state.prevLayout || "lanes";
+        syncLayoutButtons();
+        render(true);
+      });
+      document.getElementById("btnToggleSidebar").addEventListener("click", () => {
+        document.getElementById("sidebar").classList.toggle("collapsed");
+      });
+      document.getElementById("btnCloseInspector").addEventListener("click", clearSelection);
+      document.getElementById("btnClearSelect").addEventListener("click", clearSelection);
+      document.getElementById("btnFit").addEventListener("click", fitView);
+      document.getElementById("btnZoomIn").addEventListener("click", () => {
+        state.transform.scale = Math.min(2.4, state.transform.scale * 1.18);
+        applyTransform();
+      });
+      document.getElementById("btnZoomOut").addEventListener("click", () => {
+        state.transform.scale = Math.max(0.18, state.transform.scale * 0.85);
+        applyTransform();
+      });
+      document.getElementById("btnTheme").addEventListener("click", (ev) => {
+        const isDark = document.documentElement.dataset.theme === "dark";
+        document.documentElement.dataset.theme = isDark ? "" : "dark";
+        ev.target.textContent = isDark ? "深色" : "浅色";
+      });
+      document.getElementById("btnAllModules").addEventListener("click", () => {
+        state.modules = new Set(DATA.modules.map(m => m.id));
+        state.runtimeOnly = false;
+        syncFilterCheckboxes();
+        render(true);
+      });
+      document.getElementById("btnClearPkg").addEventListener("click", () => {
+        state.packageFilter = "";
+        syncFilterCheckboxes();
+        render(true);
+      });
+      document.getElementById("btnCoreLayers").addEventListener("click", () => applyPreset("core"));
+      document.getElementById("btnAllLayers").addEventListener("click", () => {
+        state.onlyCoreFlag = false;
+        state.runtimeOnly = false;
+        state.layers = new Set(Object.keys(LAYER_META));
+        syncFilterCheckboxes();
+        syncPresetButtons(null);
+        render(true);
+      });
+      document.getElementById("btnAllEdges").addEventListener("click", () => {
+        state.edgeKinds = new Set(Object.keys(EDGE_META));
+        syncFilterCheckboxes();
+        syncPresetButtons(null);
+        render(false);
+      });
+      document.getElementById("btnResetFilters").addEventListener("click", () => applyPreset("core"));
+
+      // Boot
+      initMarkers();
+      buildFilters();
+      applyPreset("core");
+    })();
+  </script>
+</body>
+</html>

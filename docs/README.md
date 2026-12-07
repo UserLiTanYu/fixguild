@@ -9,6 +9,7 @@
 | [开发规范](standards/development-standard.md) | 模块边界、命名、分层、API、数据库、多租户、事务、测试、Git、AI 协作 |
 | [评审清单](standards/review-checklist.md) | 提交/合并前逐项自查 |
 | [总体设计](design/00-总体设计.md) | 项目总览与 19 篇设计分册导航：目标、技术栈、模块、数据库、API、时序、多租户、MQ、并发、测试等 |
+| [架构与依赖图谱](architecture/README.md) | L1–L4 模块/包/请求链路/业务调用图与全量文件职责索引（附离线交互式图谱 `architecture/dependency-graph.html`，改代码后可运行 `node scripts/arch-graph/generate.mjs` 一键刷新） |
 | [开发计划](plan/00-开发计划总览.md) | M1–M7 具体任务、里程碑进度与验收 |
 | [数据库 DDL](sql/schema.sql) | 一期核心表建表语句 |
 | [接口示例](design/api-examples.http) | 登录、工单、技师、文件、导出等核心接口请求示例 |

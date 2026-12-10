@@ -19,9 +19,17 @@ public final class AuthConstants {
     public static final String HEADER_CLIENT_CODE = "client-code";
 
     /**
+     * 请求幂等 ID 请求头。
+     */
+    public static final String HEADER_REQUEST_ID = "X-Request-Id";
+
+    /**
      * 平台端租户 ID。
      */
     public static final String PLATFORM_TENANT_ID = "0";
+
+    /** 登录会话中的用户主键 ID key。 */
+    public static final String SESSION_USER_ID = "userId";
 
     /** 登录会话中的租户编码 key。 */
     public static final String SESSION_TENANT_ID = "tenantId";
@@ -37,6 +45,12 @@ public final class AuthConstants {
 
     /** 登录会话中的昵称 key。 */
     public static final String SESSION_NICKNAME = "nickname";
+
+    /** 登录会话中的数据范围 key。 */
+    public static final String SESSION_DATA_SCOPE = "dataScope";
+
+    /** 登录会话中的技师主键 ID key（技师端绑定档案后存在）。 */
+    public static final String SESSION_TECHNICIAN_ID = "technicianId";
 
     /**
      * Token 剩余有效期小于 30 分钟时续期。

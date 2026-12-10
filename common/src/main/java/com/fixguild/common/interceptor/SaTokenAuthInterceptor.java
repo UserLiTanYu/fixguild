@@ -66,13 +66,18 @@ public class SaTokenAuthInterceptor implements HandlerInterceptor {
             throw new BusinessException(ErrorCode.UNAUTHORIZED, "登录会话缺少租户信息");
         }
 
+        Long userId = asLong(tokenSession.get(AuthConstants.SESSION_USER_ID));
         String userCode = String.valueOf(StpUtil.getLoginId());
         String userUid = asString(tokenSession.get(AuthConstants.SESSION_USER_UID));
         String username = asString(tokenSession.get(AuthConstants.SESSION_USERNAME));
         String nickname = asString(tokenSession.get(AuthConstants.SESSION_NICKNAME));
+        Integer dataScope = asInteger(tokenSession.get(AuthConstants.SESSION_DATA_SCOPE));
+        Long technicianId = asLong(tokenSession.get(AuthConstants.SESSION_TECHNICIAN_ID));
 
         TenantContext.set(tenantId);
-        LoginContext.set(new LoginUser(userCode, userUid, tenantId, clientCode.getCode(), username, nickname));
+        LoginContext.set(new LoginUser(
+                userId, userCode, userUid, tenantId, clientCode.getCode(),
+                username, nickname, dataScope, technicianId));
 
         MDC.put(AuthConstants.MDC_TENANT_ID, tenantId);
         MDC.put(AuthConstants.MDC_USER_CODE, userCode);
@@ -96,5 +101,27 @@ public class SaTokenAuthInterceptor implements HandlerInterceptor {
 
     private String asString(Object value) {
         return value == null ? null : String.valueOf(value);
+    }
+
+    private Long asLong(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+        String text = StrUtil.trim(String.valueOf(value));
+        return StrUtil.isBlank(text) ? null : Long.valueOf(text);
+    }
+
+    private Integer asInteger(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof Number number) {
+            return number.intValue();
+        }
+        String text = StrUtil.trim(String.valueOf(value));
+        return StrUtil.isBlank(text) ? null : Integer.valueOf(text);
     }
 }

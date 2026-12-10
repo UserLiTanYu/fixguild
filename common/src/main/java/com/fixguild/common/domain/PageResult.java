@@ -53,4 +53,23 @@ public class PageResult<T> implements Serializable {
                 page.getPageSize()
         );
     }
+
+    /**
+     * 按转换后的记录列表构造统一分页响应，适用于批量关联补全 VO 的场景。
+     *
+     * @param records  当前页记录
+     * @param total    总记录数
+     * @param pageNum  当前页码
+     * @param pageSize 每页条数
+     * @param <T>      记录类型
+     * @return 统一分页响应
+     */
+    public static <T> PageResult<T> of(List<T> records, long total, long pageNum, long pageSize) {
+        return new PageResult<>(
+                records == null ? List.of() : records,
+                total,
+                pageNum,
+                pageSize
+        );
+    }
 }

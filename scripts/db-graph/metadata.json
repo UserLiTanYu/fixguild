@@ -1,0 +1,835 @@
+{
+  "projectName": "Fixguild · 匠盟",
+  "projectDesc": "多租户维保工单 SaaS 数据库全景 ER 图谱与表关系文档",
+  "schemaSqlPath": "docs/sql/schema.sql",
+  "h2SchemaSqlPath": "web/src/main/resources/db/h2-schema.sql",
+  "auditColumns": [
+    "create_by",
+    "update_by",
+    "create_time",
+    "update_time",
+    "remark",
+    "is_delete"
+  ],
+  "domains": [
+    {
+      "id": "auth-rbac",
+      "order": 1,
+      "label": "① 租户与 RBAC 账号域",
+      "shortLabel": "租户与权限",
+      "module": "account",
+      "color": "#7c3aed",
+      "bg": "#f5f3ff",
+      "border": "#ddd6fe",
+      "desc": "多租户主体、平台/租户/技师三端统一账号体系、RBAC 角色菜单授权及登录审计日志（M1/M2 已全部落地）",
+      "band": 0,
+      "bandOrder": 0,
+      "gridCols": 4
+    },
+    {
+      "id": "platform-sys",
+      "order": 4,
+      "label": "④ 平台配置与审计域",
+      "shortLabel": "字典配置审计",
+      "module": "common / account",
+      "color": "#d97706",
+      "bg": "#fffbeb",
+      "border": "#fde68a",
+      "desc": "全局数据字典、租户级动态配置与全链路操作审计日志（P1/M5 规划表）",
+      "band": 0,
+      "bandOrder": 1,
+      "gridCols": 2
+    },
+    {
+      "id": "master-data",
+      "order": 2,
+      "label": "② 维保基础档案域",
+      "shortLabel": "维保档案",
+      "module": "core",
+      "color": "#0284c7",
+      "bg": "#f0f9ff",
+      "border": "#bae6fd",
+      "desc": "客户档案、客户名下维保设备与绑定登录账号的技师能力/负载档案（M3 已落地 Entity/Mapper/基础管理）",
+      "band": 1,
+      "bandOrder": 0,
+      "gridCols": 2
+    },
+    {
+      "id": "work-order",
+      "order": 3,
+      "label": "③ 工单核心与幂等域",
+      "shortLabel": "工单核心",
+      "module": "core",
+      "color": "#059669",
+      "bg": "#ecfdf5",
+      "border": "#a7f3d0",
+      "desc": "工单主表、派工历史、时间线日志、附件、写命令幂等、工单号日序列与满意度评价（M3 落地 6 张，M7 规划 1 张）",
+      "band": 1,
+      "bandOrder": 1,
+      "gridCols": 3
+    },
+    {
+      "id": "async-ops",
+      "order": 5,
+      "label": "⑤ 异步消息、导出与统计域",
+      "shortLabel": "MQ导出统计",
+      "module": "core / common",
+      "color": "#db2777",
+      "bg": "#fdf2f8",
+      "border": "#fbcfe8",
+      "desc": "RocketMQ 消费幂等与失败重试兜底、站内信通知、异步 Excel 导出任务与每日统计报表（M4/M5/M7 规划表）",
+      "band": 1,
+      "bandOrder": 2,
+      "gridCols": 2
+    }
+  ],
+  "tables": {
+    "sys_tenant": {
+      "domain": "auth-rbac",
+      "stage": "M1",
+      "phase": "P1",
+      "module": "account",
+      "grid": { "col": 0, "row": 0 },
+      "role": "多租户根表：以 tenant_code（如 T0001）作为其余 22 张业务表 tenant_id 的逻辑外键目标；平台级数据约定 tenant_id='0'",
+      "keyColumns": ["id", "uid", "tenant_code", "tenant_name", "status", "expire_time", "max_user_count"],
+      "notes": [
+        "平台级全局表（继承 BaseEntity，不参与 tenant_id 自动过滤）",
+        "contact_mobile 计划在 M5 升级为 SM4 密文存储"
+      ]
+    },
+    "sys_user": {
+      "domain": "auth-rbac",
+      "stage": "M2",
+      "phase": "P1",
+      "module": "account",
+      "grid": { "col": 1, "row": 0 },
+      "role": "三端统一登录账号表：通过 tenant_id + client_code（platform/tenant/technician）区分端，user_code 作为 Sa-Token loginId",
+      "keyColumns": ["id", "uid", "tenant_id", "client_code", "user_code", "username", "nickname", "status", "delete_seq"],
+      "notes": [
+        "uk_tenant_client_username 联合 delete_seq：删除时置 delete_seq=id 以释放登录名唯一索引",
+        "手机号采用 mobile_cipher（SM4 密文）+ mobile_hash（哈希等值检索）双列模式"
+      ]
+    },
+    "sys_user_role": {
+      "domain": "auth-rbac",
+      "stage": "M2",
+      "phase": "P1",
+      "module": "account",
+      "grid": { "col": 2, "row": 0 },
+      "role": "用户-角色多对多关联表，支持租户内物理删除与重建绑定",
+      "keyColumns": ["id", "tenant_id", "user_id", "role_id"],
+      "notes": [
+        "物理删除表（无 is_delete），通过 @Column(tenantId = true) 受多租户插件隔离"
+      ]
+    },
+    "sys_role": {
+      "domain": "auth-rbac",
+      "stage": "M2",
+      "phase": "P1",
+      "module": "account",
+      "grid": { "col": 3, "row": 0 },
+      "role": "角色表：按租户与 client_code 隔离，通过 data_scope 定义 4 级数据权限（1全部/2本租户/3本人/4本客户）",
+      "keyColumns": ["id", "uid", "tenant_id", "client_code", "role_code", "role_name", "data_scope", "status", "is_system", "delete_seq"],
+      "notes": [
+        "新租户开通时由 TenantProvisionService 同事务初始化内置管理员角色",
+        "uk_tenant_client_role 联合 delete_seq 释放删除后的角色编码"
+      ]
+    },
+    "sys_login_log": {
+      "domain": "auth-rbac",
+      "stage": "M2",
+      "phase": "P1",
+      "module": "account",
+      "grid": { "col": 0, "row": 1 },
+      "role": "三端登录结果审计日志（独立事务落库，记录成功/失败原因、IP 与 User-Agent）",
+      "keyColumns": ["id", "tenant_id", "user_id", "user_code", "client_code", "login_type", "status", "login_time"],
+      "notes": [
+        "仅追加审计表（无逻辑删除），登录尚未建立 TenantContext，因此 Entity 未加 @Column(tenantId = true)，由业务显式写入 tenant_id"
+      ]
+    },
+    "sys_menu": {
+      "domain": "auth-rbac",
+      "stage": "M2",
+      "phase": "P1",
+      "module": "account",
+      "grid": { "col": 2, "row": 1 },
+      "role": "全局菜单与权限码树表：无 tenant_id，按 client_code 区分三端，通过 parent_id 自引用构成 M目录/C菜单/F按钮树",
+      "keyColumns": ["id", "uid", "client_code", "parent_id", "menu_name", "menu_type", "perms", "sort", "status"],
+      "notes": [
+        "全局共享表（继承 BaseEntity），perms 如 tenant:work-order:assign 供 @SaCheckPermission 校验"
+      ]
+    },
+    "sys_role_menu": {
+      "domain": "auth-rbac",
+      "stage": "M2",
+      "phase": "P1",
+      "module": "account",
+      "grid": { "col": 3, "row": 1 },
+      "role": "角色-菜单/权限多对多授权关联表，连接租户级 sys_role 与全局 sys_menu",
+      "keyColumns": ["id", "tenant_id", "role_id", "menu_id"],
+      "notes": [
+        "物理删除表（无 is_delete），带 @Column(tenantId = true) 确保跨租户不串权"
+      ]
+    },
+    "sys_operate_log": {
+      "domain": "platform-sys",
+      "stage": "M5",
+      "phase": "P1",
+      "module": "common",
+      "grid": { "col": 0, "row": 0 },
+      "role": "接口操作审计日志：通过 AOP 异步落库，记录脱敏入参/出参、耗时与 trace_id",
+      "keyColumns": ["id", "tenant_id", "user_id", "user_code", "client_code", "module", "operation", "status", "trace_id", "create_time"],
+      "notes": [
+        "通过 trace_id 与系统日志、work_order_log 串联排障"
+      ]
+    },
+    "sys_config": {
+      "domain": "platform-sys",
+      "stage": "M5",
+      "phase": "P1",
+      "module": "common",
+      "grid": { "col": 1, "row": 0 },
+      "role": "平台及租户级 KV 动态配置表（支持字符串/数字/布尔/JSON 四种配置类型）",
+      "keyColumns": ["id", "uid", "tenant_id", "config_key", "config_value", "config_type"],
+      "notes": [
+        "平台默认配置 tenant_id='0'，租户可按 (tenant_id, config_key) 覆盖"
+      ]
+    },
+    "sys_dict_type": {
+      "domain": "platform-sys",
+      "stage": "M5",
+      "phase": "P1",
+      "module": "common",
+      "grid": { "col": 0, "row": 1 },
+      "role": "全局数据字典类型定义表（如工单状态、优先级、来源、技师状态）",
+      "keyColumns": ["id", "uid", "dict_type", "dict_name", "status", "is_system"],
+      "notes": [
+        "全局共享表（无 tenant_id），dict_type 唯一键被 sys_dict_data 引用"
+      ]
+    },
+    "sys_dict_data": {
+      "domain": "platform-sys",
+      "stage": "M5",
+      "phase": "P1",
+      "module": "common",
+      "grid": { "col": 1, "row": 1 },
+      "role": "全局数据字典明细项表，通过 dict_type 逻辑归属于 sys_dict_type",
+      "keyColumns": ["id", "uid", "dict_type", "dict_label", "dict_value", "sort", "status", "is_default"],
+      "notes": [
+        "全局共享表（无 tenant_id），联合唯一键 (dict_type, dict_value)"
+      ]
+    },
+    "customer": {
+      "domain": "master-data",
+      "stage": "M3",
+      "phase": "P1",
+      "module": "core",
+      "grid": { "col": 0, "row": 0 },
+      "role": "维保客户档案表：维护客户编码、联系人加密手机号、经纬度坐标与客户等级",
+      "keyColumns": ["id", "uid", "tenant_id", "customer_code", "name", "contact_name", "customer_level", "status"],
+      "notes": [
+        "联系人手机号同样采用 contact_mobile_cipher + contact_mobile_hash 双列加密设计"
+      ]
+    },
+    "technician": {
+      "domain": "master-data",
+      "stage": "M3",
+      "phase": "P1",
+      "module": "core",
+      "grid": { "col": 1, "row": 0 },
+      "role": "维保技师档案表：1:0..1 关联技师端 sys_user，记录技能标签、等级、接单状态及并发工单负载上限",
+      "keyColumns": ["id", "uid", "tenant_id", "user_id", "technician_code", "name", "status", "current_order_count", "max_order_count", "rating"],
+      "notes": [
+        "uk_tenant_user (tenant_id, user_id) 保证同租户内一个登录账号最多绑定一个技师档案",
+        "手机号与身份证号均按 SM4 密文 + Hash 双列存储"
+      ]
+    },
+    "equipment": {
+      "domain": "master-data",
+      "stage": "M3",
+      "phase": "P1",
+      "module": "core",
+      "grid": { "col": 0, "row": 1 },
+      "role": "客户设备台账表：归属于具体 customer，记录型号、品牌、安装/过保日期与运行状态",
+      "keyColumns": ["id", "uid", "tenant_id", "customer_id", "equipment_code", "equipment_name", "brand", "warranty_end_date", "status"],
+      "notes": [
+        "建单时可选关联具体设备；校验 equipment.customer_id 必须归属于同一客户与同一租户"
+      ]
+    },
+    "work_order": {
+      "domain": "work-order",
+      "stage": "M3",
+      "phase": "P1",
+      "module": "core",
+      "grid": { "col": 0, "row": 0 },
+      "role": "全系统核心枢纽表：承载工单主数据、状态机（PENDING → ASSIGNED → ACCEPTED → IN_PROGRESS → COMPLETED → CLOSED / CANCELED）、时间节点、SLA 超时与乐观锁 version",
+      "keyColumns": [
+        "id",
+        "uid",
+        "tenant_id",
+        "order_no",
+        "customer_id",
+        "equipment_id",
+        "technician_id",
+        "dispatcher_id",
+        "status",
+        "priority",
+        "expect_time",
+        "timeout_flag",
+        "version"
+      ],
+      "notes": [
+        "为避免列表页高频多表 Join，冗余存储 customer_name / equipment_name / technician_name / evaluation_score",
+        "并发派单/接单结合 Redisson 分布式锁 + version 乐观锁 CAS 保障只成功一次",
+        "idx_tenant_expect (tenant_id, expect_time, status) 支撑 XXL-Job SLA 超时扫描"
+      ]
+    },
+    "work_order_seq": {
+      "domain": "work-order",
+      "stage": "M3",
+      "phase": "P1",
+      "module": "core",
+      "grid": { "col": 0, "row": 1 },
+      "role": "工单号数据库日序列表：按 (tenant_id, seq_date) 递增生成 WOyyyyMMdd###### 编号（M3 临时方案，M5 迁移至 Redis）",
+      "keyColumns": ["id", "tenant_id", "seq_date", "current_value", "update_time"],
+      "notes": [
+        "物理表（无 uid/逻辑删除），带 @Column(tenantId = true)"
+      ]
+    },
+    "work_order_dispatch": {
+      "domain": "work-order",
+      "stage": "M3",
+      "phase": "P1",
+      "module": "core",
+      "grid": { "col": 1, "row": 0 },
+      "role": "工单派工历史表：记录每一次手动/自动派单、接单、拒单（含拒单原因）与取消记录，支持同一工单多次重派",
+      "keyColumns": ["id", "uid", "tenant_id", "order_id", "technician_id", "dispatcher_id", "dispatch_type", "status", "assign_time", "accept_time"],
+      "notes": [
+        "冗余 technician_name 方便派工历史直接展示；支持按 (tenant_id, technician_id, status) 查询技师待接单队列"
+      ]
+    },
+    "work_order_log": {
+      "domain": "work-order",
+      "stage": "M3",
+      "phase": "P1",
+      "module": "core",
+      "grid": { "col": 1, "row": 1 },
+      "role": "工单状态变更时间线表：每次状态机流转（CREATE/ASSIGN/ACCEPT/REJECT/START/COMPLETE/CONFIRM/CANCEL/REOPEN）强制追加一条日志",
+      "keyColumns": ["id", "tenant_id", "order_id", "order_no", "action", "from_status", "to_status", "operator_id", "operator_type", "trace_id"],
+      "notes": [
+        "仅追加时间线表（无 is_delete），通过 operator_type（1平台/2租户/3技师/4系统/5客户）区分多态操作人",
+        "记录 trace_id 便于与接口审计日志和 MQ 消息链路串联"
+      ]
+    },
+    "work_order_command": {
+      "domain": "work-order",
+      "stage": "M3",
+      "phase": "P1",
+      "module": "core",
+      "grid": { "col": 1, "row": 2 },
+      "role": "工单写命令请求幂等表：通过唯一键 (tenant_id, request_id) 拦截重复建单、重复派单与重复完工提交，并缓存结果快照",
+      "keyColumns": ["id", "tenant_id", "request_id", "order_id", "command_type", "status", "result_json"],
+      "notes": [
+        "命令开始前插入 status=0（处理中），完成后更新 1（成功）或 2（失败），重试时直接返回 result_json"
+      ]
+    },
+    "work_order_attachment": {
+      "domain": "work-order",
+      "stage": "M3",
+      "phase": "P1",
+      "module": "core",
+      "grid": { "col": 2, "row": 0 },
+      "role": "工单附件元数据表：保存图片/视频/PDF 在 MinIO 中的 file_key、大小及上传人信息",
+      "keyColumns": ["id", "uid", "tenant_id", "order_id", "file_name", "file_key", "file_type", "uploader_id", "uploader_type"],
+      "notes": [
+        "仅存对象存储 key，通过预签名 URL 访问；支持逻辑删除 is_delete"
+      ]
+    },
+    "work_order_evaluation": {
+      "domain": "work-order",
+      "stage": "M7",
+      "phase": "P2",
+      "module": "core",
+      "grid": { "col": 2, "row": 1 },
+      "role": "工单满意度评价表（二期扩展）：一单至多一条评价（uk_tenant_order），评价分值同步冗余回写 work_order.evaluation_score",
+      "keyColumns": ["id", "uid", "tenant_id", "order_id", "score", "evaluator_id", "evaluator_type"],
+      "notes": [
+        "evaluator_type：2 租户 / 5 客户；一单一评由唯一键 (tenant_id, order_id) 保证"
+      ]
+    },
+    "sys_notification": {
+      "domain": "async-ops",
+      "stage": "M7",
+      "phase": "P2",
+      "module": "account",
+      "grid": { "col": 0, "row": 0 },
+      "role": "站内信通知表（二期扩展）：由工单状态变更/超时等 MQ 事件触发生成，支持按 biz_type + biz_id 跳转原单据",
+      "keyColumns": ["id", "uid", "tenant_id", "user_id", "title", "type", "biz_type", "biz_id", "read_status"],
+      "notes": [
+        "idx_user_read_create (tenant_id, user_id, read_status, create_time) 支撑未读红点与通知中心分页"
+      ]
+    },
+    "export_task": {
+      "domain": "async-ops",
+      "stage": "M5",
+      "phase": "P2",
+      "module": "core",
+      "grid": { "col": 1, "row": 0 },
+      "role": "异步导出任务表：大批量导出（工单/技师等）先落任务单，后台流式写 Excel 上传 MinIO 并更新进度",
+      "keyColumns": ["id", "uid", "tenant_id", "task_name", "export_type", "status", "total_count", "processed_count", "file_key"],
+      "notes": [
+        "query_param JSON 保存导出条件快照，支持前端轮询进度与预签名下载"
+      ]
+    },
+    "work_order_daily_stat": {
+      "domain": "async-ops",
+      "stage": "M7",
+      "phase": "P3",
+      "module": "core",
+      "grid": { "col": 0, "row": 1 },
+      "role": "工单每日统计汇总表（三期扩展）：定时任务按 (tenant_id, stat_date) 预聚合创建/完工/取消/超时数及平均耗时评分",
+      "keyColumns": ["id", "tenant_id", "stat_date", "created_count", "completed_count", "canceled_count", "timeout_count", "avg_finish_minutes", "avg_score"],
+      "notes": [
+        "聚合派生表，避免报表大屏直接全表扫描 work_order"
+      ]
+    },
+    "mq_consume_log": {
+      "domain": "async-ops",
+      "stage": "M4",
+      "phase": "P2",
+      "module": "common",
+      "grid": { "col": 1, "row": 1 },
+      "role": "RocketMQ 消费幂等记录表：通过唯一键 (topic, consumer_group, msg_id) 确保重复投递消息只消费一次",
+      "keyColumns": ["id", "tenant_id", "topic", "consumer_group", "msg_id", "status", "retry_count", "consume_time"],
+      "notes": [
+        "tenant_id 可为空（支持平台级/无租户消息），消费前基于消息体恢复 TenantContext"
+      ]
+    },
+    "msg_fail": {
+      "domain": "async-ops",
+      "stage": "M4",
+      "phase": "P2",
+      "module": "common",
+      "grid": { "col": 1, "row": 2 },
+      "role": "MQ 消费/发送失败兜底表：记录失败消息体与下次重试时间，由定时任务补偿重投或转入死信人工介入",
+      "keyColumns": ["id", "tenant_id", "topic", "tag", "msg_id", "status", "retry_count", "next_retry_time"],
+      "notes": [
+        "idx_status_retry (status, next_retry_time) 支撑失败补偿扫描任务"
+      ]
+    }
+  },
+  "relations": [
+    {
+      "id": "rel-user-user-role",
+      "kind": "core",
+      "sourceTable": "sys_user",
+      "sourceColumn": "id",
+      "targetTable": "sys_user_role",
+      "targetColumn": "user_id",
+      "cardinality": "1:0..N",
+      "label": "用户拥有角色",
+      "detail": "一名用户在同租户下可分配多个角色，经 sys_user_role 关联"
+    },
+    {
+      "id": "rel-role-user-role",
+      "kind": "core",
+      "sourceTable": "sys_role",
+      "sourceColumn": "id",
+      "targetTable": "sys_user_role",
+      "targetColumn": "role_id",
+      "cardinality": "1:0..N",
+      "label": "角色分配给用户",
+      "detail": "一个角色可分配给多名同租户用户，uk_tenant_user_role 保证唯一"
+    },
+    {
+      "id": "rel-role-role-menu",
+      "kind": "core",
+      "sourceTable": "sys_role",
+      "sourceColumn": "id",
+      "targetTable": "sys_role_menu",
+      "targetColumn": "role_id",
+      "cardinality": "1:0..N",
+      "label": "角色拥有菜单授权",
+      "detail": "租户角色通过 sys_role_menu 绑定可访问的菜单和权限码"
+    },
+    {
+      "id": "rel-menu-role-menu",
+      "kind": "core",
+      "sourceTable": "sys_menu",
+      "sourceColumn": "id",
+      "targetTable": "sys_role_menu",
+      "targetColumn": "menu_id",
+      "cardinality": "1:0..N",
+      "label": "菜单授权给角色",
+      "detail": "全局菜单项可被各租户的多个角色引用授权"
+    },
+    {
+      "id": "rel-menu-parent",
+      "kind": "core",
+      "sourceTable": "sys_menu",
+      "sourceColumn": "id",
+      "targetTable": "sys_menu",
+      "targetColumn": "parent_id",
+      "cardinality": "0..1:0..N",
+      "label": "父子菜单树（自引用）",
+      "detail": "parent_id=0 表示根节点，构成 M目录 → C菜单 → F按钮 层级树"
+    },
+    {
+      "id": "rel-user-technician",
+      "kind": "core",
+      "sourceTable": "sys_user",
+      "sourceColumn": "id",
+      "targetTable": "technician",
+      "targetColumn": "user_id",
+      "cardinality": "1:0..1",
+      "label": "绑定技师档案",
+      "detail": "技师端登录账号（client_code='technician'）与技师业务档案 1:0..1 绑定（uk_tenant_user）"
+    },
+    {
+      "id": "rel-customer-equipment",
+      "kind": "core",
+      "sourceTable": "customer",
+      "sourceColumn": "id",
+      "targetTable": "equipment",
+      "targetColumn": "customer_id",
+      "cardinality": "1:0..N",
+      "label": "客户拥有设备",
+      "detail": "一个客户名下可登记多台维保设备，同租户内隔离"
+    },
+    {
+      "id": "rel-customer-work-order",
+      "kind": "core",
+      "sourceTable": "customer",
+      "sourceColumn": "id",
+      "targetTable": "work_order",
+      "targetColumn": "customer_id",
+      "cardinality": "1:0..N",
+      "label": "客户发起/关联工单",
+      "detail": "每张工单必须归属一名客户，并在 work_order.customer_name 冗余客户名"
+    },
+    {
+      "id": "rel-equipment-work-order",
+      "kind": "core",
+      "sourceTable": "equipment",
+      "sourceColumn": "id",
+      "targetTable": "work_order",
+      "targetColumn": "equipment_id",
+      "cardinality": "0..1:0..N",
+      "label": "报修关联设备（可选）",
+      "detail": "工单可选择具体故障设备（允许为空），并冗余 equipment_name"
+    },
+    {
+      "id": "rel-technician-work-order",
+      "kind": "core",
+      "sourceTable": "technician",
+      "sourceColumn": "id",
+      "targetTable": "work_order",
+      "targetColumn": "technician_id",
+      "cardinality": "0..1:0..N",
+      "label": "当前指派技师",
+      "detail": "工单当前承接技师（待派单时为空），同步冗余 technician_name；技师端按此字段实现本人数据范围隔离"
+    },
+    {
+      "id": "rel-order-dispatch",
+      "kind": "core",
+      "sourceTable": "work_order",
+      "sourceColumn": "id",
+      "targetTable": "work_order_dispatch",
+      "targetColumn": "order_id",
+      "cardinality": "1:0..N",
+      "label": "工单派工历史",
+      "detail": "一张工单可产生多条派工记录（支持技师拒单后重新派单）"
+    },
+    {
+      "id": "rel-technician-dispatch",
+      "kind": "core",
+      "sourceTable": "technician",
+      "sourceColumn": "id",
+      "targetTable": "work_order_dispatch",
+      "targetColumn": "technician_id",
+      "cardinality": "1:0..N",
+      "label": "被派单技师",
+      "detail": "记录该次派工指派的目标技师，供技师端查询待接单与历史派工"
+    },
+    {
+      "id": "rel-order-log",
+      "kind": "core",
+      "sourceTable": "work_order",
+      "sourceColumn": "id",
+      "targetTable": "work_order_log",
+      "targetColumn": "order_id",
+      "cardinality": "1:0..N",
+      "label": "工单状态时间线",
+      "detail": "工单全生命周期每次状态变迁必写一条日志，冗余 order_no 方便检索"
+    },
+    {
+      "id": "rel-order-attachment",
+      "kind": "core",
+      "sourceTable": "work_order",
+      "sourceColumn": "id",
+      "targetTable": "work_order_attachment",
+      "targetColumn": "order_id",
+      "cardinality": "1:0..N",
+      "label": "工单附件",
+      "detail": "工单报修/施工/完工现场上传的照片、视频或 PDF 附件记录"
+    },
+    {
+      "id": "rel-order-command",
+      "kind": "core",
+      "sourceTable": "work_order",
+      "sourceColumn": "id",
+      "targetTable": "work_order_command",
+      "targetColumn": "order_id",
+      "cardinality": "0..1:0..N",
+      "label": "工单请求幂等记录",
+      "detail": "建单/派单/接单/完工等写操作通过 (tenant_id, request_id) 防重，建单前 order_id 可暂为空"
+    },
+    {
+      "id": "rel-order-evaluation",
+      "kind": "core",
+      "sourceTable": "work_order",
+      "sourceColumn": "id",
+      "targetTable": "work_order_evaluation",
+      "targetColumn": "order_id",
+      "cardinality": "1:0..1",
+      "label": "工单满意度评价",
+      "detail": "二期扩展：每张完工工单最多一条评价（uk_tenant_order），评分同步冗余至 work_order.evaluation_score"
+    },
+    {
+      "id": "rel-dict-type-data",
+      "kind": "core",
+      "sourceTable": "sys_dict_type",
+      "sourceColumn": "dict_type",
+      "targetTable": "sys_dict_data",
+      "targetColumn": "dict_type",
+      "cardinality": "1:0..N",
+      "label": "字典类型包含字典项",
+      "detail": "按字典类型编码（dict_type）逻辑关联，全局共享"
+    },
+    {
+      "id": "rel-user-order-dispatcher",
+      "kind": "cross",
+      "sourceTable": "sys_user",
+      "sourceColumn": "id",
+      "targetTable": "work_order",
+      "targetColumn": "dispatcher_id",
+      "cardinality": "0..1:0..N",
+      "label": "当前派单人账号",
+      "detail": "跨模块引用：指向执行派单操作的租户调度员 sys_user.id"
+    },
+    {
+      "id": "rel-user-dispatch-dispatcher",
+      "kind": "cross",
+      "sourceTable": "sys_user",
+      "sourceColumn": "id",
+      "targetTable": "work_order_dispatch",
+      "targetColumn": "dispatcher_id",
+      "cardinality": "0..1:0..N",
+      "label": "历史派单人账号",
+      "detail": "跨模块引用：记录每次派工操作的租户调度员 sys_user.id"
+    },
+    {
+      "id": "rel-user-login-log",
+      "kind": "cross",
+      "sourceTable": "sys_user",
+      "sourceColumn": "id",
+      "targetTable": "sys_login_log",
+      "targetColumn": "user_id",
+      "cardinality": "0..1:0..N",
+      "label": "登录账号审计",
+      "detail": "账号存在时记录 user_id 与 user_code；账号不存在导致登录失败时可为空"
+    },
+    {
+      "id": "rel-user-operate-log",
+      "kind": "cross",
+      "sourceTable": "sys_user",
+      "sourceColumn": "id",
+      "targetTable": "sys_operate_log",
+      "targetColumn": "user_id",
+      "cardinality": "0..1:0..N",
+      "label": "操作人审计",
+      "detail": "记录触发该次 API 请求的登录用户 user_id / user_code"
+    },
+    {
+      "id": "rel-user-notification",
+      "kind": "cross",
+      "sourceTable": "sys_user",
+      "sourceColumn": "id",
+      "targetTable": "sys_notification",
+      "targetColumn": "user_id",
+      "cardinality": "1:0..N",
+      "label": "站内信接收人",
+      "detail": "二期站内信定向投递给指定 sys_user.id"
+    },
+    {
+      "id": "rel-seq-work-order",
+      "kind": "soft",
+      "sourceTable": "work_order_seq",
+      "sourceColumn": "seq_date",
+      "targetTable": "work_order",
+      "targetColumn": "order_no",
+      "cardinality": "1:0..N",
+      "label": "按日发号生成工单号",
+      "detail": "逻辑协同：按 (tenant_id, seq_date) 递增 current_value 拼接 WOyyyyMMdd###### 工单号（M5 迁 Redis）"
+    },
+    {
+      "id": "rel-order-daily-stat",
+      "kind": "soft",
+      "sourceTable": "work_order",
+      "sourceColumn": "id",
+      "targetTable": "work_order_daily_stat",
+      "targetColumn": "stat_date",
+      "cardinality": "0..N:1",
+      "label": "按日聚合统计派生",
+      "detail": "三期派生：定时任务按 (tenant_id, stat_date) 统计每日工单创建/完工/取消/超时指标"
+    },
+    {
+      "id": "rel-order-notification-biz",
+      "kind": "soft",
+      "sourceTable": "work_order",
+      "sourceColumn": "id",
+      "targetTable": "sys_notification",
+      "targetColumn": "biz_id",
+      "cardinality": "0..1:0..N",
+      "label": "多态业务单据通知",
+      "detail": "多态引用：当 sys_notification.biz_type='WORK_ORDER' 时，biz_id 指向 work_order.id"
+    },
+    {
+      "id": "rel-user-order-log-operator",
+      "kind": "soft",
+      "sourceTable": "sys_user",
+      "sourceColumn": "id",
+      "targetTable": "work_order_log",
+      "targetColumn": "operator_id",
+      "cardinality": "0..1:0..N",
+      "label": "多态操作人（1~5）",
+      "detail": "多态字段：配合 operator_type（1平台/2租户/3技师/4系统/5客户）指向对应主体 ID（系统自动操作时可为空）"
+    },
+    {
+      "id": "rel-user-attachment-uploader",
+      "kind": "soft",
+      "sourceTable": "sys_user",
+      "sourceColumn": "id",
+      "targetTable": "work_order_attachment",
+      "targetColumn": "uploader_id",
+      "cardinality": "0..1:0..N",
+      "label": "多态上传人（1/2/3/5）",
+      "detail": "多态字段：配合 uploader_type（1平台/2租户/3技师/5客户）记录附件上传者"
+    },
+    {
+      "id": "rel-user-evaluation-evaluator",
+      "kind": "soft",
+      "sourceTable": "sys_user",
+      "sourceColumn": "id",
+      "targetTable": "work_order_evaluation",
+      "targetColumn": "evaluator_id",
+      "cardinality": "0..1:0..N",
+      "label": "多态评价人（2/5）",
+      "detail": "多态字段：配合 evaluator_type（2租户/5客户）记录工单评价提交人"
+    },
+    {
+      "id": "rel-msg-fail-consume",
+      "kind": "soft",
+      "sourceTable": "msg_fail",
+      "sourceColumn": "msg_id",
+      "targetTable": "mq_consume_log",
+      "targetColumn": "msg_id",
+      "cardinality": "0..N:0..1",
+      "label": "MQ 失败重试与消费幂等协同",
+      "detail": "逻辑协同：消费失败记录进入 msg_fail 定时重投，消费者仍通过 mq_consume_log (topic, consumer_group, msg_id) 保证幂等"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "all",
+      "title": "全景分域视图（26 张表）",
+      "shortTitle": "全景视图",
+      "desc": "按 5 大业务域展示全部 26 张表及核心/跨模块/多态关联，默认用表头徽标表示多租户归属。",
+      "tables": null,
+      "edgeKinds": { "core": true, "cross": true, "soft": true, "tenant": false },
+      "tenantHighlightMode": false
+    },
+    {
+      "id": "auth-rbac-flow",
+      "title": "三端登录与 RBAC 权限链路",
+      "shortTitle": "登录与RBAC",
+      "desc": "覆盖租户开通、平台/租户/技师三端登录、登录日志审计、Sa-Token RBAC 角色菜单鉴权及技师账号 1:0..1 绑定。",
+      "tables": [
+        "sys_tenant",
+        "sys_user",
+        "sys_user_role",
+        "sys_role",
+        "sys_role_menu",
+        "sys_menu",
+        "sys_login_log",
+        "technician"
+      ],
+      "edgeKinds": { "core": true, "cross": true, "soft": false, "tenant": false },
+      "tenantHighlightMode": false
+    },
+    {
+      "id": "work-order-create",
+      "title": "工单创建、发号与幂等链路",
+      "shortTitle": "建单与幂等",
+      "desc": "从客户与设备档案校验出发，经 work_order_seq 生成工单号、work_order_command 请求幂等防重，同事务写入工单主表、时间线日志与初始附件。",
+      "tables": [
+        "customer",
+        "equipment",
+        "work_order",
+        "work_order_seq",
+        "work_order_command",
+        "work_order_log",
+        "work_order_attachment"
+      ],
+      "edgeKinds": { "core": true, "cross": false, "soft": true, "tenant": false },
+      "tenantHighlightMode": false
+    },
+    {
+      "id": "dispatch-close-loop",
+      "title": "派工、接单与完工评价闭环",
+      "shortTitle": "派工闭环",
+      "desc": "调度员（sys_user）派单写入 work_order_dispatch，技师（technician）接单/拒单重派/开工/完工，全程伴随乐观锁 version、幂等命令、时间线日志与二期满意度评价。",
+      "tables": [
+        "sys_user",
+        "technician",
+        "work_order",
+        "work_order_dispatch",
+        "work_order_log",
+        "work_order_command",
+        "work_order_evaluation"
+      ],
+      "edgeKinds": { "core": true, "cross": true, "soft": true, "tenant": false },
+      "tenantHighlightMode": false
+    },
+    {
+      "id": "multi-tenant-isolation",
+      "title": "多租户隔离层级透视",
+      "shortTitle": "多租户隔离",
+      "desc": "按「全局共享表（4 张）/ MyBatis-Flex 自动隔离（13 张）/ 手动或规划租户表（9 张）」高亮呈现，直观理解 tenant_id='0' 与业务租户编码 T0001 的边界。",
+      "tables": null,
+      "edgeKinds": { "core": false, "cross": false, "soft": false, "tenant": true },
+      "tenantHighlightMode": true
+    },
+    {
+      "id": "async-ops-ext",
+      "title": "异步消息、审计、导出与统计扩展",
+      "shortTitle": "MQ与扩展",
+      "desc": "展示 M4–M7 围绕工单与账号展开的 RocketMQ 消费幂等/失败兜底、站内信、异步 Excel 导出、操作审计、全局字典配置与每日统计汇总。",
+      "tables": [
+        "work_order",
+        "sys_user",
+        "mq_consume_log",
+        "msg_fail",
+        "sys_notification",
+        "export_task",
+        "work_order_daily_stat",
+        "sys_operate_log",
+        "sys_config",
+        "sys_dict_type",
+        "sys_dict_data"
+      ],
+      "edgeKinds": { "core": true, "cross": true, "soft": true, "tenant": false },
+      "tenantHighlightMode": false
+    }
+  ]
+}

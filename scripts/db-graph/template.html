@@ -1,0 +1,3590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>__PAGE_TITLE__</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-dots: #dce3ee;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --surface-hover: #e2e8f0;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.14);
+      --card-bg: #ffffff;
+      --card-header-bg: #f8fafc;
+      --card-border: #cbd5e1;
+      --zone-opacity: 0.55;
+      --edge-core: #475569;
+      --edge-cross: #6366f1;
+      --edge-soft: #db2777;
+      --edge-tenant: #d97706;
+      --edge-active: #2563eb;
+      --ok: #059669;
+      --ok-soft: #d1fae5;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --planned: #64748b;
+      --planned-soft: #f1f5f9;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --bg-dots: #1e293b;
+      --surface: #111827;
+      --surface-muted: #1e293b;
+      --surface-hover: #334155;
+      --border: #1f2937;
+      --border-strong: #374151;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.22);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.55);
+      --shadow-lg: 0 16px 38px rgba(0, 0, 0, 0.65);
+      --card-bg: #141c2f;
+      --card-header-bg: #1a243b;
+      --card-border: #334155;
+      --zone-opacity: 0.14;
+      --edge-core: #94a3b8;
+      --edge-cross: #818cf8;
+      --edge-soft: #f472b6;
+      --edge-tenant: #f59e0b;
+      --edge-active: #60a5fa;
+      --ok: #34d399;
+      --ok-soft: rgba(16, 185, 129, 0.18);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.18);
+      --planned: #94a3b8;
+      --planned-soft: rgba(148, 163, 184, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      font-size: 13px;
+      text-rendering: optimizeLegibility;
+    }
+
+    code, .mono {
+      font-family: "Cascadia Mono", "JetBrains Mono", Consolas, ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    }
+
+    /* Topbar */
+    .topbar {
+      min-height: 54px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      z-index: 40;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, #059669, #2563eb);
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+    }
+
+    .divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .pill:hover { color: var(--text); background: var(--surface-hover); }
+    .pill.active {
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 150px;
+      max-width: 260px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 31px;
+      padding: 0 26px 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 10px;
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 0 4px;
+      pointer-events: none;
+    }
+
+    .search-dropdown {
+      position: absolute;
+      top: 35px;
+      left: 0;
+      right: 0;
+      min-width: 310px;
+      max-height: 380px;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      box-shadow: var(--shadow-lg);
+      z-index: 80;
+      display: none;
+    }
+    .search-dropdown.open { display: block; }
+
+    .search-item {
+      padding: 7px 10px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: var(--surface-muted); }
+    .search-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .search-item-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .btn:hover { background: var(--surface-muted); color: var(--text); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn.primary:hover { filter: brightness(1.08); }
+    .btn.active-toggle {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: 266px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      flex-shrink: 0;
+      z-index: 25;
+      transition: width 0.2s ease;
+    }
+    .sidebar.collapsed { width: 0; border-right: none; overflow: hidden; }
+
+    .panel-section {
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mini-link {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent);
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+    .mini-link:hover { text-decoration: underline; }
+
+    .scenario-box {
+      background: var(--surface-muted);
+      border-radius: 8px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+    }
+    .scenario-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .scenario-box-desc {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      padding: 3px 5px;
+      border-radius: 5px;
+    }
+    .check-item:hover { background: var(--surface-muted); color: var(--text); }
+    .check-item input { accent-color: var(--accent); cursor: pointer; }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .line-swatch {
+      width: 22px;
+      height: 0;
+      flex-shrink: 0;
+    }
+
+    .count-badge {
+      margin-left: auto;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .status-pill {
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text-secondary);
+      border-radius: 6px;
+      padding: 5px 4px;
+      font-size: 11px;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 500;
+    }
+    .status-pill:hover { background: var(--surface-muted); color: var(--text); }
+    .status-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .audit-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .audit-stat {
+      border-radius: 7px;
+      padding: 6px 5px;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .audit-stat-num {
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .audit-stat-lbl {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .drift-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin: 2px 4px 2px 0;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .drift-chip:hover { filter: brightness(0.95); }
+
+    .legend-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    /* Center Canvas */
+    .canvas-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-dots) 1px, transparent 1px);
+      background-size: 20px 20px;
+      cursor: grab;
+      user-select: none;
+    }
+    .canvas-stage.panning { cursor: grabbing; }
+
+    .canvas-pan {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+    }
+
+    .canvas-world {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+    }
+
+    .zones-layer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .domain-zone {
+      position: absolute;
+      border-radius: 14px;
+      border: 1.5px dashed;
+      transition: opacity 0.2s ease;
+    }
+
+    .domain-zone-header {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .domain-zone-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .domain-zone-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    svg.edges-layer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .edge-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 14;
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+
+    .edge-path {
+      fill: none;
+      pointer-events: none;
+      transition: opacity 0.16s ease, stroke-width 0.16s ease;
+    }
+
+    .edge-marker {
+      fill: none;
+      pointer-events: none;
+      transition: opacity 0.16s ease;
+    }
+
+    .edge-label-bg {
+      fill: var(--surface);
+      stroke: var(--border-strong);
+      stroke-width: 1;
+      rx: 5;
+      ry: 5;
+      pointer-events: none;
+    }
+    .edge-label-text {
+      font-size: 10.5px;
+      font-weight: 600;
+      fill: var(--text);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .cards-layer {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 3;
+    }
+
+    /* ER Table Card */
+    .table-card {
+      position: absolute;
+      width: 372px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: box-shadow 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+      cursor: pointer;
+    }
+    .table-card:hover {
+      box-shadow: var(--shadow-md);
+      z-index: 12;
+    }
+    .table-card.selected {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-lg);
+      z-index: 20;
+    }
+    .table-card.neighbor {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+      z-index: 10;
+    }
+    .table-card.dimmed {
+      opacity: 0.2;
+    }
+    .table-card.planned-card {
+      border-style: dashed;
+    }
+    .table-card.dragging {
+      cursor: grabbing;
+      box-shadow: var(--shadow-lg);
+      z-index: 30;
+      transition: none;
+    }
+
+    .card-accent-bar {
+      height: 4px;
+      width: 100%;
+    }
+
+    .card-header {
+      padding: 8px 10px 7px;
+      background: var(--card-header-bg);
+      border-bottom: 1px solid var(--border);
+      cursor: grab;
+    }
+    .table-card.dragging .card-header { cursor: grabbing; }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-table-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-meta-row {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .card-comment {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-right: auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 190px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+    .badge-stage { background: var(--surface-muted); color: var(--text-secondary); border: 1px solid var(--border); }
+    .badge-impl { background: var(--ok-soft); color: var(--ok); }
+    .badge-plan { background: var(--planned-soft); color: var(--planned); }
+    .badge-drift { background: var(--warn-soft); color: var(--warn); }
+    .badge-tenant-global { background: #e0f2fe; color: #0369a1; }
+    .badge-tenant-auto { background: #ede9fe; color: #6d28d9; }
+    .badge-tenant-manual { background: #fef3c7; color: #b45309; }
+    [data-theme="dark"] .badge-tenant-global { background: rgba(14, 165, 233, 0.2); color: #7dd3fc; }
+    [data-theme="dark"] .badge-tenant-auto { background: rgba(139, 92, 246, 0.24); color: #c4b5fd; }
+    [data-theme="dark"] .badge-tenant-manual { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+
+    /* Column list inside card */
+    .card-cols {
+      padding: 3px 0;
+    }
+
+    .col-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      line-height: 1.4;
+      border-left: 2px solid transparent;
+      transition: background 0.12s ease;
+    }
+    .col-row:hover {
+      background: var(--surface-muted);
+    }
+    .col-row.col-highlight {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .col-key-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 16px;
+      padding: 0 3px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .tag-pk { background: #fef3c7; color: #b45309; }
+    .tag-fk { background: #dbeafe; color: #1d4ed8; }
+    .tag-uk { background: #ede9fe; color: #6d28d9; }
+    .tag-tn { background: #ffedd5; color: #c2410c; }
+    .tag-col { background: transparent; color: var(--text-muted); }
+    [data-theme="dark"] .tag-pk { background: rgba(245, 158, 11, 0.25); color: #fcd34d; }
+    [data-theme="dark"] .tag-fk { background: rgba(59, 130, 246, 0.26); color: #93c5fd; }
+    [data-theme="dark"] .tag-uk { background: rgba(139, 92, 246, 0.26); color: #c4b5fd; }
+    [data-theme="dark"] .tag-tn { background: rgba(249, 115, 22, 0.25); color: #fdba74; }
+
+    .col-name {
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .col-zh {
+      color: var(--text-secondary);
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 0 0 92px;
+      text-align: left;
+    }
+
+    .col-mini-icons {
+      display: inline-flex;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .mini-flag {
+      font-size: 10px;
+      padding: 0 4px;
+      border-radius: 3px;
+      font-weight: 700;
+      background: var(--surface-muted);
+      color: var(--text-muted);
+    }
+    .mini-flag.sec { background: #fee2e2; color: #b91c1c; }
+    .mini-flag.dup { background: #e0e7ff; color: #4338ca; }
+    .mini-flag.ver { background: #dcfce7; color: #15803d; }
+    [data-theme="dark"] .mini-flag.sec { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    [data-theme="dark"] .mini-flag.dup { background: rgba(99, 102, 241, 0.24); color: #a5b4fc; }
+    [data-theme="dark"] .mini-flag.ver { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+
+    .col-type {
+      font-size: 11px;
+      color: var(--text-muted);
+      flex: 0 0 78px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .card-footer {
+      border-top: 1px solid var(--border);
+      background: var(--card-header-bg);
+      padding: 5px 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-footer-btn {
+      border: none;
+      background: none;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card-footer-btn:hover { text-decoration: underline; }
+
+    /* Focus Banner */
+    .focus-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 6px 12px;
+      box-shadow: var(--shadow-md);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 30;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .focus-banner.open { display: flex; }
+
+    /* Edge Tooltip */
+    .edge-tooltip {
+      position: fixed;
+      z-index: 90;
+      max-width: 340px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 9px 11px;
+      box-shadow: var(--shadow-lg);
+      pointer-events: none;
+      display: none;
+      font-size: 12px;
+    }
+    .edge-tooltip.open { display: block; }
+    .edge-tooltip-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .edge-tooltip-cols {
+      font-size: 11px;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .edge-tooltip-desc {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    /* Bottom Canvas Controls */
+    .canvas-controls {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 25;
+    }
+
+    .zoom-pill {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .zoom-pill button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .zoom-pill button:hover { background: var(--surface-muted); color: var(--text); }
+    .zoom-pill span {
+      padding: 0 7px;
+      font-size: 11px;
+      color: var(--text-muted);
+      min-width: 44px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stats-bar {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 11px;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-sm);
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* Right Inspector Drawer */
+    .inspector {
+      width: 396px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+      z-index: 25;
+      box-shadow: -4px 0 16px rgba(15, 23, 42, 0.05);
+      transition: width 0.2s ease;
+    }
+    .inspector.collapsed { width: 0; border-left: none; }
+
+    .inspector-head {
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .inspector-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .inspector-title {
+      font-size: 15px;
+      font-weight: 700;
+      word-break: break-all;
+    }
+    .inspector-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+    .inspector-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 7px;
+    }
+
+    .inspector-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      gap: 4px;
+      flex-shrink: 0;
+      background: var(--card-header-bg);
+    }
+    .itab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .itab:hover { color: var(--text); }
+    .itab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .inspector-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 20px;
+    }
+
+    .info-block {
+      margin-bottom: 14px;
+    }
+    .info-block-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .info-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kv-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      padding-bottom: 5px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .kv-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .kv-k { color: var(--text-muted); flex-shrink: 0; }
+    .kv-v { color: var(--text); text-align: right; word-break: break-all; }
+
+    .rel-card {
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .rel-card:hover {
+      border-color: var(--accent);
+      background: var(--surface-muted);
+    }
+    .rel-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .rel-card-cols {
+      font-size: 11px;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+    .rel-card-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    .col-detail-item {
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 6px;
+    }
+    .col-detail-item.matched {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .col-detail-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .col-detail-name {
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text);
+    }
+    .col-detail-type {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+    .col-detail-comment {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+    .col-detail-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .fk-jump {
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: underline;
+      background: none;
+      border: none;
+      font-size: 10.5px;
+      padding: 0;
+    }
+
+    .idx-card {
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 6px;
+    }
+    .idx-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .idx-cols {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+
+    .alert-box {
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      margin-bottom: 6px;
+    }
+    .alert-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid rgba(217, 119, 6, 0.3);
+    }
+    .alert-info {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(37, 99, 235, 0.25);
+    }
+    .alert-ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1px solid rgba(5, 150, 105, 0.25);
+    }
+
+    .note-list {
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .domain-jump-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .domain-jump-item:hover {
+      border-color: var(--accent);
+      background: var(--surface-muted);
+    }
+
+    @media (max-width: 1240px) {
+      .brand-sub { display: none; }
+      .sidebar { width: 226px; }
+      .inspector { width: 336px; }
+      .stats-bar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Toolbar -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span id="brandTitle">Fixguild · 匠盟</span>
+      <span class="brand-sub">数据库 ER 图谱</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="pill-group" id="scenarioPills" title="切换业务场景聚焦视图"></div>
+
+    <div class="divider"></div>
+
+    <div class="pill-group" id="fieldModePills" title="切换画布表卡片字段密度">
+      <button class="pill active" data-mode="key">关键字段</button>
+      <button class="pill" data-mode="full">全量字段</button>
+    </div>
+
+    <button class="btn active-toggle" id="btnToggleZh" title="在表卡片中显示/隐藏字段中文翻译">中文字段</button>
+
+    <div class="search-wrap">
+      <input id="searchInput" class="search-input" type="text" placeholder="搜索表名、字段、注释、Entity..." autocomplete="off" />
+      <span class="search-kbd">/</span>
+      <div id="searchDropdown" class="search-dropdown"></div>
+    </div>
+
+    <button class="btn" id="btnFit" title="缩放到最佳全景视角">适应画布</button>
+    <button class="btn" id="btnResetLayout" title="恢复默认分域排布">重置布局</button>
+    <button class="btn" id="btnTheme" title="切换明亮/暗黑主题">🌙 暗黑</button>
+    <a class="btn" href="../architecture/dependency-graph.html" title="切换到项目代码架构与依赖图谱">架构图谱 ↗</a>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="panel-section">
+        <div class="panel-title">
+          <span>当前视图场景</span>
+          <button class="mini-link" id="btnResetAll">重置筛选</button>
+        </div>
+        <div class="scenario-box">
+          <div class="scenario-box-title" id="scenarioTitle">—</div>
+          <div class="scenario-box-desc" id="scenarioDesc">—</div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title"><span>落地阶段筛选</span></div>
+        <div class="status-pills" id="implFilterPills">
+          <button class="status-pill active" data-impl="all">全部</button>
+          <button class="status-pill" data-impl="implemented">已落地</button>
+          <button class="status-pill" data-impl="planned">规划中</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">
+          <span>业务域过滤</span>
+          <button class="mini-link" id="btnToggleAllDomains">全选</button>
+        </div>
+        <div class="check-list" id="domainChecks"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title"><span>关系连线图层</span></div>
+        <div class="check-list" id="edgeKindChecks"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">
+          <span>DDL / H2 / Entity 体检</span>
+        </div>
+        <div class="audit-summary-grid" id="auditSummaryGrid"></div>
+        <div id="driftQuickList"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title"><span>字段与基数图例</span></div>
+        <div class="legend-grid">
+          <span class="col-key-tag tag-pk">PK</span>
+          <span class="col-key-tag tag-uk">UK</span>
+          <span class="col-key-tag tag-fk">FK</span>
+          <span class="col-key-tag tag-tn">TN</span>
+          <span class="mini-flag sec">SM4</span>
+          <span class="mini-flag dup">冗余</span>
+          <span class="mini-flag ver">锁v</span>
+        </div>
+        <div style="margin-top:7px;font-size:11px;color:var(--text-muted);line-height:1.5;">
+          端点基数：<code class="mono">||</code> 必为1 · <code class="mono">o|</code> 0或1 · <code class="mono">o&lt;</code> 0或多<br />
+          虚线边框表卡片 = M4–M7 规划表
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Canvas -->
+    <main class="canvas-stage" id="canvasStage">
+      <div class="focus-banner" id="focusBanner">
+        <span id="focusBannerText">已聚焦表</span>
+        <button class="btn active-toggle" id="btnToggleAutoLayout" title="聚焦时自动将上游/下游关联表分列排布并消除连线交叉">✓ 防交叉排版</button>
+        <button class="btn" id="btnTogglePeerEdges" title="显示/隐藏关联表彼此之间的次级连线">关联表间连线</button>
+        <button class="btn" id="btnClearFocus">返回全景 (Esc)</button>
+      </div>
+
+      <div class="canvas-pan" id="canvasPan">
+        <div class="canvas-world" id="canvasWorld">
+          <div class="zones-layer" id="zonesLayer"></div>
+          <svg class="edges-layer" id="edgesSvg"></svg>
+          <div class="cards-layer" id="cardsLayer"></div>
+        </div>
+      </div>
+
+      <div class="canvas-controls">
+        <button class="btn" id="btnToggleSidebar" title="折叠/展开左侧筛选栏">◧ 筛选</button>
+        <div class="zoom-pill">
+          <button id="btnZoomOut" title="缩小">−</button>
+          <span id="zoomLabel">100%</span>
+          <button id="btnZoomIn" title="放大">+</button>
+        </div>
+        <button class="btn" id="btnToggleInspector" title="折叠/展开右侧详情面板">详情 ◨</button>
+      </div>
+
+      <div class="stats-bar" id="statsBar">—</div>
+    </main>
+
+    <!-- Right Inspector Drawer -->
+    <aside class="inspector" id="inspector">
+      <div class="inspector-head" id="inspectorHead"></div>
+      <div class="inspector-tabs" id="inspectorTabs" style="display:none;">
+        <button class="itab active" data-tab="overview">概览与关系</button>
+        <button class="itab" data-tab="columns">字段明细</button>
+        <button class="itab" data-tab="audit">索引与体检</button>
+      </div>
+      <div class="inspector-body" id="inspectorBody"></div>
+    </aside>
+  </div>
+
+  <!-- Floating Edge Tooltip -->
+  <div class="edge-tooltip" id="edgeTooltip"></div>
+
+  <script>
+    const SCHEMA_DATA = __SCHEMA_DATA_JSON__;
+
+    (function () {
+      const CARD_WIDTH_ZH = 372;
+      const CARD_WIDTH_COMPACT = 286;
+      const COL_GAP = 58;
+      const ROW_GAP = 44;
+      const ZONE_PAD_X = 24;
+      const ZONE_PAD_TOP = 48;
+      const ZONE_PAD_BOTTOM = 24;
+      const ZONE_GAP_X = 62;
+      const ZONE_GAP_Y = 60;
+      const WORLD_ORIGIN_X = 100;
+      const WORLD_ORIGIN_Y = 90;
+      const SUPPORTS_CSS_ZOOM = typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("zoom", "1.2");
+
+      const domainMap = new Map(SCHEMA_DATA.domains.map(d => [d.id, d]));
+      const tableMap = new Map(SCHEMA_DATA.tables.map(t => [t.id, t]));
+      const scenarioMap = new Map(SCHEMA_DATA.scenarios.map(s => [s.id, s]));
+
+      const state = {
+        scenarioId: "all",
+        fieldMode: "key", // "key" | "full"
+        showZhLabels: true,
+        implFilter: "all", // "all" | "implemented" | "planned"
+        activeDomains: new Set(SCHEMA_DATA.domains.map(d => d.id)),
+        edgeKinds: { core: true, cross: true, soft: true, tenant: false },
+        selectedTableId: null,
+        selectedColumnName: null,
+        hoveredEdgeId: null,
+        autoFocusLayout: true,
+        showPeerEdgesInFocus: false,
+        focusGroups: null,
+        inspectorTab: "overview",
+        expandedCardOverrides: new Set(),
+        positions: new Map(), // tableId -> { x, y }
+        cardHeights: new Map(), // tableId -> measured px height at zoom=1
+        colPorts: new Map(), // tableId -> Map(colName -> local center Y at zoom=1)
+        zoneRects: new Map(), // zoneId -> { x, y, w, h, title, sub, color, bg }
+        customDragged: new Set(),
+        transform: { x: 0, y: 0, scale: 0.72 }
+      };
+
+      function getCardWidth() {
+        return state.showZhLabels ? CARD_WIDTH_ZH : CARD_WIDTH_COMPACT;
+      }
+
+      // DOM refs
+      const canvasStage = document.getElementById("canvasStage");
+      const canvasPan = document.getElementById("canvasPan");
+      const canvasWorld = document.getElementById("canvasWorld");
+      const zonesLayer = document.getElementById("zonesLayer");
+      const edgesSvg = document.getElementById("edgesSvg");
+      const cardsLayer = document.getElementById("cardsLayer");
+      const sidebar = document.getElementById("sidebar");
+      const inspector = document.getElementById("inspector");
+      const inspectorHead = document.getElementById("inspectorHead");
+      const inspectorTabs = document.getElementById("inspectorTabs");
+      const inspectorBody = document.getElementById("inspectorBody");
+      const focusBanner = document.getElementById("focusBanner");
+      const focusBannerText = document.getElementById("focusBannerText");
+      const btnToggleAutoLayout = document.getElementById("btnToggleAutoLayout");
+      const btnTogglePeerEdges = document.getElementById("btnTogglePeerEdges");
+      const edgeTooltip = document.getElementById("edgeTooltip");
+      const zoomLabel = document.getElementById("zoomLabel");
+      const statsBar = document.getElementById("statsBar");
+      const searchInput = document.getElementById("searchInput");
+      const searchDropdown = document.getElementById("searchDropdown");
+
+      // Utilities
+      function esc(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function shortSqlType(sqlType) {
+        return String(sqlType || "")
+          .replace(/\s+UNSIGNED/gi, " U")
+          .replace(/^VARCHAR\(/i, "varchar(")
+          .replace(/^BIGINT/i, "bigint")
+          .replace(/^TINYINT/i, "tinyint")
+          .replace(/^INT\b/i, "int")
+          .replace(/^DATETIME/i, "datetime")
+          .replace(/^DATE\b/i, "date")
+          .replace(/^DECIMAL/i, "decimal")
+          .replace(/^TEXT/i, "text")
+          .replace(/^JSON/i, "json")
+          .replace(/^CHAR/i, "char");
+      }
+
+      function getTenantBadgeInfo(table) {
+        const mode = table.features.tenantIsolation;
+        if (mode === "global") return { cls: "badge-tenant-global", text: "全局表" };
+        if (mode === "auto") return { cls: "badge-tenant-auto", text: "自动租户" };
+        if (mode === "manual") return { cls: "badge-tenant-manual", text: "显式租户" };
+        if (mode === "planned_nullable") return { cls: "badge-tenant-manual", text: "可空租户" };
+        return { cls: "badge-tenant-auto", text: "租户隔离" };
+      }
+
+      function getEdgeKindStyle(kind) {
+        switch (kind) {
+          case "core":
+            return { colorVar: "--edge-core", dash: "", width: 1.8, label: "核心业务" };
+          case "cross":
+            return { colorVar: "--edge-cross", dash: "6 4", width: 1.6, label: "跨模块引用" };
+          case "soft":
+            return { colorVar: "--edge-soft", dash: "2 4", width: 1.6, label: "多态/派生" };
+          case "tenant":
+            return { colorVar: "--edge-tenant", dash: "4 4", width: 1.25, label: "租户归属" };
+          default:
+            return { colorVar: "--edge-core", dash: "", width: 1.6, label: kind };
+        }
+      }
+
+      function getCssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function getVisibleRelationsForTables(tableIdSet) {
+        return SCHEMA_DATA.relations.filter(
+          r =>
+            state.edgeKinds[r.kind] &&
+            tableIdSet.has(r.sourceTable) &&
+            tableIdSet.has(r.targetTable)
+        );
+      }
+
+      function getDirectNeighbors(tableId) {
+        const set = new Set();
+        const activeEdges = [];
+        const baseSet = getBaseVisibleTableSet();
+        for (const r of SCHEMA_DATA.relations) {
+          if (!state.edgeKinds[r.kind]) continue;
+          if (!baseSet.has(r.sourceTable) || !baseSet.has(r.targetTable)) continue;
+          if (r.sourceTable === tableId || r.targetTable === tableId) {
+            activeEdges.push(r);
+            set.add(r.sourceTable);
+            set.add(r.targetTable);
+          }
+        }
+        return { neighbors: set, edges: activeEdges };
+      }
+
+      function getBaseVisibleTableSet() {
+        const sc = scenarioMap.get(state.scenarioId);
+        const scSet = sc && Array.isArray(sc.tables) ? new Set(sc.tables) : null;
+        const out = new Set();
+        for (const t of SCHEMA_DATA.tables) {
+          if (scSet && !scSet.has(t.id)) continue;
+          if (!state.activeDomains.has(t.domain)) continue;
+          if (state.implFilter === "implemented" && !t.implemented) continue;
+          if (state.implFilter === "planned" && t.implemented) continue;
+          out.add(t.id);
+        }
+        return out;
+      }
+
+      function isFocusLayoutActive() {
+        return Boolean(state.selectedTableId && state.autoFocusLayout && getBaseVisibleTableSet().has(state.selectedTableId));
+      }
+
+      function getVisibleTableIds() {
+        const base = getBaseVisibleTableSet();
+        if (isFocusLayoutActive()) {
+          const { neighbors } = getDirectNeighbors(state.selectedTableId);
+          neighbors.add(state.selectedTableId);
+          return [...neighbors].filter(id => base.has(id));
+        }
+        return [...base];
+      }
+
+      // ---------------------------------------------------------------------
+      // Initialize Static Chrome & Controls
+      // ---------------------------------------------------------------------
+
+      function initControls() {
+        document.getElementById("brandTitle").textContent = SCHEMA_DATA.meta.projectName;
+
+        // Scenario pills
+        const scContainer = document.getElementById("scenarioPills");
+        scContainer.innerHTML = SCHEMA_DATA.scenarios
+          .map(
+            s =>
+              `<button class="pill${s.id === state.scenarioId ? " active" : ""}" data-scenario="${esc(s.id)}" title="${esc(s.title)}">${esc(s.shortTitle)}</button>`
+          )
+          .join("");
+        scContainer.addEventListener("click", e => {
+          const btn = e.target.closest("[data-scenario]");
+          if (!btn) return;
+          applyScenario(btn.dataset.scenario);
+        });
+
+        // Field mode pills
+        document.getElementById("fieldModePills").addEventListener("click", e => {
+          const btn = e.target.closest("[data-mode]");
+          if (!btn) return;
+          state.fieldMode = btn.dataset.mode;
+          state.expandedCardOverrides.clear();
+          document.querySelectorAll("#fieldModePills .pill").forEach(p => {
+            p.classList.toggle("active", p.dataset.mode === state.fieldMode);
+          });
+          state.customDragged.clear();
+          renderAll(true);
+        });
+
+        // Chinese field label toggle
+        const btnToggleZh = document.getElementById("btnToggleZh");
+        btnToggleZh.addEventListener("click", () => {
+          state.showZhLabels = !state.showZhLabels;
+          btnToggleZh.classList.toggle("active-toggle", state.showZhLabels);
+          state.customDragged.clear();
+          renderAll(true);
+        });
+
+        // Impl filter pills
+        document.getElementById("implFilterPills").addEventListener("click", e => {
+          const btn = e.target.closest("[data-impl]");
+          if (!btn) return;
+          state.implFilter = btn.dataset.impl;
+          document.querySelectorAll("#implFilterPills .status-pill").forEach(p => {
+            p.classList.toggle("active", p.dataset.impl === state.implFilter);
+          });
+          state.customDragged.clear();
+          renderAll(true);
+        });
+
+        // Domain checks
+        const domWrap = document.getElementById("domainChecks");
+        const sortedDomains = SCHEMA_DATA.domains.slice().sort((a, b) => a.order - b.order);
+        domWrap.innerHTML = sortedDomains
+          .map(d => {
+            const cnt = SCHEMA_DATA.meta.domainCounts[d.id] || 0;
+            return `<label class="check-item">
+              <input type="checkbox" data-domain="${esc(d.id)}" checked />
+              <span class="swatch" style="background:${esc(d.color)}"></span>
+              <span>${esc(d.label)}</span>
+              <span class="count-badge">${cnt}</span>
+            </label>`;
+          })
+          .join("");
+        domWrap.addEventListener("change", e => {
+          const cb = e.target.closest("input[data-domain]");
+          if (!cb) return;
+          if (cb.checked) state.activeDomains.add(cb.dataset.domain);
+          else state.activeDomains.delete(cb.dataset.domain);
+          state.customDragged.clear();
+          renderAll(true);
+        });
+
+        document.getElementById("btnToggleAllDomains").addEventListener("click", () => {
+          const allSelected = state.activeDomains.size === SCHEMA_DATA.domains.length;
+          if (allSelected) state.activeDomains.clear();
+          else SCHEMA_DATA.domains.forEach(d => state.activeDomains.add(d.id));
+          syncFilterCheckboxes();
+          state.customDragged.clear();
+          renderAll(true);
+        });
+
+        // Edge kind checks
+        const edgeDefs = [
+          { kind: "core", label: "核心业务关联（实线）", border: "2px solid var(--edge-core)" },
+          { kind: "cross", label: "跨模块用户引用（虚线）", border: "2px dashed var(--edge-cross)" },
+          { kind: "soft", label: "多态与派生协同（点线）", border: "2px dotted var(--edge-soft)" },
+          { kind: "tenant", label: "tenant_id 租户归属线", border: "2px dashed var(--edge-tenant)" }
+        ];
+        const edgeWrap = document.getElementById("edgeKindChecks");
+        edgeWrap.innerHTML = edgeDefs
+          .map(
+            ed => `<label class="check-item">
+              <input type="checkbox" data-edge-kind="${ed.kind}" ${state.edgeKinds[ed.kind] ? "checked" : ""} />
+              <span class="line-swatch" style="border-top:${ed.border}"></span>
+              <span>${ed.label}</span>
+              <span class="count-badge">${SCHEMA_DATA.meta.edgeKindCounts[ed.kind] || 0}</span>
+            </label>`
+          )
+          .join("");
+        edgeWrap.addEventListener("change", e => {
+          const cb = e.target.closest("input[data-edge-kind]");
+          if (!cb) return;
+          state.edgeKinds[cb.dataset.edgeKind] = cb.checked;
+          if (isFocusLayoutActive()) {
+            state.customDragged.clear();
+            renderAll(true);
+          } else {
+            renderEdges();
+            updateHighlightClasses();
+            updateFocusBanner();
+            updateStatsBar();
+          }
+        });
+
+        // Audit summary in sidebar
+        const cc = SCHEMA_DATA.meta.consistencyCounts;
+        document.getElementById("auditSummaryGrid").innerHTML = `
+          <div class="audit-stat">
+            <div class="audit-stat-num" style="color:var(--ok)">${cc.aligned}</div>
+            <div class="audit-stat-lbl">已对齐</div>
+          </div>
+          <div class="audit-stat">
+            <div class="audit-stat-num" style="color:var(--warn)">${cc.drift}</div>
+            <div class="audit-stat-lbl">有差异</div>
+          </div>
+          <div class="audit-stat">
+            <div class="audit-stat-num" style="color:var(--planned)">${cc.planned}</div>
+            <div class="audit-stat-lbl">规划中</div>
+          </div>
+        `;
+        const driftTables = SCHEMA_DATA.tables.filter(t => t.consistency.status === "drift");
+        const driftWrap = document.getElementById("driftQuickList");
+        if (driftTables.length) {
+          driftWrap.innerHTML =
+            `<div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">点击定位差异表：</div>` +
+            driftTables
+              .map(
+                t =>
+                  `<button class="drift-chip mono" data-jump-audit="${esc(t.id)}" title="${esc(t.consistency.issues.map(i => i.msg).join("；"))}">⚠ ${esc(t.name)}</button>`
+              )
+              .join("");
+          driftWrap.addEventListener("click", e => {
+            const btn = e.target.closest("[data-jump-audit]");
+            if (!btn) return;
+            state.inspectorTab = "audit";
+            focusTable(btn.dataset.jumpAudit, true);
+          });
+        } else {
+          driftWrap.innerHTML = `<div class="alert-box alert-ok" style="margin:0">所有已落地表与 DDL / H2 / Entity 完全一致。</div>`;
+        }
+
+        // Toolbar buttons
+        document.getElementById("btnFit").addEventListener("click", fitToView);
+        document.getElementById("btnResetLayout").addEventListener("click", () => {
+          state.customDragged.clear();
+          renderAll(true);
+        });
+        document.getElementById("btnResetAll").addEventListener("click", () => {
+          state.implFilter = "all";
+          state.activeDomains = new Set(SCHEMA_DATA.domains.map(d => d.id));
+          state.selectedTableId = null;
+          state.selectedColumnName = null;
+          state.focusGroups = null;
+          document.querySelectorAll("#implFilterPills .status-pill").forEach(p => {
+            p.classList.toggle("active", p.dataset.impl === "all");
+          });
+          applyScenario("all");
+        });
+
+        const btnTheme = document.getElementById("btnTheme");
+        btnTheme.addEventListener("click", () => {
+          const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+          document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+          btnTheme.textContent = isDark ? "🌙 暗黑" : "☀️ 明亮";
+          renderZones();
+          renderEdges();
+        });
+
+        document.getElementById("btnToggleSidebar").addEventListener("click", () => {
+          sidebar.classList.toggle("collapsed");
+        });
+        document.getElementById("btnToggleInspector").addEventListener("click", () => {
+          inspector.classList.toggle("collapsed");
+        });
+
+        document.getElementById("btnZoomIn").addEventListener("click", () => zoomBy(1.18));
+        document.getElementById("btnZoomOut").addEventListener("click", () => zoomBy(1 / 1.18));
+
+        btnToggleAutoLayout.addEventListener("click", () => {
+          state.autoFocusLayout = !state.autoFocusLayout;
+          state.customDragged.clear();
+          renderAll(true);
+        });
+        btnTogglePeerEdges.addEventListener("click", () => {
+          state.showPeerEdgesInFocus = !state.showPeerEdgesInFocus;
+          updateFocusBanner();
+          renderEdges();
+          updateStatsBar();
+        });
+        document.getElementById("btnClearFocus").addEventListener("click", clearSelection);
+
+        // Inspector tabs
+        inspectorTabs.addEventListener("click", e => {
+          const btn = e.target.closest("[data-tab]");
+          if (!btn) return;
+          state.inspectorTab = btn.dataset.tab;
+          renderInspector();
+        });
+
+        initSearch();
+        initPanZoom();
+
+        // Keyboard shortcuts
+        document.addEventListener("keydown", e => {
+          if (e.key === "/" && document.activeElement !== searchInput) {
+            e.preventDefault();
+            searchInput.focus();
+            searchInput.select();
+          } else if (e.key === "Escape") {
+            if (searchDropdown.classList.contains("open")) {
+              searchDropdown.classList.remove("open");
+              searchInput.blur();
+            } else if (state.selectedTableId) {
+              clearSelection();
+            }
+          }
+        });
+      }
+
+      function syncFilterCheckboxes() {
+        document.querySelectorAll("#domainChecks input[data-domain]").forEach(cb => {
+          cb.checked = state.activeDomains.has(cb.dataset.domain);
+        });
+        document.querySelectorAll("#edgeKindChecks input[data-edge-kind]").forEach(cb => {
+          cb.checked = Boolean(state.edgeKinds[cb.dataset.edgeKind]);
+        });
+        document.querySelectorAll("#scenarioPills .pill").forEach(p => {
+          p.classList.toggle("active", p.dataset.scenario === state.scenarioId);
+        });
+      }
+
+      function applyScenario(scenarioId) {
+        const sc = scenarioMap.get(scenarioId);
+        if (!sc) return;
+        state.scenarioId = scenarioId;
+        state.edgeKinds = { ...sc.edgeKinds };
+        state.selectedTableId = null;
+        state.selectedColumnName = null;
+        state.focusGroups = null;
+        state.activeDomains = new Set(SCHEMA_DATA.domains.map(d => d.id));
+        state.customDragged.clear();
+        syncFilterCheckboxes();
+        renderAll(true);
+      }
+
+      // ---------------------------------------------------------------------
+      // Search
+      // ---------------------------------------------------------------------
+
+      function initSearch() {
+        function runSearch() {
+          const q = searchInput.value.trim().toLowerCase();
+          if (!q) {
+            searchDropdown.classList.remove("open");
+            return;
+          }
+          const matches = [];
+          for (const t of SCHEMA_DATA.tables) {
+            if (
+              t.name.toLowerCase().includes(q) ||
+              t.comment.toLowerCase().includes(q) ||
+              t.role.toLowerCase().includes(q)
+            ) {
+              matches.push({
+                kind: "表",
+                tableId: t.id,
+                column: null,
+                title: `${t.name} · ${t.comment}`,
+                sub: `${t.domainLabel} · ${t.stage} · ${t.columnCount} 字段`
+              });
+            }
+            if (t.entity && t.entity.className.toLowerCase().includes(q)) {
+              matches.push({
+                kind: "Entity",
+                tableId: t.id,
+                column: null,
+                title: `${t.entity.className} → ${t.name}`,
+                sub: t.entity.relPath
+              });
+            }
+            for (const c of t.columns) {
+              if (
+                c.name.toLowerCase().includes(q) ||
+                (c.comment && c.comment.toLowerCase().includes(q)) ||
+                (c.javaField && c.javaField.toLowerCase().includes(q))
+              ) {
+                matches.push({
+                  kind: "字段",
+                  tableId: t.id,
+                  column: c.name,
+                  title: `${t.name}.${c.name}`,
+                  sub: `${c.sqlType}${c.comment ? " · " + c.comment : ""}`
+                });
+              }
+            }
+            for (const idx of t.indexes) {
+              if (idx.name.toLowerCase().includes(q)) {
+                matches.push({
+                  kind: "索引",
+                  tableId: t.id,
+                  column: idx.columns[0] || null,
+                  title: `${idx.name} (${t.name})`,
+                  sub: `${idx.unique ? "UNIQUE" : "INDEX"} (${idx.columns.join(", ")})`
+                });
+              }
+            }
+          }
+
+          const limited = matches.slice(0, 24);
+          if (!limited.length) {
+            searchDropdown.innerHTML = `<div class="search-item"><div class="search-item-sub">未找到匹配「${esc(searchInput.value)}」的表、字段或实体</div></div>`;
+          } else {
+            searchDropdown.innerHTML = limited
+              .map(
+                (m, i) => `<div class="search-item" data-sidx="${i}">
+                  <div class="search-item-head">
+                    <span class="mono">${esc(m.title)}</span>
+                    <span class="badge badge-stage">${esc(m.kind)}</span>
+                  </div>
+                  <div class="search-item-sub">${esc(m.sub)}</div>
+                </div>`
+              )
+              .join("");
+            searchDropdown._matches = limited;
+          }
+          searchDropdown.classList.add("open");
+        }
+
+        searchInput.addEventListener("input", runSearch);
+        searchInput.addEventListener("focus", runSearch);
+        searchDropdown.addEventListener("click", e => {
+          const item = e.target.closest("[data-sidx]");
+          if (!item) return;
+          const m = searchDropdown._matches[Number(item.dataset.sidx)];
+          if (!m) return;
+          searchDropdown.classList.remove("open");
+          state.selectedColumnName = m.column;
+          if (m.kind === "字段") state.inspectorTab = "columns";
+          else if (m.kind === "索引") state.inspectorTab = "audit";
+          else state.inspectorTab = "overview";
+          ensureTableVisible(m.tableId);
+          focusTable(m.tableId, true);
+        });
+        document.addEventListener("click", e => {
+          if (!e.target.closest(".search-wrap")) searchDropdown.classList.remove("open");
+        });
+      }
+
+      function ensureTableVisible(tableId) {
+        const t = tableMap.get(tableId);
+        if (!t) return;
+        let changed = false;
+        const sc = scenarioMap.get(state.scenarioId);
+        if (sc && Array.isArray(sc.tables) && !sc.tables.includes(tableId)) {
+          state.scenarioId = "all";
+          state.edgeKinds = { ...scenarioMap.get("all").edgeKinds };
+          changed = true;
+        }
+        if (!state.activeDomains.has(t.domain)) {
+          state.activeDomains.add(t.domain);
+          changed = true;
+        }
+        if (
+          (state.implFilter === "implemented" && !t.implemented) ||
+          (state.implFilter === "planned" && t.implemented)
+        ) {
+          state.implFilter = "all";
+          document.querySelectorAll("#implFilterPills .status-pill").forEach(p => {
+            p.classList.toggle("active", p.dataset.impl === "all");
+          });
+          changed = true;
+        }
+        if (changed) {
+          syncFilterCheckboxes();
+          state.customDragged.clear();
+          renderAll(false);
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // Card Rendering & Non-Overlapping Domain Zone Layout
+      // ---------------------------------------------------------------------
+
+      function renderCards(visibleIds) {
+        const sc = scenarioMap.get(state.scenarioId);
+        const tenantMode = Boolean(sc && sc.tenantHighlightMode);
+        const frag = document.createDocumentFragment();
+
+        for (const tid of visibleIds) {
+          const t = tableMap.get(tid);
+          const dom = domainMap.get(t.domain);
+          const showFull = state.fieldMode === "full" || state.expandedCardOverrides.has(tid);
+          const visibleCols = showFull ? t.columns : t.columns.filter(c => c.isKey);
+          const hiddenCount = t.columns.length - visibleCols.length;
+          const tnBadge = getTenantBadgeInfo(t);
+
+          let accentColor = dom ? dom.color : "#2563eb";
+          if (tenantMode) {
+            if (t.features.tenantIsolation === "global") accentColor = "#0284c7";
+            else if (t.features.tenantIsolation === "auto") accentColor = "#7c3aed";
+            else accentColor = "#d97706";
+          }
+
+          const cardWidth = getCardWidth();
+          const card = document.createElement("div");
+          card.className = `table-card${t.implemented ? "" : " planned-card"}`;
+          card.dataset.tableId = tid;
+          card.style.width = `${cardWidth}px`;
+
+          const colsHtml = visibleCols
+            .map(c => {
+              let tagCls = "tag-col";
+              let tagTxt = "·";
+              if (c.isPk) {
+                tagCls = "tag-pk";
+                tagTxt = "PK";
+              } else if (c.isFk) {
+                tagCls = "tag-fk";
+                tagTxt = "FK";
+              } else if (c.isTenant) {
+                tagCls = "tag-tn";
+                tagTxt = "TN";
+              } else if (c.isUk || c.isCompositeUk) {
+                tagCls = "tag-uk";
+                tagTxt = "UK";
+              }
+
+              const flags = [];
+              if (c.isSensitive) flags.push(`<span class="mini-flag sec" title="敏感加密/哈希列">SM4</span>`);
+              if (c.isRedundant) flags.push(`<span class="mini-flag dup" title="查询冗余快照列">冗余</span>`);
+              if (c.isVersion) flags.push(`<span class="mini-flag ver" title="乐观锁版本号">锁v</span>`);
+              if (c.isDeleteSeq) flags.push(`<span class="mini-flag" title="逻辑删除释放唯一索引">seq</span>`);
+
+              const zhText = c.zhLabel || c.comment || "";
+              const zhHtml = state.showZhLabels
+                ? `<span class="col-zh" title="${esc(c.comment || zhText)}">${esc(zhText)}</span>`
+                : "";
+
+              return `<div class="col-row" data-col="${esc(c.name)}" title="${esc(c.name)} (${esc(c.sqlType)})${c.comment ? " — " + esc(c.comment) : ""}">
+                <span class="col-key-tag ${tagCls}">${tagTxt}</span>
+                <span class="col-name mono">${esc(c.name)}</span>
+                ${zhHtml}
+                ${flags.length ? `<span class="col-mini-icons">${flags.join("")}</span>` : ""}
+                <span class="col-type mono">${esc(shortSqlType(c.sqlType))}</span>
+              </div>`;
+            })
+            .join("");
+
+          const statusHtml = t.implemented
+            ? t.consistency.status === "drift"
+              ? `<span class="badge badge-drift" title="存在 DDL/H2/Entity 差异提醒">⚠ ${esc(t.stage)}</span>`
+              : `<span class="badge badge-impl" title="已落地 H2 + Java Entity">✓ ${esc(t.stage)}</span>`
+            : `<span class="badge badge-plan" title="DDL 规划表，尚未落地 Entity">${esc(t.stage)} 规划</span>`;
+
+          card.innerHTML = `
+            <div class="card-accent-bar" style="background:${esc(accentColor)}"></div>
+            <div class="card-header">
+              <div class="card-title-row">
+                <span class="card-table-name mono" title="${esc(t.name)}">${esc(t.name)}</span>
+                ${statusHtml}
+              </div>
+              <div class="card-meta-row">
+                <span class="card-comment" title="${esc(t.comment)}">${esc(t.comment)}</span>
+                <span class="badge ${tnBadge.cls}">${tnBadge.text}</span>
+              </div>
+            </div>
+            <div class="card-cols">${colsHtml}</div>
+            <div class="card-footer">
+              <span>${t.columnCount} 列 · ${t.indexes.length} 索引</span>
+              ${
+                hiddenCount > 0
+                  ? `<button class="card-footer-btn" data-expand-card="${esc(tid)}">+${hiddenCount} 列展开</button>`
+                  : state.fieldMode === "key" && state.expandedCardOverrides.has(tid)
+                    ? `<button class="card-footer-btn" data-expand-card="${esc(tid)}">收起非关键列</button>`
+                    : `<span>${t.entity ? esc(t.entity.module) : esc(t.phase)}</span>`
+              }
+            </div>
+          `;
+
+          attachCardInteractions(card, tid);
+          frag.appendChild(card);
+        }
+
+        cardsLayer.innerHTML = "";
+        cardsLayer.appendChild(frag);
+
+        // Measure canonical card heights & exact column port offsets at zoom=1 (prevents any zoom rounding drift)
+        const prevZoom = canvasWorld.style.zoom;
+        if (SUPPORTS_CSS_ZOOM) canvasWorld.style.zoom = "1";
+        state.cardHeights.clear();
+        state.colPorts.clear();
+        for (const tid of visibleIds) {
+          const el = cardsLayer.querySelector(`.table-card[data-table-id="${CSS.escape(tid)}"]`);
+          if (!el) continue;
+          state.cardHeights.set(tid, el.offsetHeight);
+          const portMap = new Map();
+          el.querySelectorAll(".col-row[data-col]").forEach(row => {
+            portMap.set(row.dataset.col, row.offsetTop + row.offsetHeight / 2);
+          });
+          state.colPorts.set(tid, portMap);
+        }
+        if (SUPPORTS_CSS_ZOOM) canvasWorld.style.zoom = prevZoom;
+      }
+
+      function getRenderedRelations(visibleSet) {
+        let rels = getVisibleRelationsForTables(visibleSet);
+        if (isFocusLayoutActive() && !state.showPeerEdgesInFocus) {
+          rels = rels.filter(r => r.sourceTable === state.selectedTableId || r.targetTable === state.selectedTableId);
+        }
+        return rels;
+      }
+
+      function computeFocusAntiCrossingLayout(focusId, visibleIds) {
+        const visibleSet = new Set(visibleIds);
+        const cardWidth = getCardWidth();
+        const FOCUS_GAP_X = 210;
+        const FOCUS_ROW_GAP = 28;
+        const kindPriority = { core: 0, cross: 1, soft: 2, tenant: 3 };
+
+        // All active edges touching focusId (excluding self-loops for side placement)
+        const directEdges = getVisibleRelationsForTables(visibleSet).filter(
+          r => (r.sourceTable === focusId || r.targetTable === focusId) && r.sourceTable !== r.targetTable
+        );
+
+        // Peer edges among visible neighbors (used for barycenter / adjacency tie-breaking)
+        const peerAdj = new Map();
+        for (const r of getVisibleRelationsForTables(visibleSet)) {
+          if (r.sourceTable === focusId || r.targetTable === focusId || r.sourceTable === r.targetTable) continue;
+          if (!peerAdj.has(r.sourceTable)) peerAdj.set(r.sourceTable, new Set());
+          if (!peerAdj.has(r.targetTable)) peerAdj.set(r.targetTable, new Set());
+          peerAdj.get(r.sourceTable).add(r.targetTable);
+          peerAdj.get(r.targetTable).add(r.sourceTable);
+        }
+
+        const focusPorts = state.colPorts.get(focusId) || new Map();
+        const nbrMeta = new Map();
+
+        for (const tid of visibleIds) {
+          if (tid === focusId) continue;
+          nbrMeta.set(tid, {
+            id: tid,
+            upEdges: [],
+            downEdges: [],
+            allEdges: []
+          });
+        }
+
+        for (const r of directEdges) {
+          if (r.targetTable === focusId && nbrMeta.has(r.sourceTable)) {
+            const m = nbrMeta.get(r.sourceTable);
+            m.upEdges.push(r);
+            m.allEdges.push(r);
+          } else if (r.sourceTable === focusId && nbrMeta.has(r.targetTable)) {
+            const m = nbrMeta.get(r.targetTable);
+            m.downEdges.push(r);
+            m.allEdges.push(r);
+          }
+        }
+
+        const avgFocusPortY = edges => {
+          if (!edges.length) return 0;
+          let sum = 0;
+          for (const e of edges) {
+            const col = e.sourceTable === focusId ? e.sourceColumn : e.targetColumn;
+            sum += focusPorts.has(col) ? focusPorts.get(col) : 36;
+          }
+          return sum / edges.length;
+        };
+
+        const bestKindRank = edges => {
+          let best = 99;
+          for (const e of edges) best = Math.min(best, kindPriority[e.kind] ?? 9);
+          return best;
+        };
+
+        let leftItems = [];
+        let rightItems = [];
+
+        for (const m of nbrMeta.values()) {
+          const t = tableMap.get(m.id);
+          const domOrder = domainMap.get(t?.domain)?.order ?? 99;
+          m.domOrder = domOrder;
+          m.tableOrder = t?.order ?? 999;
+
+          if (m.upEdges.length > 0 && m.downEdges.length === 0) {
+            m.side = "left";
+            m.portY = avgFocusPortY(m.upEdges);
+            m.kindRank = bestKindRank(m.upEdges);
+            leftItems.push(m);
+          } else if (m.downEdges.length > 0 && m.upEdges.length === 0) {
+            m.side = "right";
+            m.portY = avgFocusPortY(m.downEdges);
+            m.kindRank = bestKindRank(m.downEdges);
+            rightItems.push(m);
+          } else if (m.upEdges.length > 0 && m.downEdges.length > 0) {
+            const upBest = bestKindRank(m.upEdges);
+            const downBest = bestKindRank(m.downEdges);
+            if (upBest <= downBest) {
+              m.side = "left";
+              m.portY = avgFocusPortY(m.upEdges);
+              m.kindRank = upBest;
+              leftItems.push(m);
+            } else {
+              m.side = "right";
+              m.portY = avgFocusPortY(m.downEdges);
+              m.kindRank = downBest;
+              rightItems.push(m);
+            }
+          }
+        }
+
+        let leftTitle = "↑ 上游依赖表";
+        let rightTitle = "↓ 下游关联表";
+        let leftColor = "#0284c7";
+        let leftBg = "#f0f9ff";
+        let rightColor = "#059669";
+        let rightBg = "#ecfdf5";
+
+        // Balance if one side is empty and the other has >= 4 tables (e.g. sys_user, sys_tenant)
+        if (leftItems.length === 0 && rightItems.length >= 4) {
+          rightItems.sort(
+            (a, b) =>
+              a.portY - b.portY ||
+              a.domOrder - b.domOrder ||
+              a.kindRank - b.kindRank ||
+              a.tableOrder - b.tableOrder
+          );
+          const splitAt = Math.ceil(rightItems.length / 2);
+          leftItems = rightItems.slice(0, splitAt);
+          rightItems = rightItems.slice(splitAt);
+          leftTitle = "← 下游关联表（左侧）";
+          rightTitle = "→ 下游关联表（右侧）";
+          leftColor = "#059669";
+          leftBg = "#ecfdf5";
+        } else if (rightItems.length === 0 && leftItems.length >= 4) {
+          leftItems.sort(
+            (a, b) =>
+              a.portY - b.portY ||
+              a.domOrder - b.domOrder ||
+              a.kindRank - b.kindRank ||
+              a.tableOrder - b.tableOrder
+          );
+          const splitAt = Math.ceil(leftItems.length / 2);
+          rightItems = leftItems.slice(splitAt);
+          leftItems = leftItems.slice(0, splitAt);
+          leftTitle = "← 上游依赖表（左侧）";
+          rightTitle = "→ 上游依赖表（右侧）";
+          rightColor = "#0284c7";
+          rightBg = "#f0f9ff";
+        }
+
+        // Greedy adjacency ordering within same-port ties (minimizes intra-column chord crossings)
+        function orderSamePortGroup(group, cmpFn) {
+          if (group.length <= 2) return group.slice().sort(cmpFn);
+          const remaining = group.slice().sort(cmpFn);
+          const groupSet = new Set(remaining.map(x => x.id));
+          const ordered = [remaining.shift()];
+          while (remaining.length) {
+            const lastId = ordered[ordered.length - 1].id;
+            const nbrs = peerAdj.get(lastId);
+            let nextIdx = -1;
+            if (nbrs) {
+              nextIdx = remaining.findIndex(x => nbrs.has(x.id) && groupSet.has(x.id));
+            }
+            if (nextIdx === -1) nextIdx = 0;
+            ordered.push(remaining.splice(nextIdx, 1)[0]);
+          }
+          return ordered;
+        }
+
+        function sortColumnMonotonic(items, tieComparator) {
+          const buckets = new Map();
+          for (const it of items) {
+            const key = Math.round(it.portY);
+            if (!buckets.has(key)) buckets.set(key, []);
+            buckets.get(key).push(it);
+          }
+          const sortedKeys = [...buckets.keys()].sort((a, b) => a - b);
+          const out = [];
+          for (const k of sortedKeys) {
+            out.push(...orderSamePortGroup(buckets.get(k), tieComparator));
+          }
+          return out;
+        }
+
+        // 1. Sort Left column strictly monotonically by focusId portY (guarantees 0 crossings for Left -> Center)
+        leftItems = sortColumnMonotonic(
+          leftItems,
+          (a, b) => a.kindRank - b.kindRank || a.domOrder - b.domOrder || a.tableOrder - b.tableOrder
+        );
+
+        // Compute normalized vertical rank for Left column (for Right column barycenter tie-breaking)
+        const leftRank = new Map();
+        leftItems.forEach((it, idx) => {
+          leftRank.set(it.id, leftItems.length > 1 ? idx / (leftItems.length - 1) : 0.5);
+        });
+
+        for (const it of rightItems) {
+          const peers = peerAdj.get(it.id);
+          let sum = 0;
+          let cnt = 0;
+          if (peers) {
+            for (const p of peers) {
+              if (leftRank.has(p)) {
+                sum += leftRank.get(p);
+                cnt++;
+              }
+            }
+          }
+          it.barycenter = cnt > 0 ? sum / cnt : 0.5 + (it.domOrder * 0.01);
+        }
+
+        // 2. Sort Right column monotonically by focusId portY, breaking ties by barycenter to Left column
+        rightItems = sortColumnMonotonic(
+          rightItems,
+          (a, b) =>
+            a.barycenter - b.barycenter ||
+            a.kindRank - b.kindRank ||
+            a.domOrder - b.domOrder ||
+            a.tableOrder - b.tableOrder
+        );
+
+        const colTotalHeight = items => {
+          if (!items.length) return 0;
+          let total = 0;
+          items.forEach((it, i) => {
+            total += state.cardHeights.get(it.id) || 220;
+            if (i < items.length - 1) total += FOCUS_ROW_GAP;
+          });
+          return total;
+        };
+
+        const leftH = colTotalHeight(leftItems);
+        const centerH = state.cardHeights.get(focusId) || 240;
+        const rightH = colTotalHeight(rightItems);
+        const totalH = Math.max(leftH, centerH, rightH);
+        const midY = WORLD_ORIGIN_Y + ZONE_PAD_TOP + totalH / 2;
+
+        const leftX = WORLD_ORIGIN_X + ZONE_PAD_X;
+        const centerX = leftItems.length > 0 ? leftX + cardWidth + FOCUS_GAP_X : leftX;
+        const rightX = centerX + cardWidth + FOCUS_GAP_X;
+
+        // Place Center focused table
+        const centerY = Math.round(midY - centerH / 2);
+        if (!state.customDragged.has(focusId)) {
+          state.positions.set(focusId, { x: centerX, y: centerY });
+        }
+
+        // Helper: place a side column cleanly (straight horizontal line if single card!)
+        const placeSideColumn = (items, colX) => {
+          if (!items.length) return;
+          if (items.length === 1) {
+            const it = items[0];
+            if (!state.customDragged.has(it.id)) {
+              const e = it.allEdges[0];
+              const nbrCol = e ? (e.sourceTable === it.id ? e.sourceColumn : e.targetColumn) : null;
+              const focusCol = e ? (e.sourceTable === focusId ? e.sourceColumn : e.targetColumn) : null;
+              const nbrPort = (state.colPorts.get(it.id)?.get(nbrCol)) ?? (state.cardHeights.get(it.id) || 220) / 2;
+              const focusPort = (focusPorts.get(focusCol)) ?? centerH / 2;
+              const alignedY = Math.max(WORLD_ORIGIN_Y + ZONE_PAD_TOP, Math.round(centerY + focusPort - nbrPort));
+              state.positions.set(it.id, { x: colX, y: alignedY });
+            }
+            return;
+          }
+          const hTotal = colTotalHeight(items);
+          let curY = Math.round(midY - hTotal / 2);
+          for (const it of items) {
+            const h = state.cardHeights.get(it.id) || 220;
+            if (!state.customDragged.has(it.id)) {
+              state.positions.set(it.id, { x: colX, y: curY });
+            }
+            curY += h + FOCUS_ROW_GAP;
+          }
+        };
+
+        placeSideColumn(leftItems, leftX);
+        placeSideColumn(rightItems, rightX);
+
+        state.focusGroups = {
+          focusId,
+          leftIds: leftItems.map(x => x.id),
+          rightIds: rightItems.map(x => x.id),
+          leftTitle,
+          rightTitle,
+          leftColor,
+          leftBg,
+          rightColor,
+          rightBg
+        };
+
+        for (const tid of visibleIds) {
+          const pos = state.positions.get(tid);
+          const el = cardsLayer.querySelector(`.table-card[data-table-id="${CSS.escape(tid)}"]`);
+          if (el && pos) {
+            el.style.left = `${pos.x}px`;
+            el.style.top = `${pos.y}px`;
+          }
+        }
+
+        recomputeZoneRectsFromCards(visibleSet);
+        renderZones();
+      }
+
+      function computeLayout(visibleIds) {
+        const visibleSet = new Set(visibleIds);
+
+        // If a table is focused and anti-crossing Focus Layout is active, use 3-column anti-crossing star layout
+        if (isFocusLayoutActive()) {
+          computeFocusAntiCrossingLayout(state.selectedTableId, visibleIds);
+          return;
+        }
+        state.focusGroups = null;
+
+        const sc = scenarioMap.get(state.scenarioId);
+        const isCompactScenario =
+          (sc && Array.isArray(sc.tables)) ||
+          state.activeDomains.size < SCHEMA_DATA.domains.length ||
+          state.implFilter !== "all";
+
+        // Group visible tables by domain
+        const domGroups = new Map();
+        for (const d of SCHEMA_DATA.domains) {
+          const list = visibleIds
+            .map(id => tableMap.get(id))
+            .filter(t => t && t.domain === d.id);
+          if (list.length) domGroups.set(d.id, list);
+        }
+
+        // Compute internal box for each active domain
+        const domBoxMeta = new Map();
+
+        for (const [domId, tbls] of domGroups.entries()) {
+          const dom = domainMap.get(domId);
+
+          // Determine grid slots: in full panoramic view use metadata grid; in compact filtered view pack cleanly
+          let slots;
+          if (!isCompactScenario) {
+            slots = tbls.map(t => ({
+              table: t,
+              col: t.grid?.col ?? 0,
+              row: t.grid?.row ?? 0
+            }));
+          } else {
+            // Preserve relative order from metadata (row then col), re-pack into compact grid
+            const sorted = tbls.slice().sort((a, b) => {
+              const dr = (a.grid?.row ?? 0) - (b.grid?.row ?? 0);
+              return dr !== 0 ? dr : (a.grid?.col ?? 0) - (b.grid?.col ?? 0);
+            });
+            const maxCols = Math.min(dom.gridCols || 3, Math.max(1, Math.ceil(Math.sqrt(sorted.length * 1.4))));
+            slots = sorted.map((t, idx) => ({
+              table: t,
+              col: idx % maxCols,
+              row: Math.floor(idx / maxCols)
+            }));
+          }
+
+          // Calculate row heights based on real measured card heights
+          const maxRow = Math.max(...slots.map(s => s.row), 0);
+          const maxCol = Math.max(...slots.map(s => s.col), 0);
+          const rowHeights = new Array(maxRow + 1).fill(0);
+
+          for (const s of slots) {
+            const h = state.cardHeights.get(s.table.id) || 220;
+            rowHeights[s.row] = Math.max(rowHeights[s.row], h);
+          }
+
+          // Compute row Y offsets inside domain box
+          const rowY = [];
+          let curY = ZONE_PAD_TOP;
+          for (let r = 0; r <= maxRow; r++) {
+            rowY[r] = curY;
+            if (rowHeights[r] > 0) curY += rowHeights[r] + ROW_GAP;
+          }
+
+          const cardWidth = getCardWidth();
+          const zoneW = ZONE_PAD_X * 2 + (maxCol + 1) * cardWidth + maxCol * COL_GAP;
+          const zoneH = Math.max(120, curY - ROW_GAP + ZONE_PAD_BOTTOM);
+
+          domBoxMeta.set(domId, {
+            dom,
+            slots,
+            rowY,
+            width: zoneW,
+            height: zoneH
+          });
+        }
+
+        // Arrange domain boxes into bands (band 0 top, band 1 bottom)
+        const bands = new Map();
+        for (const box of domBoxMeta.values()) {
+          const b = box.dom.band ?? 0;
+          if (!bands.has(b)) bands.set(b, []);
+          bands.get(b).push(box);
+        }
+
+        const sortedBands = [...bands.keys()].sort((a, b) => a - b);
+        let bandY = WORLD_ORIGIN_Y;
+        state.zoneRects.clear();
+
+        for (const b of sortedBands) {
+          const boxes = bands.get(b).sort((a, c) => (a.dom.bandOrder ?? 0) - (c.dom.bandOrder ?? 0));
+          let curX = WORLD_ORIGIN_X;
+          let maxBandH = 0;
+
+          for (const box of boxes) {
+            const zx = curX;
+            const zy = bandY;
+            state.zoneRects.set(box.dom.id, {
+              x: zx,
+              y: zy,
+              w: box.width,
+              h: box.height
+            });
+
+            const cardWidth = getCardWidth();
+            for (const s of box.slots) {
+              const tid = s.table.id;
+              if (!state.customDragged.has(tid)) {
+                const cx = zx + ZONE_PAD_X + s.col * (cardWidth + COL_GAP);
+                const cy = zy + box.rowY[s.row];
+                state.positions.set(tid, { x: cx, y: cy });
+              }
+            }
+
+            curX += box.width + ZONE_GAP_X;
+            maxBandH = Math.max(maxBandH, box.height);
+          }
+
+          bandY += maxBandH + ZONE_GAP_Y;
+        }
+
+        // Apply positions to DOM cards & adjust zone bounds to enclose any dragged cards
+        for (const tid of visibleIds) {
+          const pos = state.positions.get(tid);
+          const el = cardsLayer.querySelector(`.table-card[data-table-id="${CSS.escape(tid)}"]`);
+          if (el && pos) {
+            el.style.left = `${pos.x}px`;
+            el.style.top = `${pos.y}px`;
+          }
+        }
+
+        recomputeZoneRectsFromCards(visibleSet);
+        renderZones();
+      }
+
+      function recomputeZoneRectsFromCards(visibleSet) {
+        state.zoneRects.clear();
+        const cardWidth = getCardWidth();
+
+        const buildBox = tids => {
+          let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+          for (const tid of tids) {
+            const pos = state.positions.get(tid);
+            const h = state.cardHeights.get(tid) || 220;
+            if (!pos) continue;
+            minX = Math.min(minX, pos.x);
+            minY = Math.min(minY, pos.y);
+            maxX = Math.max(maxX, pos.x + cardWidth);
+            maxY = Math.max(maxY, pos.y + h);
+          }
+          if (minX === Infinity) return null;
+          return {
+            x: minX - ZONE_PAD_X,
+            y: minY - ZONE_PAD_TOP,
+            w: maxX - minX + ZONE_PAD_X * 2,
+            h: maxY - minY + ZONE_PAD_TOP + ZONE_PAD_BOTTOM
+          };
+        };
+
+        if (isFocusLayoutActive() && state.focusGroups) {
+          const fg = state.focusGroups;
+          if (fg.leftIds.length) {
+            const box = buildBox(fg.leftIds);
+            if (box) {
+              state.zoneRects.set("focus-left", {
+                ...box,
+                title: fg.leftTitle,
+                sub: `${fg.leftIds.length} 张关联表`,
+                color: fg.leftColor,
+                bg: fg.leftBg
+              });
+            }
+          }
+          const centerBox = buildBox([fg.focusId]);
+          if (centerBox) {
+            const ft = tableMap.get(fg.focusId);
+            state.zoneRects.set("focus-center", {
+              ...centerBox,
+              title: "◎ 当前聚焦表",
+              sub: ft ? ft.domainLabel : "",
+              color: "#2563eb",
+              bg: "#eff6ff"
+            });
+          }
+          if (fg.rightIds.length) {
+            const box = buildBox(fg.rightIds);
+            if (box) {
+              state.zoneRects.set("focus-right", {
+                ...box,
+                title: fg.rightTitle,
+                sub: `${fg.rightIds.length} 张关联表`,
+                color: fg.rightColor,
+                bg: fg.rightBg
+              });
+            }
+          }
+          return;
+        }
+
+        const grouped = new Map();
+        for (const tid of visibleSet) {
+          const t = tableMap.get(tid);
+          if (!t) continue;
+          if (!grouped.has(t.domain)) grouped.set(t.domain, []);
+          grouped.get(t.domain).push(tid);
+        }
+        for (const [domId, tids] of grouped.entries()) {
+          const dom = domainMap.get(domId);
+          const box = buildBox(tids);
+          if (box && dom) {
+            const implInDom = tids.filter(id => tableMap.get(id)?.implemented).length;
+            state.zoneRects.set(domId, {
+              ...box,
+              title: dom.label,
+              sub: `${tids.length} 张表 · 已落地 ${implInDom}`,
+              color: dom.color,
+              bg: dom.bg
+            });
+          }
+        }
+      }
+
+      function renderZones() {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const frag = document.createDocumentFragment();
+        for (const [, rect] of state.zoneRects.entries()) {
+          const el = document.createElement("div");
+          el.className = "domain-zone";
+          el.style.left = `${rect.x}px`;
+          el.style.top = `${rect.y}px`;
+          el.style.width = `${rect.w}px`;
+          el.style.height = `${rect.h}px`;
+          el.style.borderColor = rect.color;
+          el.style.background = isDark ? `${rect.color}18` : `${rect.bg}cc`;
+
+          el.innerHTML = `
+            <div class="domain-zone-header">
+              <span class="domain-zone-title" style="color:${esc(rect.color)}">
+                <span class="swatch" style="background:${esc(rect.color)}"></span>
+                ${esc(rect.title)}
+              </span>
+              <span class="domain-zone-sub">${esc(rect.sub)}</span>
+            </div>
+          `;
+          frag.appendChild(el);
+        }
+        zonesLayer.innerHTML = "";
+        zonesLayer.appendChild(frag);
+      }
+
+      // ---------------------------------------------------------------------
+      // Column Port & Crow's Foot SVG Edge Rendering
+      // ---------------------------------------------------------------------
+
+      function getColumnPortY(tableId, columnName) {
+        const pos = state.positions.get(tableId);
+        const h = state.cardHeights.get(tableId) || 180;
+        if (!pos) return 0;
+        const portMap = state.colPorts.get(tableId);
+        if (portMap && columnName && portMap.has(columnName)) {
+          return pos.y + portMap.get(columnName);
+        }
+        return pos.y + Math.min(36, h / 2);
+      }
+
+      function buildCrowsFootSvg(x, y, dir, endType, color, strokeW) {
+        // dir = +1 means line goes rightwards away from card (endpoint at right edge)
+        // dir = -1 means line goes leftwards away from card (endpoint at left edge)
+        const parts = [];
+        const tick1 = x + dir * 8;
+        const tick2 = x + dir * 13;
+        const circleX = x + dir * 17;
+        const spread = 6;
+
+        if (endType === "1") {
+          parts.push(`<line x1="${tick1}" y1="${y - spread}" x2="${tick1}" y2="${y + spread}" stroke="${color}" stroke-width="${strokeW}" />`);
+          parts.push(`<line x1="${tick2}" y1="${y - spread}" x2="${tick2}" y2="${y + spread}" stroke="${color}" stroke-width="${strokeW}" />`);
+        } else if (endType === "0..1") {
+          parts.push(`<line x1="${tick1}" y1="${y - spread}" x2="${tick1}" y2="${y + spread}" stroke="${color}" stroke-width="${strokeW}" />`);
+          parts.push(`<circle cx="${circleX}" cy="${y}" r="3.6" fill="var(--bg)" stroke="${color}" stroke-width="${strokeW}" />`);
+        } else {
+          // 0..N crow's foot + optional circle
+          const forkEnd = x + dir * 13;
+          parts.push(`<line x1="${x}" y1="${y - spread}" x2="${forkEnd}" y2="${y}" stroke="${color}" stroke-width="${strokeW}" />`);
+          parts.push(`<line x1="${x}" y1="${y + spread}" x2="${forkEnd}" y2="${y}" stroke="${color}" stroke-width="${strokeW}" />`);
+          parts.push(`<circle cx="${x + dir * 18}" cy="${y}" r="3.4" fill="var(--bg)" stroke="${color}" stroke-width="${strokeW}" />`);
+        }
+        return parts.join("");
+      }
+
+      function parseCardEnds(cardinality) {
+        const parts = String(cardinality || "1:0..N").split(":");
+        return { srcEnd: parts[0] || "1", tgtEnd: parts[1] || "0..N" };
+      }
+
+      function evalCubicBezier(p0, p1, p2, p3, t) {
+        const mt = 1 - t;
+        return mt * mt * mt * p0 + 3 * mt * mt * t * p1 + 3 * mt * t * t * p2 + t * t * t * p3;
+      }
+
+      function renderEdges() {
+        const visibleIds = getVisibleTableIds();
+        const visibleSet = new Set(visibleIds);
+        const rels = getRenderedRelations(visibleSet);
+        const cardWidth = getCardWidth();
+        const inFocusLayout = isFocusLayoutActive();
+
+        // Compute SVG bounding box so pointer hit-testing covers entire canvas
+        let maxX = 1600;
+        let maxY = 1200;
+        for (const tid of visibleIds) {
+          const p = state.positions.get(tid);
+          const h = state.cardHeights.get(tid) || 240;
+          if (!p) continue;
+          maxX = Math.max(maxX, p.x + cardWidth + 320);
+          maxY = Math.max(maxY, p.y + h + 320);
+        }
+        edgesSvg.setAttribute("width", String(Math.ceil(maxX)));
+        edgesSvg.setAttribute("height", String(Math.ceil(maxY)));
+
+        const activeSel = state.selectedTableId;
+        const activeHover = state.hoveredEdgeId;
+        const edgeGeoms = [];
+        const labelCandidates = [];
+
+        // Track parallel edges between same pair for subtle curve offset
+        const pairCounts = new Map();
+
+        // Sort so highlighted edges render on top
+        const orderedRels = rels.slice().sort((a, b) => {
+          const aHi = a.id === activeHover || (activeSel && (a.sourceTable === activeSel || a.targetTable === activeSel));
+          const bHi = b.id === activeHover || (activeSel && (b.sourceTable === activeSel || b.targetTable === activeSel));
+          return (aHi ? 1 : 0) - (bHi ? 1 : 0);
+        });
+
+        for (const r of orderedRels) {
+          const sp = state.positions.get(r.sourceTable);
+          const tp = state.positions.get(r.targetTable);
+          if (!sp || !tp) continue;
+
+          const pairKey = [r.sourceTable, r.targetTable].sort().join("::");
+          const pIdx = pairCounts.get(pairKey) || 0;
+          pairCounts.set(pairKey, pIdx + 1);
+
+          const sy = getColumnPortY(r.sourceTable, r.sourceColumn);
+          const ty = getColumnPortY(r.targetTable, r.targetColumn);
+
+          const style = getEdgeKindStyle(r.kind);
+          const isConnected = activeSel && (r.sourceTable === activeSel || r.targetTable === activeSel);
+          const isHovered = r.id === activeHover;
+          const isPeerInFocus = inFocusLayout && !isConnected;
+          const isDimmed = Boolean(activeSel && !isConnected && !isHovered && !isPeerInFocus);
+
+          const strokeColor =
+            isHovered
+              ? getCssVar("--edge-active")
+              : isConnected
+                ? inFocusLayout
+                  ? getCssVar(style.colorVar)
+                  : getCssVar("--edge-active")
+                : getCssVar(style.colorVar);
+          const strokeWidth = isHovered ? 2.8 : isConnected ? 2.2 : style.width;
+
+          let opacity = 0.9;
+          if (isHovered) opacity = 1;
+          else if (isPeerInFocus) opacity = 0.34;
+          else if (isDimmed) opacity = 0.1;
+          else if (isConnected) opacity = 0.96;
+          else if (r.kind === "tenant") opacity = 0.42;
+          else if (r.kind === "soft") opacity = 0.48;
+          else if (r.kind === "cross") opacity = 0.54;
+
+          let d = "";
+          let sx, tx, sDir, tDir, c1x, c1y, c2x, c2y;
+
+          if (r.sourceTable === r.targetTable) {
+            // Self-referencing loop: in focus mode prefer free side so it never collides with outgoing edges
+            const preferLeft =
+              inFocusLayout &&
+              state.focusGroups &&
+              state.focusGroups.leftIds.length === 0 &&
+              state.focusGroups.rightIds.length > 0;
+            const loopOut = 60;
+            if (preferLeft) {
+              sx = sp.x;
+              tx = tp.x;
+              sDir = -1;
+              tDir = -1;
+              c1x = sx - loopOut;
+              c1y = sy - 18;
+              c2x = tx - loopOut;
+              c2y = ty + 18;
+            } else {
+              sx = sp.x + cardWidth;
+              tx = tp.x + cardWidth;
+              sDir = 1;
+              tDir = 1;
+              c1x = sx + loopOut;
+              c1y = sy - 18;
+              c2x = tx + loopOut;
+              c2y = ty + 18;
+            }
+            d = `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}`;
+          } else {
+            const srcRight = sp.x + cardWidth;
+            const tgtRight = tp.x + cardWidth;
+            const hGapRight = tp.x - srcRight;
+            const hGapLeft = sp.x - tgtRight;
+
+            if (hGapRight >= 22) {
+              sx = srcRight;
+              tx = tp.x;
+              sDir = 1;
+              tDir = -1;
+              const bend = Math.max(44, Math.min(150, hGapRight * 0.45)) + pIdx * 16;
+              c1x = sx + bend;
+              c1y = sy;
+              c2x = tx - bend;
+              c2y = ty;
+              d = `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}`;
+            } else if (hGapLeft >= 22) {
+              sx = sp.x;
+              tx = tgtRight;
+              sDir = -1;
+              tDir = 1;
+              const bend = Math.max(44, Math.min(150, hGapLeft * 0.45)) + pIdx * 16;
+              c1x = sx - bend;
+              c1y = sy;
+              c2x = tx + bend;
+              c2y = ty;
+              d = `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}`;
+            } else {
+              // Vertically stacked or same column: curve cleanly on the outer edge
+              let useRight = (sp.x + tp.x) / 2 < 1200;
+              if (inFocusLayout && state.focusGroups) {
+                if (state.focusGroups.leftIds.includes(r.sourceTable) && state.focusGroups.leftIds.includes(r.targetTable)) {
+                  useRight = false; // Left column chords arc cleanly outside to the left
+                } else if (state.focusGroups.rightIds.includes(r.sourceTable) && state.focusGroups.rightIds.includes(r.targetTable)) {
+                  useRight = true; // Right column chords arc cleanly outside to the right
+                }
+              }
+              const sideOffset = 52 + pIdx * 22;
+              if (useRight) {
+                sx = srcRight;
+                tx = tgtRight;
+                sDir = 1;
+                tDir = 1;
+                const ctrlX = Math.max(sx, tx) + sideOffset;
+                c1x = ctrlX;
+                c1y = sy;
+                c2x = ctrlX;
+                c2y = ty;
+                d = `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}`;
+              } else {
+                sx = sp.x;
+                tx = tp.x;
+                sDir = -1;
+                tDir = -1;
+                const ctrlX = Math.min(sx, tx) - sideOffset;
+                c1x = ctrlX;
+                c1y = sy;
+                c2x = ctrlX;
+                c2y = ty;
+                d = `M ${sx} ${sy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}`;
+              }
+            }
+          }
+
+          const { srcEnd, tgtEnd } = parseCardEnds(r.cardinality);
+          const markersSvg =
+            buildCrowsFootSvg(sx, sy, sDir, srcEnd, strokeColor, Math.max(1.3, strokeWidth * 0.85)) +
+            buildCrowsFootSvg(tx, ty, tDir, tgtEnd, strokeColor, Math.max(1.3, strokeWidth * 0.85));
+
+          edgeGeoms.push({
+            rel: r,
+            d,
+            strokeColor,
+            strokeWidth,
+            dash: style.dash,
+            opacity,
+            markersSvg
+          });
+
+          if (isHovered || (isConnected && (r.kind !== "tenant" || inFocusLayout))) {
+            // Place label closer to the outer (non-hub) card so radiating rays never collide!
+            let tLabel = 0.5;
+            if (r.sourceTable === r.targetTable) {
+              tLabel = 0.5;
+            } else if (inFocusLayout && activeSel) {
+              tLabel = r.sourceTable === activeSel ? 0.68 : 0.32;
+            }
+            const lx = evalCubicBezier(sx, c1x, c2x, tx, tLabel);
+            const ly = evalCubicBezier(sy, c1y, c2y, ty, tLabel) - pIdx * 16;
+            const text = `${r.label} (${r.cardinality})`;
+            const boxW = Math.max(72, text.length * 9.5 + 16);
+            labelCandidates.push({
+              edgeId: r.id,
+              x: lx,
+              y: ly,
+              w: boxW,
+              h: 20,
+              text,
+              opacity
+            });
+          }
+        }
+
+        // De-overlap edge labels vertically if any two boxes collide
+        labelCandidates.sort((a, b) => a.y - b.y);
+        for (let i = 0; i < labelCandidates.length; i++) {
+          const cur = labelCandidates[i];
+          for (let j = 0; j < i; j++) {
+            const prev = labelCandidates[j];
+            const xOverlap = Math.abs(cur.x - prev.x) < (cur.w + prev.w) / 2 + 6;
+            const yOverlap = Math.abs(cur.y - prev.y) < 23;
+            if (xOverlap && yOverlap) {
+              cur.y = prev.y + 24;
+            }
+          }
+        }
+
+        const labelByEdge = new Map(labelCandidates.map(l => [l.edgeId, l]));
+        const svgParts = edgeGeoms.map(g => {
+          const lbl = labelByEdge.get(g.rel.id);
+          const labelSvg = lbl
+            ? `<rect class="edge-label-bg" x="${lbl.x - lbl.w / 2}" y="${lbl.y - lbl.h / 2}" width="${lbl.w}" height="${lbl.h}" />
+               <text class="edge-label-text" x="${lbl.x}" y="${lbl.y}">${esc(lbl.text)}</text>`
+            : "";
+          return `
+            <g class="edge-group" data-edge-id="${esc(g.rel.id)}" style="opacity:${g.opacity}">
+              <path class="edge-path" d="${g.d}" stroke="${g.strokeColor}" stroke-width="${g.strokeWidth}" ${g.dash ? `stroke-dasharray="${g.dash}"` : ""} />
+              <g class="edge-marker">${g.markersSvg}</g>
+              <path class="edge-hit" d="${g.d}" data-edge-id="${esc(g.rel.id)}" />
+              ${labelSvg}
+            </g>
+          `;
+        });
+
+        edgesSvg.innerHTML = svgParts.join("");
+      }
+
+      // Edge hover & click delegation
+      edgesSvg.addEventListener("mousemove", e => {
+        const hit = e.target.closest(".edge-hit");
+        if (!hit) return;
+        const edgeId = hit.dataset.edgeId;
+        const rel = SCHEMA_DATA.relations.find(r => r.id === edgeId);
+        if (!rel) return;
+
+        if (state.hoveredEdgeId !== edgeId) {
+          state.hoveredEdgeId = edgeId;
+          renderEdges();
+          highlightEdgeColumns(rel);
+        }
+
+        const kindMeta = getEdgeKindStyle(rel.kind);
+        edgeTooltip.innerHTML = `
+          <div class="edge-tooltip-title">
+            <span>${esc(rel.label)}</span>
+            <span class="badge badge-stage">${esc(kindMeta.label)} · ${esc(rel.cardinality)}</span>
+          </div>
+          <div class="edge-tooltip-cols mono">${esc(rel.sourceTable)}.${esc(rel.sourceColumn)}  →  ${esc(rel.targetTable)}.${esc(rel.targetColumn)}</div>
+          <div class="edge-tooltip-desc">${esc(rel.detail)}</div>
+        `;
+        edgeTooltip.classList.add("open");
+        const pad = 16;
+        let lx = e.clientX + pad;
+        let ly = e.clientY + pad;
+        if (lx + 340 > window.innerWidth) lx = e.clientX - 350;
+        if (ly + 120 > window.innerHeight) ly = e.clientY - 110;
+        edgeTooltip.style.left = `${Math.max(8, lx)}px`;
+        edgeTooltip.style.top = `${Math.max(8, ly)}px`;
+      });
+
+      edgesSvg.addEventListener("mouseout", e => {
+        if (e.target.closest(".edge-hit")) {
+          state.hoveredEdgeId = null;
+          edgeTooltip.classList.remove("open");
+          renderEdges();
+          updateHighlightClasses();
+        }
+      });
+
+      edgesSvg.addEventListener("click", e => {
+        const hit = e.target.closest(".edge-hit");
+        if (!hit) return;
+        const rel = SCHEMA_DATA.relations.find(r => r.id === hit.dataset.edgeId);
+        if (!rel) return;
+        e.stopPropagation();
+        focusTable(rel.targetTable, false);
+      });
+
+      function highlightEdgeColumns(rel) {
+        cardsLayer.querySelectorAll(".col-row.col-highlight").forEach(el => el.classList.remove("col-highlight"));
+        const srcRow = cardsLayer.querySelector(
+          `.table-card[data-table-id="${CSS.escape(rel.sourceTable)}"] .col-row[data-col="${CSS.escape(rel.sourceColumn)}"]`
+        );
+        const tgtRow = cardsLayer.querySelector(
+          `.table-card[data-table-id="${CSS.escape(rel.targetTable)}"] .col-row[data-col="${CSS.escape(rel.targetColumn)}"]`
+        );
+        if (srcRow) srcRow.classList.add("col-highlight");
+        if (tgtRow) tgtRow.classList.add("col-highlight");
+      }
+
+      // ---------------------------------------------------------------------
+      // Card Interactions: Click, Expand, Drag (single global drag handler)
+      // ---------------------------------------------------------------------
+
+      let activeCardDrag = null;
+
+      window.addEventListener("mousemove", e => {
+        if (!activeCardDrag) return;
+        const { card, tableId, startX, startY, origX, origY } = activeCardDrag;
+        const dx = (e.clientX - startX) / state.transform.scale;
+        const dy = (e.clientY - startY) / state.transform.scale;
+        if (!activeCardDrag.moved && Math.hypot(e.clientX - startX, e.clientY - startY) < 4) return;
+        activeCardDrag.moved = true;
+        card.classList.add("dragging");
+        state.customDragged.add(tableId);
+        const nx = Math.max(40, Math.round(origX + dx));
+        const ny = Math.max(40, Math.round(origY + dy));
+        state.positions.set(tableId, { x: nx, y: ny });
+        card.style.left = `${nx}px`;
+        card.style.top = `${ny}px`;
+        recomputeZoneRectsFromCards(new Set(getVisibleTableIds()));
+        renderZones();
+        renderEdges();
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (!activeCardDrag) return;
+        const { card, tableId, moved } = activeCardDrag;
+        activeCardDrag = null;
+        card.classList.remove("dragging");
+        if (!moved) {
+          focusTable(tableId, false);
+        }
+      });
+
+      function attachCardInteractions(card, tableId) {
+        card.addEventListener("mousedown", e => {
+          if (e.button !== 0) return;
+          if (e.target.closest("[data-expand-card]")) return;
+          e.stopPropagation();
+          const colRow = e.target.closest(".col-row");
+          state.selectedColumnName = colRow ? colRow.dataset.col : null;
+          const pos = state.positions.get(tableId) || { x: 0, y: 0 };
+          activeCardDrag = {
+            card,
+            tableId,
+            startX: e.clientX,
+            startY: e.clientY,
+            origX: pos.x,
+            origY: pos.y,
+            moved: false
+          };
+        });
+
+        card.addEventListener("click", e => {
+          const expBtn = e.target.closest("[data-expand-card]");
+          if (expBtn) {
+            e.stopPropagation();
+            const tid = expBtn.dataset.expandCard;
+            if (state.expandedCardOverrides.has(tid)) state.expandedCardOverrides.delete(tid);
+            else state.expandedCardOverrides.add(tid);
+            renderAll(false);
+          }
+        });
+      }
+
+      function focusTable(tableId, centerView) {
+        if (!tableMap.has(tableId)) return;
+        const tableChanged = state.selectedTableId !== tableId;
+        state.selectedTableId = tableId;
+        inspector.classList.remove("collapsed");
+
+        if (isFocusLayoutActive()) {
+          if (tableChanged) {
+            state.customDragged.clear();
+            renderAll(true);
+            return;
+          }
+          updateHighlightClasses();
+          renderEdges();
+          renderInspector();
+          updateFocusBanner();
+          if (centerView) centerOnTable(tableId);
+          return;
+        }
+
+        updateHighlightClasses();
+        renderEdges();
+        renderInspector();
+        updateFocusBanner();
+
+        if (centerView) {
+          centerOnTable(tableId);
+        }
+      }
+
+      function clearSelection() {
+        const wasFocusLayout = isFocusLayoutActive();
+        state.selectedTableId = null;
+        state.selectedColumnName = null;
+        state.focusGroups = null;
+        if (wasFocusLayout) {
+          state.customDragged.clear();
+          renderAll(true);
+          return;
+        }
+        updateHighlightClasses();
+        renderEdges();
+        renderInspector();
+        updateFocusBanner();
+      }
+
+      function updateHighlightClasses() {
+        const cards = cardsLayer.querySelectorAll(".table-card");
+        cardsLayer.querySelectorAll(".col-row.col-highlight").forEach(el => el.classList.remove("col-highlight"));
+
+        if (!state.selectedTableId) {
+          cards.forEach(c => c.classList.remove("selected", "neighbor", "dimmed"));
+          return;
+        }
+
+        const { neighbors, edges } = getDirectNeighbors(state.selectedTableId);
+        cards.forEach(c => {
+          const id = c.dataset.tableId;
+          c.classList.toggle("selected", id === state.selectedTableId);
+          c.classList.toggle("neighbor", id !== state.selectedTableId && neighbors.has(id));
+          c.classList.toggle("dimmed", id !== state.selectedTableId && !neighbors.has(id));
+        });
+
+        // Highlight all joined columns on selected table and direct neighbors
+        for (const rel of edges) {
+          if (rel.kind === "tenant" && !state.edgeKinds.tenant) continue;
+          const sRow = cardsLayer.querySelector(
+            `.table-card[data-table-id="${CSS.escape(rel.sourceTable)}"] .col-row[data-col="${CSS.escape(rel.sourceColumn)}"]`
+          );
+          const tRow = cardsLayer.querySelector(
+            `.table-card[data-table-id="${CSS.escape(rel.targetTable)}"] .col-row[data-col="${CSS.escape(rel.targetColumn)}"]`
+          );
+          if (sRow) sRow.classList.add("col-highlight");
+          if (tRow) tRow.classList.add("col-highlight");
+        }
+        if (state.selectedColumnName) {
+          const mRow = cardsLayer.querySelector(
+            `.table-card[data-table-id="${CSS.escape(state.selectedTableId)}"] .col-row[data-col="${CSS.escape(state.selectedColumnName)}"]`
+          );
+          if (mRow) mRow.classList.add("col-highlight");
+        }
+      }
+
+      function updateFocusBanner() {
+        if (!state.selectedTableId) {
+          focusBanner.classList.remove("open");
+          return;
+        }
+        const t = tableMap.get(state.selectedTableId);
+        const { neighbors, edges } = getDirectNeighbors(state.selectedTableId);
+        const otherCount = Math.max(0, neighbors.size - (neighbors.has(state.selectedTableId) ? 1 : 0));
+        focusBannerText.innerHTML =
+          otherCount > 0
+            ? `已聚焦 <strong class="mono">${esc(t.name)}</strong>（${esc(t.comment)}）· 直连 <strong>${otherCount}</strong> 张表 / <strong>${edges.length}</strong> 条关系`
+            : `已聚焦 <strong class="mono">${esc(t.name)}</strong>（${esc(t.comment)}）· 当前图层无直连表（可勾选 tenant_id 查看租户归属）`;
+        btnToggleAutoLayout.textContent = state.autoFocusLayout ? "✓ 防交叉排版" : "开启防交叉排版";
+        btnToggleAutoLayout.classList.toggle("active-toggle", state.autoFocusLayout);
+        btnTogglePeerEdges.style.display = state.autoFocusLayout && otherCount > 1 ? "inline-flex" : "none";
+        btnTogglePeerEdges.textContent = state.showPeerEdgesInFocus ? "✓ 关联表间连线" : "关联表间连线";
+        btnTogglePeerEdges.classList.toggle("active-toggle", state.showPeerEdgesInFocus);
+        focusBanner.classList.add("open");
+      }
+
+      // ---------------------------------------------------------------------
+      // Pan & Zoom
+      // ---------------------------------------------------------------------
+
+      function applyTransform() {
+        const tx = Math.round(state.transform.x);
+        const ty = Math.round(state.transform.y);
+        const scale = state.transform.scale;
+        if (SUPPORTS_CSS_ZOOM) {
+          canvasPan.style.transform = `translate(${tx}px, ${ty}px)`;
+          canvasWorld.style.zoom = String(scale);
+          canvasWorld.style.transform = "";
+        } else {
+          canvasPan.style.transform = "";
+          canvasWorld.style.zoom = "";
+          canvasWorld.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+        }
+        zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+      }
+
+      function zoomBy(factor, cx, cy) {
+        const rect = canvasStage.getBoundingClientRect();
+        const pivotX = cx ?? rect.width / 2;
+        const pivotY = cy ?? rect.height / 2;
+        const oldScale = state.transform.scale;
+        const newScale = Math.max(0.24, Math.min(2.0, oldScale * factor));
+        const ratio = newScale / oldScale;
+        state.transform.x = pivotX - (pivotX - state.transform.x) * ratio;
+        state.transform.y = pivotY - (pivotY - state.transform.y) * ratio;
+        state.transform.scale = newScale;
+        applyTransform();
+      }
+
+      function fitToView() {
+        const visibleIds = getVisibleTableIds();
+        if (!visibleIds.length) return;
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (const rect of state.zoneRects.values()) {
+          minX = Math.min(minX, rect.x);
+          minY = Math.min(minY, rect.y);
+          maxX = Math.max(maxX, rect.x + rect.w);
+          maxY = Math.max(maxY, rect.y + rect.h);
+        }
+        if (minX === Infinity) return;
+        // Reserve extra left margin if focused table has a left-routed self-loop (e.g. sys_menu)
+        if (
+          isFocusLayoutActive() &&
+          state.focusGroups &&
+          state.focusGroups.leftIds.length === 0 &&
+          SCHEMA_DATA.relations.some(
+            r => r.sourceTable === state.selectedTableId && r.targetTable === state.selectedTableId && state.edgeKinds[r.kind]
+          )
+        ) {
+          minX -= 130;
+        }
+        const stageRect = canvasStage.getBoundingClientRect();
+        const padX = 44;
+        const padTop = state.selectedTableId ? 66 : 36;
+        const padBottom = 54;
+        const bw = Math.max(100, maxX - minX);
+        const bh = Math.max(100, maxY - minY);
+        const availW = Math.max(120, stageRect.width - padX * 2);
+        const availH = Math.max(120, stageRect.height - padTop - padBottom);
+        const scale = Math.max(0.24, Math.min(1.08, Math.min(availW / bw, availH / bh)));
+        state.transform.scale = scale;
+        state.transform.x = padX + (availW - bw * scale) / 2 - minX * scale;
+        state.transform.y = padTop + (availH - bh * scale) / 2 - minY * scale;
+        applyTransform();
+      }
+
+      function centerOnTable(tableId) {
+        const pos = state.positions.get(tableId);
+        const h = state.cardHeights.get(tableId) || 220;
+        if (!pos) return;
+        const stageRect = canvasStage.getBoundingClientRect();
+        const targetScale = Math.max(0.95, Math.min(1.15, state.transform.scale));
+        state.transform.scale = targetScale;
+        state.transform.x = stageRect.width / 2 - (pos.x + getCardWidth() / 2) * targetScale;
+        state.transform.y = stageRect.height / 2 - (pos.y + h / 2) * targetScale;
+        applyTransform();
+      }
+
+      function initPanZoom() {
+        let panning = null;
+        canvasStage.addEventListener("mousedown", e => {
+          if (e.button !== 0) return;
+          if (e.target.closest(".table-card") || e.target.closest(".focus-banner") || e.target.closest(".canvas-controls")) return;
+          panning = {
+            startX: e.clientX,
+            startY: e.clientY,
+            origX: state.transform.x,
+            origY: state.transform.y,
+            moved: false
+          };
+          canvasStage.classList.add("panning");
+        });
+
+        window.addEventListener("mousemove", e => {
+          if (!panning) return;
+          const dx = e.clientX - panning.startX;
+          const dy = e.clientY - panning.startY;
+          if (Math.hypot(dx, dy) > 3) panning.moved = true;
+          state.transform.x = panning.origX + dx;
+          state.transform.y = panning.origY + dy;
+          applyTransform();
+        });
+
+        window.addEventListener("mouseup", () => {
+          if (!panning) return;
+          const moved = panning.moved;
+          panning = null;
+          canvasStage.classList.remove("panning");
+          if (!moved && state.selectedTableId) {
+            clearSelection();
+          }
+        });
+
+        canvasStage.addEventListener(
+          "wheel",
+          e => {
+            e.preventDefault();
+            const rect = canvasStage.getBoundingClientRect();
+            const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+            zoomBy(factor, e.clientX - rect.left, e.clientY - rect.top);
+          },
+          { passive: false }
+        );
+      }
+
+      // ---------------------------------------------------------------------
+      // Right Inspector Drawer
+      // ---------------------------------------------------------------------
+
+      function renderInspector() {
+        if (!state.selectedTableId) {
+          inspectorTabs.style.display = "none";
+          renderProjectOverviewInspector();
+          return;
+        }
+
+        const t = tableMap.get(state.selectedTableId);
+        if (!t) return;
+        const dom = domainMap.get(t.domain);
+        const tnBadge = getTenantBadgeInfo(t);
+
+        inspectorHead.innerHTML = `
+          <div class="inspector-title-row">
+            <span class="inspector-title mono">${esc(t.name)}</span>
+            <button class="btn" id="btnCenterTable" style="height:24px;padding:0 7px;font-size:11px;">居中定位</button>
+          </div>
+          <div class="inspector-sub">${esc(t.comment)} · ${esc(dom ? dom.label : t.domain)}</div>
+          <div class="inspector-badges">
+            <span class="badge badge-stage">${esc(t.stage)} · ${esc(t.phase)}</span>
+            <span class="badge ${t.implemented ? "badge-impl" : "badge-plan"}">${t.implemented ? "已落地 H2+Entity" : "DDL 规划表"}</span>
+            <span class="badge ${tnBadge.cls}">${tnBadge.text}</span>
+            ${t.features.hasLogicDelete ? `<span class="badge badge-stage">逻辑删除 is_delete</span>` : `<span class="badge badge-stage">物理/仅追加表</span>`}
+            ${t.features.hasVersion ? `<span class="badge badge-impl">乐观锁 version</span>` : ""}
+            ${t.features.hasDeleteSeq ? `<span class="badge badge-stage">delete_seq 释放唯一键</span>` : ""}
+            ${t.features.hasEncryptedCols ? `<span class="badge badge-drift">SM4 密文+Hash</span>` : ""}
+          </div>
+        `;
+        document.getElementById("btnCenterTable").addEventListener("click", () => centerOnTable(t.id));
+
+        inspectorTabs.style.display = "flex";
+        inspectorTabs.querySelectorAll(".itab").forEach(tab => {
+          tab.classList.toggle("active", tab.dataset.tab === state.inspectorTab);
+          if (tab.dataset.tab === "columns") tab.textContent = `字段明细 (${t.columnCount})`;
+          if (tab.dataset.tab === "audit") {
+            const wCount = t.consistency.issues.length;
+            tab.textContent = `索引与体检${wCount ? ` (⚠${wCount})` : ""}`;
+          }
+        });
+
+        if (state.inspectorTab === "overview") renderOverviewTab(t);
+        else if (state.inspectorTab === "columns") renderColumnsTab(t);
+        else renderAuditTab(t);
+      }
+
+      function renderProjectOverviewInspector() {
+        const m = SCHEMA_DATA.meta;
+        inspectorHead.innerHTML = `
+          <div class="inspector-title-row">
+            <span class="inspector-title">数据库总览导览</span>
+            <span class="badge badge-impl">${m.totalTables} 张表</span>
+          </div>
+          <div class="inspector-sub">点击画布任意表卡片或连线查看字段明细、索引与代码映射</div>
+        `;
+
+        const domainCards = SCHEMA_DATA.domains
+          .slice()
+          .sort((a, b) => a.order - b.order)
+          .map(d => {
+            const list = SCHEMA_DATA.tables.filter(t => t.domain === d.id);
+            const impl = list.filter(t => t.implemented).length;
+            return `<div class="domain-jump-item" data-filter-domain="${esc(d.id)}">
+              <div>
+                <div style="font-weight:700;font-size:12px;color:${esc(d.color)}">${esc(d.label)}</div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${esc(d.desc)}</div>
+              </div>
+              <span class="count-badge" style="margin-left:8px;">${impl}/${list.length}</span>
+            </div>`;
+          })
+          .join("");
+
+        inspectorBody.innerHTML = `
+          <div class="info-block">
+            <div class="info-block-title"><span>核心设计约定</span></div>
+            <div class="info-card">
+              <ul class="note-list">
+                <li><strong>无物理外键</strong>：全部 29 条业务/跨模块/多态关联由应用层事务维护。</li>
+                <li><strong>多租户隔离</strong>：4 张全局共享表 + 22 张租户表（<code>tenant_id</code> 存 <code>sys_tenant.tenant_code</code>，平台数据为 <code>'0'</code>）。</li>
+                <li><strong>内外 ID 分离</strong>：表间关联用自增 <code>id</code>，对外接口只暴露 <code>uid</code> / <code>order_no</code>。</li>
+                <li><strong>一键刷新</strong>：修改 DDL 或 Entity 后执行 <code>node scripts/db-graph/generate.mjs</code>。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="info-block">
+            <div class="info-block-title"><span>五大业务域（点击聚焦单域）</span></div>
+            ${domainCards}
+          </div>
+
+          <div class="info-block">
+            <div class="info-block-title"><span>生成元数据</span></div>
+            <div class="info-card">
+              <div class="kv-list">
+                <div class="kv-row"><span class="kv-k">生成时间</span><span class="kv-v mono">${esc(m.generatedAt)}</span></div>
+                <div class="kv-row"><span class="kv-k">MySQL DDL</span><span class="kv-v mono">${esc(m.schemaSqlPath)}</span></div>
+                <div class="kv-row"><span class="kv-k">H2 DDL</span><span class="kv-v mono">${esc(m.h2SchemaSqlPath)}</span></div>
+                <div class="kv-row"><span class="kv-k">字段 / 索引总数</span><span class="kv-v">${m.totalColumns} 列 / ${m.totalIndexes} 索引</span></div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        inspectorBody.querySelectorAll("[data-filter-domain]").forEach(el => {
+          el.addEventListener("click", () => {
+            state.scenarioId = "all";
+            state.activeDomains = new Set([el.dataset.filterDomain]);
+            state.customDragged.clear();
+            syncFilterCheckboxes();
+            renderAll(true);
+          });
+        });
+      }
+
+      function renderOverviewTab(t) {
+        const outgoing = SCHEMA_DATA.relations.filter(r => r.targetTable === t.id && r.kind !== "tenant");
+        const incoming = SCHEMA_DATA.relations.filter(r => r.sourceTable === t.id && r.kind !== "tenant");
+
+        const renderRelList = (list, peerKey) => {
+          if (!list.length) return `<div class="info-card" style="color:var(--text-muted)">无直接业务关联</div>`;
+          return list
+            .map(r => {
+              const peer = tableMap.get(r[peerKey]);
+              const km = getEdgeKindStyle(r.kind);
+              return `<div class="rel-card" data-jump-table="${esc(r[peerKey])}">
+                <div class="rel-card-top">
+                  <span class="mono">${esc(r[peerKey])} · ${esc(peer ? peer.comment : "")}</span>
+                  <span class="badge badge-stage">${esc(km.label)} ${esc(r.cardinality)}</span>
+                </div>
+                <div class="rel-card-cols mono">${esc(r.sourceTable)}.${esc(r.sourceColumn)} → ${esc(r.targetTable)}.${esc(r.targetColumn)}</div>
+                <div class="rel-card-desc">${esc(r.label)}：${esc(r.detail)}</div>
+              </div>`;
+            })
+            .join("");
+        };
+
+        inspectorBody.innerHTML = `
+          <div class="info-block">
+            <div class="info-block-title"><span>表职责说明</span></div>
+            <div class="info-card">${esc(t.role)}</div>
+          </div>
+
+          ${
+            t.notes.length
+              ? `<div class="info-block">
+                  <div class="info-block-title"><span>架构与设计要点</span></div>
+                  <div class="info-card"><ul class="note-list">${t.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>
+                </div>`
+              : ""
+          }
+
+          <div class="info-block">
+            <div class="info-block-title"><span>源码与 DDL 定位</span></div>
+            <div class="info-card">
+              <div class="kv-list">
+                <div class="kv-row"><span class="kv-k">MySQL DDL</span><span class="kv-v mono">docs/sql/schema.sql:L${t.schemaLines.start}-${t.schemaLines.end}</span></div>
+                <div class="kv-row"><span class="kv-k">H2 DDL</span><span class="kv-v mono">${t.h2Lines ? `h2-schema.sql:L${t.h2Lines.start}-${t.h2Lines.end}` : "尚未纳入 H2"}</span></div>
+                <div class="kv-row"><span class="kv-k">Java Entity</span><span class="kv-v mono">${t.entity ? esc(t.entity.relPath) : "待开发"}</span></div>
+                <div class="kv-row"><span class="kv-k">继承基类</span><span class="kv-v mono">${t.entity ? esc(t.entity.superClass || "无（独立实体）") : "—"}</span></div>
+                <div class="kv-row"><span class="kv-k">Java Mapper</span><span class="kv-v mono">${t.entity && t.entity.mapper ? esc(t.entity.mapper.className) : "—"}</span></div>
+                <div class="kv-row"><span class="kv-k">租户隔离策略</span><span class="kv-v">${esc(t.features.tenantIsolationLabel)}</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-block">
+            <div class="info-block-title"><span>依赖上游表（本表逻辑外键指向）</span><span class="count-badge">${outgoing.length}</span></div>
+            ${renderRelList(outgoing, "sourceTable")}
+          </div>
+
+          <div class="info-block">
+            <div class="info-block-title"><span>被下游表引用（其他表指向本表）</span><span class="count-badge">${incoming.length}</span></div>
+            ${renderRelList(incoming, "targetTable")}
+          </div>
+        `;
+
+        inspectorBody.querySelectorAll("[data-jump-table]").forEach(el => {
+          el.addEventListener("click", () => {
+            const targetId = el.dataset.jumpTable;
+            ensureTableVisible(targetId);
+            focusTable(targetId, true);
+          });
+        });
+      }
+
+      function renderColumnsTab(t) {
+        inspectorBody.innerHTML = t.columns
+          .map(c => {
+            const badges = [];
+            if (c.isPk) badges.push(`<span class="col-key-tag tag-pk">PK</span>`);
+            if (c.isFk) badges.push(`<span class="col-key-tag tag-fk">FK</span>`);
+            if (c.isTenant) badges.push(`<span class="col-key-tag tag-tn">TN</span>`);
+            if (c.isUk) badges.push(`<span class="col-key-tag tag-uk">UK</span>`);
+            else if (c.isCompositeUk) badges.push(`<span class="col-key-tag tag-uk">联合UK</span>`);
+            if (c.isSensitive) badges.push(`<span class="mini-flag sec">SM4/Hash</span>`);
+            if (c.isRedundant) badges.push(`<span class="mini-flag dup">冗余快照</span>`);
+            if (c.isVersion) badges.push(`<span class="mini-flag ver">乐观锁</span>`);
+            if (c.isAudit) badges.push(`<span class="mini-flag">审计</span>`);
+
+            const metaParts = [];
+            metaParts.push(c.notNull ? "NOT NULL" : "NULL");
+            if (c.autoIncrement) metaParts.push("AUTO_INCREMENT");
+            if (c.defaultValue !== null) metaParts.push(`DEFAULT ${c.defaultValue}`);
+            if (c.javaField) metaParts.push(`Java: ${c.javaField} (${c.javaType})`);
+
+            const fkLinks = c.fkTargets
+              .filter(r => r.kind !== "tenant")
+              .map(
+                r =>
+                  `<button class="fk-jump mono" data-jump-table="${esc(r.table)}">→ ${esc(r.table)}.${esc(r.column)} (${esc(r.label)})</button>`
+              )
+              .join(" ");
+
+            const isMatched = state.selectedColumnName && c.name === state.selectedColumnName;
+
+            return `<div class="col-detail-item${isMatched ? " matched" : ""}">
+              <div class="col-detail-head">
+                ${badges.join("")}
+                <span class="col-detail-name mono">${esc(c.name)}</span>
+                <span class="col-detail-type mono">${esc(c.sqlType)}</span>
+              </div>
+              ${c.comment ? `<div class="col-detail-comment">${esc(c.comment)}</div>` : ""}
+              <div class="col-detail-meta">
+                <span>${esc(metaParts.join(" · "))}</span>
+                ${fkLinks}
+              </div>
+            </div>`;
+          })
+          .join("");
+
+        inspectorBody.querySelectorAll("[data-jump-table]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const targetId = btn.dataset.jumpTable;
+            ensureTableVisible(targetId);
+            focusTable(targetId, true);
+          });
+        });
+
+        // Scroll matched column into view
+        const matched = inspectorBody.querySelector(".col-detail-item.matched");
+        if (matched) matched.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+
+      function renderAuditTab(t) {
+        const c = t.consistency;
+        const idxHtml = [
+          `<div class="idx-card">
+            <div class="idx-head"><span class="mono">PRIMARY KEY</span><span class="col-key-tag tag-pk">PK</span></div>
+            <div class="idx-cols mono">(${esc(t.primaryKey.join(", "))})</div>
+          </div>`,
+          ...t.indexes.map(
+            idx => `<div class="idx-card">
+              <div class="idx-head">
+                <span class="mono">${esc(idx.name)}</span>
+                <span class="badge ${idx.unique ? "badge-tenant-auto" : "badge-stage"}">${idx.unique ? "UNIQUE" : "INDEX"}</span>
+              </div>
+              <div class="idx-cols mono">(${esc(idx.columns.join(", "))})</div>
+            </div>`
+          )
+        ].join("");
+
+        const alerts = [];
+        for (const iss of c.issues) {
+          alerts.push(`<div class="alert-box alert-warn"><strong>⚠ ${esc(iss.scope)}：</strong>${esc(iss.msg)}</div>`);
+        }
+        for (const info of c.infos) {
+          alerts.push(`<div class="alert-box alert-info"><strong>ℹ 工程提示：</strong>${esc(info)}</div>`);
+        }
+        if (!c.issues.length && t.implemented) {
+          alerts.unshift(`<div class="alert-box alert-ok">✅ MySQL DDL、H2 DDL 与 Java Entity 字段及索引完全对齐。</div>`);
+        } else if (!t.implemented) {
+          alerts.unshift(`<div class="alert-box alert-info">⬜ 该表属于 ${esc(t.stage)}（${esc(t.phase)}）规划表，已在 MySQL schema.sql 定义，尚未在 H2 与 Java 中落地。</div>`);
+        }
+
+        inspectorBody.innerHTML = `
+          <div class="info-block">
+            <div class="info-block-title"><span>产物覆盖核对</span></div>
+            <div class="check-row"><span>MySQL DDL (schema.sql)</span><strong>${c.inMysql ? "✅ 已定义" : "❌ 缺失"}</strong></div>
+            <div class="check-row"><span>H2 DDL (h2-schema.sql)</span><strong>${c.inH2 ? "✅ 已建表" : "⬜ 未纳入"}</strong></div>
+            <div class="check-row"><span>Java Entity</span><strong>${c.hasEntity ? "✅ " + esc(t.entity.className) : "⬜ 未创建"}</strong></div>
+            <div class="check-row"><span>Java Mapper</span><strong>${c.hasMapper ? "✅ " + esc(t.entity.mapper.className) : "⬜ 未创建"}</strong></div>
+          </div>
+
+          <div class="info-block">
+            <div class="info-block-title"><span>一致性体检结果</span></div>
+            ${alerts.join("")}
+          </div>
+
+          <div class="info-block">
+            <div class="info-block-title"><span>索引清册（共 ${t.indexes.length + 1} 项）</span></div>
+            ${idxHtml}
+          </div>
+        `;
+      }
+
+      // ---------------------------------------------------------------------
+      // Main Render Loop
+      // ---------------------------------------------------------------------
+
+      function updateScenarioBox() {
+        const sc = scenarioMap.get(state.scenarioId);
+        if (!sc) return;
+        document.getElementById("scenarioTitle").textContent = sc.title;
+        document.getElementById("scenarioDesc").textContent = sc.desc;
+      }
+
+      function updateStatsBar() {
+        const visibleIds = getVisibleTableIds();
+        const visibleSet = new Set(visibleIds);
+        const rels = getRenderedRelations(visibleSet);
+        const implCount = visibleIds.filter(id => tableMap.get(id)?.implemented).length;
+        const modeHint = isFocusLayoutActive() ? "防交叉聚焦排版 · 点击关联表可继续漫游，点空白处返回全景" : "点击任意表自动防交叉聚焦 · 拖拽卡片微调，滚轮缩放";
+        statsBar.textContent = `当前显示 ${visibleIds.length} / ${SCHEMA_DATA.meta.totalTables} 张表（已落地 ${implCount}） · ${rels.length} 条连线 · ${modeHint}`;
+      }
+
+      function renderAll(shouldFit) {
+        updateScenarioBox();
+        const visibleIds = getVisibleTableIds();
+        renderCards(visibleIds);
+        computeLayout(visibleIds);
+        renderEdges();
+        updateHighlightClasses();
+        updateFocusBanner();
+        renderInspector();
+        updateStatsBar();
+        if (shouldFit) {
+          requestAnimationFrame(fitToView);
+        }
+      }
+
+      // Boot
+      initControls();
+      renderAll(true);
+      window.addEventListener("resize", () => {
+        renderEdges();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -22,6 +22,8 @@ Java 21 · Spring Boot 4.0.5 · MyBatis-Flex 1.11.8 · springdoc 3.0.3 · Hutool
 - [总体设计](docs/design/00-总体设计.md)
 - [开发计划](docs/plan/00-开发计划总览.md)
 - [数据库 DDL](docs/sql/schema.sql)
+- [数据库 ER 图谱](docs/database/README.md)（含离线交互式图谱 `docs/database/er-diagram.html`）
+- [架构与依赖图谱](docs/architecture/README.md)
 - [接口示例](docs/design/api-examples.http)
 - [文档索引](docs/README.md)
 

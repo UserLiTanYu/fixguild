@@ -58,6 +58,25 @@ public enum WorkOrderStatus {
     }
 
     /**
+     * 按状态名称解析工单状态枚举。
+     *
+     * @param name 状态名称，如 PENDING
+     * @return 对应枚举，空值或非法值返回 null
+     */
+    public static WorkOrderStatus fromName(String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        String trimmed = name.trim();
+        for (WorkOrderStatus status : values()) {
+            if (status.name().equals(trimmed)) {
+                return status;
+            }
+        }
+        return null;
+    }
+
+    /**
      * 按动作执行状态流转，返回目标状态。
      *
      * @param action 动作

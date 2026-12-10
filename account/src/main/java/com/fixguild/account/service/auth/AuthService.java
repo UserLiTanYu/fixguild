@@ -51,4 +51,16 @@ public interface AuthService {
      * @return 权限串集合，用户无效时返回空集合
      */
     List<String> getPermissionCodes(LoginUser loginUser);
+
+    /**
+     * 解析用户当前生效的数据范围。
+     *
+     * <p>从启用角色中取最宽数据范围（数值最小）；未分配启用角色时按登录端返回默认范围。</p>
+     *
+     * @param tenantId   租户编码
+     * @param clientCode 登录端编码
+     * @param userId     用户主键 ID
+     * @return 数据范围编码
+     */
+    Integer resolveDataScope(String tenantId, String clientCode, Long userId);
 }

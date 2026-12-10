@@ -13,19 +13,23 @@ import com.fixguild.account.param.PlatformLoginParam;
 import com.fixguild.account.param.TechnicianLoginParam;
 import com.fixguild.account.param.TenantLoginParam;
 import com.fixguild.account.security.LoginAttemptGuard;
+import com.fixguild.account.service.auth.AuthService;
 import com.fixguild.account.service.auth.LoginRecordService;
 import com.fixguild.account.service.auth.LoginService;
 import com.fixguild.account.support.AccountCredentialGenerator;
 import com.fixguild.account.vo.LoginVO;
 import com.fixguild.account.vo.UserInfoVO;
 import com.fixguild.common.auth.AuthConstants;
+import com.fixguild.common.dto.TechnicianIdentityDTO;
 import com.fixguild.common.enums.ClientCode;
 import com.fixguild.common.enums.EnableStatus;
 import com.fixguild.common.enums.ErrorCode;
 import com.fixguild.common.exception.BusinessException;
+import com.fixguild.common.provider.ITechnicianIdentityProvider;
 import com.mybatisflex.core.query.QueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
@@ -56,6 +60,12 @@ public class LoginServiceImpl implements LoginService {
 
     /** 登录结果记录服务。 */
     private final LoginRecordService loginRecordService;
+
+    /** 权限查询服务，用于登录时解析数据范围。 */
+    private final AuthService authService;
+
+    /** 技师身份提供者，由 core 模块实现。 */
+    private final ObjectProvider<ITechnicianIdentityProvider> technicianIdentityProvider;
 
     /** {@inheritDoc} */
     @Override
@@ -134,20 +144,32 @@ public class LoginServiceImpl implements LoginService {
 
         loginAttemptGuard.clear(clientCode, tenantId, username);
 
+        Integer dataScope = authService.resolveDataScope(user.getTenantId(), clientCode.getCode(), user.getId());
+        TechnicianIdentityDTO technician = resolveTechnicianIdentity(clientCode, user.getTenantId(), user.getId());
+
         StpUtil.login(user.getUserCode(), new SaLoginParameter().setDeviceType(clientCode.getCode()));
         SaSession tokenSession = StpUtil.getTokenSession();
+        tokenSession.set(AuthConstants.SESSION_USER_ID, user.getId());
         tokenSession.set(AuthConstants.SESSION_TENANT_ID, user.getTenantId());
         tokenSession.set(AuthConstants.SESSION_CLIENT_CODE, clientCode.getCode());
         tokenSession.set(AuthConstants.SESSION_USER_UID, user.getUid());
         tokenSession.set(AuthConstants.SESSION_USERNAME, user.getUsername());
         tokenSession.set(AuthConstants.SESSION_NICKNAME, user.getNickname());
+        tokenSession.set(AuthConstants.SESSION_DATA_SCOPE, dataScope);
+        if (technician != null) {
+            tokenSession.set(AuthConstants.SESSION_TECHNICIAN_ID, technician.technicianId());
+        } else {
+            tokenSession.delete(AuthConstants.SESSION_TECHNICIAN_ID);
+        }
 
         recordSuccessSafely(user, clientCode, clientInfo);
-        log.info("登录成功: client={}, tenantId={}, userCode={}",
-                clientCode.getCode(), tenantId, user.getUserCode());
+        log.info("登录成功: client={}, tenantId={}, userCode={}, dataScope={}",
+                clientCode.getCode(), tenantId, user.getUserCode(), dataScope);
 
         SaTokenInfo tokenInfo = StpUtil.getTokenInfo();
-        return new LoginVO(tokenInfo.getTokenName(), tokenInfo.getTokenValue(), toUserInfo(user));
+        String technicianUid = technician == null ? null : technician.technicianUid();
+        return new LoginVO(tokenInfo.getTokenName(), tokenInfo.getTokenValue(),
+                toUserInfo(user, dataScope, technicianUid));
     }
 
     /**
@@ -186,12 +208,30 @@ public class LoginServiceImpl implements LoginService {
     }
 
     /**
+     * 技师端登录时解析关联的技师档案身份。
+     *
+     * @param clientCode 登录端
+     * @param tenantId   租户编码
+     * @param userId     用户主键 ID
+     * @return 技师身份摘要，非技师端或未绑定时返回 null
+     */
+    private TechnicianIdentityDTO resolveTechnicianIdentity(ClientCode clientCode, String tenantId, Long userId) {
+        if (clientCode != ClientCode.TECHNICIAN) {
+            return null;
+        }
+        ITechnicianIdentityProvider provider = technicianIdentityProvider.getIfAvailable();
+        return provider == null ? null : provider.findByTenantAndUserId(tenantId, userId);
+    }
+
+    /**
      * 将用户实体转换为用户信息 VO。
      *
-     * @param user 用户实体
+     * @param user          用户实体
+     * @param dataScope     数据范围
+     * @param technicianUid 关联技师业务 ID
      * @return 用户信息
      */
-    private UserInfoVO toUserInfo(SysUserEntity user) {
+    private UserInfoVO toUserInfo(SysUserEntity user, Integer dataScope, String technicianUid) {
         UserInfoVO vo = new UserInfoVO();
         vo.setUid(user.getUid());
         vo.setUserCode(user.getUserCode());
@@ -201,6 +241,8 @@ public class LoginServiceImpl implements LoginService {
         vo.setClientCode(user.getClientCode());
         vo.setAvatar(user.getAvatar());
         vo.setEmail(user.getEmail());
+        vo.setDataScope(dataScope);
+        vo.setTechnicianUid(technicianUid);
         return vo;
     }
 }

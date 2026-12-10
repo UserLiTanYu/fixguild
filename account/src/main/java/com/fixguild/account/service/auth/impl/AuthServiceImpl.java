@@ -18,11 +18,16 @@ import com.fixguild.account.vo.MenuTreeVO;
 import com.fixguild.account.vo.UserAuthVO;
 import com.fixguild.account.vo.UserInfoVO;
 import com.fixguild.common.auth.LoginUser;
+import com.fixguild.common.dto.TechnicianIdentityDTO;
+import com.fixguild.common.enums.ClientCode;
+import com.fixguild.common.enums.DataScope;
 import com.fixguild.common.enums.EnableStatus;
 import com.fixguild.common.enums.ErrorCode;
 import com.fixguild.common.exception.BusinessException;
+import com.fixguild.common.provider.ITechnicianIdentityProvider;
 import com.mybatisflex.core.query.QueryWrapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
 import java.util.LinkedHashSet;
@@ -62,12 +67,23 @@ public class AuthServiceImpl implements AuthService {
     /** 菜单 Mapper。 */
     private final SysMenuMapper sysMenuMapper;
 
+    /** 技师身份提供者，由 core 模块实现，未加载 core 时返回 null。 */
+    private final ObjectProvider<ITechnicianIdentityProvider> technicianIdentityProvider;
+
     /** {@inheritDoc} */
     @Override
     public UserInfoVO getUserInfo(LoginUser loginUser) {
         SysUserEntity user = requireUser(loginUser);
         UserInfoVO vo = new UserInfoVO();
         BeanUtil.copyProperties(user, vo);
+        vo.setDataScope(resolveDataScope(user.getTenantId(), user.getClientCode(), user.getId()));
+        if (ClientCode.TECHNICIAN.getCode().equals(user.getClientCode())) {
+            ITechnicianIdentityProvider provider = technicianIdentityProvider.getIfAvailable();
+            if (provider != null) {
+                TechnicianIdentityDTO identity = provider.findByTenantAndUserId(user.getTenantId(), user.getId());
+                vo.setTechnicianUid(identity == null ? null : identity.technicianUid());
+            }
+        }
         return vo;
     }
 
@@ -94,6 +110,17 @@ public class AuthServiceImpl implements AuthService {
     public List<String> getPermissionCodes(LoginUser loginUser) {
         SysUserEntity user = findUser(loginUser);
         return user == null ? List.of() : loadSnapshot(user).permissions();
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public Integer resolveDataScope(String tenantId, String clientCode, Long userId) {
+        List<SysRoleEntity> roles = listActiveRoles(tenantId, clientCode, userId);
+        return roles.stream()
+                .map(SysRoleEntity::getDataScope)
+                .filter(Objects::nonNull)
+                .min(Integer::compareTo)
+                .orElseGet(() -> defaultDataScope(clientCode));
     }
 
     /**
@@ -132,24 +159,7 @@ public class AuthServiceImpl implements AuthService {
      * @return 权限快照
      */
     private AuthSnapshot loadSnapshot(SysUserEntity user) {
-        List<SysUserRoleEntity> userRoles = sysUserRoleMapper.selectListByQuery(QueryWrapper.create()
-                .eq(SysUserRoleEntity::getTenantId, user.getTenantId())
-                .eq(SysUserRoleEntity::getUserId, user.getId()));
-        Set<Long> roleIds = userRoles.stream()
-                .map(SysUserRoleEntity::getRoleId)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toCollection(LinkedHashSet::new));
-        if (roleIds.isEmpty()) {
-            return EMPTY;
-        }
-
-        QueryWrapper roleQuery = QueryWrapper.create()
-                .eq(SysRoleEntity::getTenantId, user.getTenantId())
-                .eq(SysRoleEntity::getClientCode, user.getClientCode())
-                .eq(SysRoleEntity::getStatus, EnableStatus.ENABLED.getCode())
-                .in(SysRoleEntity::getId, roleIds);
-        roleQuery.orderBy(SysRoleEntity::getId);
-        List<SysRoleEntity> roles = sysRoleMapper.selectListByQuery(roleQuery);
+        List<SysRoleEntity> roles = listActiveRoles(user.getTenantId(), user.getClientCode(), user.getId());
         if (roles.isEmpty()) {
             return EMPTY;
         }
@@ -191,6 +201,52 @@ public class AuthServiceImpl implements AuthService {
                 .distinct()
                 .toList();
         return new AuthSnapshot(roleCodes, permissions, MenuTreeBuilder.build(menus, false));
+    }
+
+    /**
+     * 查询用户在指定租户和登录端下已启用的角色列表。
+     *
+     * @param tenantId   租户编码
+     * @param clientCode 登录端编码
+     * @param userId     用户主键 ID
+     * @return 启用角色列表
+     */
+    private List<SysRoleEntity> listActiveRoles(String tenantId, String clientCode, Long userId) {
+        List<SysUserRoleEntity> userRoles = sysUserRoleMapper.selectListByQuery(QueryWrapper.create()
+                .eq(SysUserRoleEntity::getTenantId, tenantId)
+                .eq(SysUserRoleEntity::getUserId, userId));
+        Set<Long> roleIds = userRoles.stream()
+                .map(SysUserRoleEntity::getRoleId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        if (roleIds.isEmpty()) {
+            return List.of();
+        }
+
+        QueryWrapper roleQuery = QueryWrapper.create()
+                .eq(SysRoleEntity::getTenantId, tenantId)
+                .eq(SysRoleEntity::getClientCode, clientCode)
+                .eq(SysRoleEntity::getStatus, EnableStatus.ENABLED.getCode())
+                .in(SysRoleEntity::getId, roleIds);
+        roleQuery.orderBy(SysRoleEntity::getId);
+        return sysRoleMapper.selectListByQuery(roleQuery);
+    }
+
+    /**
+     * 未分配启用角色时按登录端返回默认数据范围。
+     *
+     * @param clientCode 登录端编码
+     * @return 默认数据范围编码
+     */
+    private Integer defaultDataScope(String clientCode) {
+        ClientCode client = ClientCode.fromCode(clientCode);
+        if (client == ClientCode.PLATFORM) {
+            return DataScope.ALL.getCode();
+        }
+        if (client == ClientCode.TECHNICIAN) {
+            return DataScope.SELF.getCode();
+        }
+        return DataScope.TENANT.getCode();
     }
 
     /**

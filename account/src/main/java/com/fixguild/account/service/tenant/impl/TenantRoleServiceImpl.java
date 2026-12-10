@@ -15,7 +15,7 @@ import com.fixguild.account.param.TenantRoleCreateParam;
 import com.fixguild.account.param.TenantRoleMenusParam;
 import com.fixguild.account.param.TenantRolePageParam;
 import com.fixguild.account.param.TenantRoleUpdateParam;
-import com.fixguild.account.enums.DataScope;
+import com.fixguild.common.enums.DataScope;
 import com.fixguild.account.param.TenantUidParam;
 import com.fixguild.account.service.tenant.TenantRoleService;
 import com.fixguild.account.vo.TenantRoleVO;

@@ -11,7 +11,7 @@ import com.fixguild.account.mapper.SysMenuMapper;
 import com.fixguild.account.mapper.SysRoleMapper;
 import com.fixguild.account.mapper.SysRoleMenuMapper;
 import com.fixguild.account.mapper.SysUserRoleMapper;
-import com.fixguild.account.enums.DataScope;
+import com.fixguild.common.enums.DataScope;
 import com.fixguild.account.service.tenant.TenantProvisionService;
 import com.fixguild.account.support.RoleConstants;
 import com.fixguild.common.annotation.IgnoreTenant;

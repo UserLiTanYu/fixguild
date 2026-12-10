@@ -2,7 +2,8 @@
 ### 多租户维保工单系统 · 核心接口示例
 ### 适用于 IntelliJ HTTP Client / VS Code REST Client
 ### 说明：健康检查、三端登录、租户 CRUD、当前用户/权限菜单、退出、修改密码、
-###       租户端菜单树、角色管理和用户管理可直接调用；工单等接口是后续里程碑的设计示例。
+###       租户端菜单树、角色管理、用户管理与基础档案（客户/设备/技师）可直接调用；
+###       工单等接口是后续批次/里程碑的设计示例。
 ### ============================================================
 
 @baseUrl = http://localhost:8090
@@ -317,6 +318,164 @@ Content-Type: application/json
   "uid": "替换为新增租户返回的 uid",
   "status": 0
 }
+
+### 租户端-客户分页
+POST {{baseUrl}}/tenant/api/customer/page
+satoken: {{tenantToken}}
+client-code: tenant
+Content-Type: application/json
+
+{
+  "pageNum": 1,
+  "pageSize": 20,
+  "keyword": "演示"
+}
+
+### 租户端-新增客户
+POST {{baseUrl}}/tenant/api/customer/create
+satoken: {{tenantToken}}
+client-code: tenant
+Content-Type: application/json
+
+{
+  "customerCode": "CUS0010",
+  "name": "星辰科技园",
+  "contactName": "陈经理",
+  "address": "上海市浦东新区科苑路 88 号",
+  "customerLevel": 2,
+  "remark": "演示新增客户"
+}
+
+### 租户端-编辑客户
+POST {{baseUrl}}/tenant/api/customer/update
+satoken: {{tenantToken}}
+client-code: tenant
+Content-Type: application/json
+
+{
+  "uid": "00000000000000000000000000000501",
+  "contactName": "张总监",
+  "customerLevel": 2
+}
+
+### 租户端-客户详情
+POST {{baseUrl}}/tenant/api/customer/detail
+satoken: {{tenantToken}}
+client-code: tenant
+Content-Type: application/json
+
+{
+  "uid": "00000000000000000000000000000501"
+}
+
+### 租户端-设备分页
+POST {{baseUrl}}/tenant/api/equipment/page
+satoken: {{tenantToken}}
+client-code: tenant
+Content-Type: application/json
+
+{
+  "pageNum": 1,
+  "pageSize": 20,
+  "customerUid": "00000000000000000000000000000501"
+}
+
+### 租户端-新增设备
+POST {{baseUrl}}/tenant/api/equipment/create
+satoken: {{tenantToken}}
+client-code: tenant
+Content-Type: application/json
+
+{
+  "customerUid": "00000000000000000000000000000501",
+  "equipmentCode": "EQ0010",
+  "equipmentName": "变频冷水机组",
+  "model": "CH-500",
+  "brand": "开利",
+  "installDate": "2025-01-15",
+  "warrantyEndDate": "2028-01-15",
+  "location": "B1 制冷机房"
+}
+
+### 租户端-编辑设备
+POST {{baseUrl}}/tenant/api/equipment/update
+satoken: {{tenantToken}}
+client-code: tenant
+Content-Type: application/json
+
+{
+  "uid": "00000000000000000000000000000601",
+  "status": 1,
+  "location": "1 号楼 3 层大会议室"
+}
+
+### 租户端-设备详情
+POST {{baseUrl}}/tenant/api/equipment/detail
+satoken: {{tenantToken}}
+client-code: tenant
+Content-Type: application/json
+
+{
+  "uid": "00000000000000000000000000000601"
+}
+
+### 租户端-技师分页
+POST {{baseUrl}}/tenant/api/technician/page
+satoken: {{tenantToken}}
+client-code: tenant
+Content-Type: application/json
+
+{
+  "pageNum": 1,
+  "pageSize": 20,
+  "keyword": "空调"
+}
+
+### 租户端-新增技师（可绑定同租户技师端账号 userUid）
+POST {{baseUrl}}/tenant/api/technician/create
+satoken: {{tenantToken}}
+client-code: tenant
+Content-Type: application/json
+
+{
+  "technicianCode": "TECH0010",
+  "name": "王师傅",
+  "skillTags": "空调,水电",
+  "level": 2,
+  "maxOrderCount": 5,
+  "entryTime": "2025-05-01"
+}
+
+### 租户端-编辑技师（支持绑定 userUid 或传 unbindUser=true 解绑）
+POST {{baseUrl}}/tenant/api/technician/update
+satoken: {{tenantToken}}
+client-code: tenant
+Content-Type: application/json
+
+{
+  "uid": "00000000000000000000000000000401",
+  "skillTags": "空调,水电,暖通",
+  "maxOrderCount": 6
+}
+
+### 租户端-技师状态变更（1 可接单，2 忙碌，3 休息，4 停用）
+POST {{baseUrl}}/tenant/api/technician/status
+satoken: {{tenantToken}}
+client-code: tenant
+Content-Type: application/json
+
+{
+  "uid": "00000000000000000000000000000401",
+  "status": 1
+}
+
+### 租户端-技师工作量统计
+POST {{baseUrl}}/tenant/api/technician/workload
+satoken: {{tenantToken}}
+client-code: tenant
+Content-Type: application/json
+
+{}
 
 ### 租户端-工单分页
 POST {{baseUrl}}/tenant/api/work-order/page

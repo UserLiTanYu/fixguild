@@ -137,6 +137,22 @@ class M3SeedDataTest {
                         "technician:work-order:today");
     }
 
+    /** 平台管理员应拥有全局工单查询权限。 */
+    @Test
+    void platformAdminShouldHaveGlobalWorkOrderPermissions() throws Exception {
+        String token = login("/account/api/platform/login", """
+                {
+                  "username": "admin",
+                  "password": "admin123"
+                }
+                """);
+        JsonNode auth = postJson("/account/api/platform/user/auth", token, "platform");
+        assertThat(auth.path("code").asInt()).isZero();
+        assertThat(texts(auth.path("data").path("permissions")))
+                .contains("platform:work-order:page",
+                        "platform:work-order:detail");
+    }
+
     /**
      * 查询单值计数。
      *

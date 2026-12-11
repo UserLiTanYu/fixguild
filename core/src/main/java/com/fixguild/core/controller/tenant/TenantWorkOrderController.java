@@ -4,8 +4,12 @@ import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.fixguild.common.auth.AuthConstants;
 import com.fixguild.common.domain.CommonResponse;
 import com.fixguild.common.domain.PageResult;
+import com.fixguild.core.param.WorkOrderAssignParam;
+import com.fixguild.core.param.WorkOrderCancelParam;
+import com.fixguild.core.param.WorkOrderConfirmParam;
 import com.fixguild.core.param.WorkOrderCreateParam;
 import com.fixguild.core.param.WorkOrderPageParam;
+import com.fixguild.core.param.WorkOrderReopenParam;
 import com.fixguild.core.param.WorkOrderUidParam;
 import com.fixguild.core.param.WorkOrderUpdateParam;
 import com.fixguild.core.service.tenant.TenantWorkOrderService;
@@ -92,6 +96,78 @@ public class TenantWorkOrderController {
     @SaCheckPermission("tenant:work-order:update")
     public CommonResponse<Void> update(@Valid @RequestBody WorkOrderUpdateParam param) {
         tenantWorkOrderService.update(param);
+        return CommonResponse.ok();
+    }
+
+    /**
+     * 工单派单（PENDING -> ASSIGNED）。
+     *
+     * @param param     派单参数
+     * @param requestId 请求幂等 ID（Header 优先，可回退请求体 requestId）
+     * @return 统一响应
+     */
+    @PostMapping("/assign")
+    @Operation(summary = "派单", description = "仅待派单状态可派单，校验技师可接单且未达并发工单上限")
+    @SaCheckPermission("tenant:work-order:assign")
+    public CommonResponse<Void> assign(
+            @Valid @RequestBody WorkOrderAssignParam param,
+            @Parameter(description = "请求幂等 ID，重试时复用同一个值")
+            @RequestHeader(value = AuthConstants.HEADER_REQUEST_ID, required = false) String requestId) {
+        tenantWorkOrderService.assign(param, requestId);
+        return CommonResponse.ok();
+    }
+
+    /**
+     * 取消工单（PENDING/ASSIGNED/ACCEPTED/IN_PROGRESS -> CANCELED）。
+     *
+     * @param param     取消参数
+     * @param requestId 请求幂等 ID（Header 优先，可回退请求体 requestId）
+     * @return 统一响应
+     */
+    @PostMapping("/cancel")
+    @Operation(summary = "取消工单", description = "非终态且未完工的工单可取消，必须填写取消原因")
+    @SaCheckPermission("tenant:work-order:cancel")
+    public CommonResponse<Void> cancel(
+            @Valid @RequestBody WorkOrderCancelParam param,
+            @Parameter(description = "请求幂等 ID，重试时复用同一个值")
+            @RequestHeader(value = AuthConstants.HEADER_REQUEST_ID, required = false) String requestId) {
+        tenantWorkOrderService.cancel(param, requestId);
+        return CommonResponse.ok();
+    }
+
+    /**
+     * 确认完工（COMPLETED -> CONFIRMED）。
+     *
+     * @param param     确认参数
+     * @param requestId 请求幂等 ID（Header 优先，可回退请求体 requestId）
+     * @return 统一响应
+     */
+    @PostMapping("/confirm")
+    @Operation(summary = "确认完工", description = "仅已完工状态可确认，确认后进入终态")
+    @SaCheckPermission("tenant:work-order:confirm")
+    public CommonResponse<Void> confirm(
+            @Valid @RequestBody WorkOrderConfirmParam param,
+            @Parameter(description = "请求幂等 ID，重试时复用同一个值")
+            @RequestHeader(value = AuthConstants.HEADER_REQUEST_ID, required = false) String requestId) {
+        tenantWorkOrderService.confirm(param, requestId);
+        return CommonResponse.ok();
+    }
+
+    /**
+     * 发起返工（COMPLETED -> IN_PROGRESS）。
+     *
+     * @param param     返工参数
+     * @param requestId 请求幂等 ID（Header 优先，可回退请求体 requestId）
+     * @return 统一响应
+     */
+    @PostMapping("/reopen")
+    @Operation(summary = "工单返工", description = "仅已完工状态可返工回到处理中，必须填写返工原因")
+    @SaCheckPermission("tenant:work-order:reopen")
+    public CommonResponse<Void> reopen(
+            @Valid @RequestBody WorkOrderReopenParam param,
+            @Parameter(description = "请求幂等 ID，重试时复用同一个值")
+            @RequestHeader(value = AuthConstants.HEADER_REQUEST_ID, required = false) String requestId) {
+        tenantWorkOrderService.reopen(param, requestId);
         return CommonResponse.ok();
     }
 }

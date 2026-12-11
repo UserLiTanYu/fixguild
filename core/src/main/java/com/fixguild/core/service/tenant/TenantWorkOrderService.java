@@ -1,8 +1,12 @@
 package com.fixguild.core.service.tenant;
 
 import com.fixguild.common.domain.PageResult;
+import com.fixguild.core.param.WorkOrderAssignParam;
+import com.fixguild.core.param.WorkOrderCancelParam;
+import com.fixguild.core.param.WorkOrderConfirmParam;
 import com.fixguild.core.param.WorkOrderCreateParam;
 import com.fixguild.core.param.WorkOrderPageParam;
+import com.fixguild.core.param.WorkOrderReopenParam;
 import com.fixguild.core.param.WorkOrderUpdateParam;
 import com.fixguild.core.vo.WorkOrderCreateVO;
 import com.fixguild.core.vo.WorkOrderDetailVO;
@@ -47,4 +51,36 @@ public interface TenantWorkOrderService {
      * @param param 编辑参数
      */
     void update(WorkOrderUpdateParam param);
+
+    /**
+     * 租户端派单（PENDING -> ASSIGNED，带乐观锁与请求幂等）。
+     *
+     * @param param           派单参数
+     * @param headerRequestId 请求头 X-Request-Id
+     */
+    void assign(WorkOrderAssignParam param, String headerRequestId);
+
+    /**
+     * 租户端取消工单（非终态 -> CANCELED，带乐观锁与请求幂等）。
+     *
+     * @param param           取消参数
+     * @param headerRequestId 请求头 X-Request-Id
+     */
+    void cancel(WorkOrderCancelParam param, String headerRequestId);
+
+    /**
+     * 租户端确认完工（COMPLETED -> CONFIRMED，带乐观锁与请求幂等）。
+     *
+     * @param param           确认参数
+     * @param headerRequestId 请求头 X-Request-Id
+     */
+    void confirm(WorkOrderConfirmParam param, String headerRequestId);
+
+    /**
+     * 租户端发起返工（COMPLETED -> IN_PROGRESS，带乐观锁与请求幂等）。
+     *
+     * @param param           返工参数
+     * @param headerRequestId 请求头 X-Request-Id
+     */
+    void reopen(WorkOrderReopenParam param, String headerRequestId);
 }

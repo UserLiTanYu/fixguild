@@ -3,8 +3,8 @@
 ### 适用于 IntelliJ HTTP Client / VS Code REST Client
 ### 说明：健康检查、三端登录、租户 CRUD、当前用户/权限菜单、退出、修改密码、
 ###       租户端菜单树、角色管理、用户管理、基础档案（客户/设备/技师）与
-###       租户端工单分页/详情/创建/编辑可直接调用；
-###       工单状态命令、技师端、文件导出等接口是后续批次/里程碑的设计示例。
+###       工单核心全链路（租户端、技师端、平台端全局查询）均可直接调用；
+###       文件直传、异步导出、字典等接口是后续 M4/M5 里程碑的设计示例。
 ### ============================================================
 
 @baseUrl = http://localhost:8090
@@ -542,47 +542,56 @@ Content-Type: application/json
   "remark": "客户催单"
 }
 
-### 租户端-派单
+### 租户端-派单（示例使用 T0001 种子技师一；每次写命令请更换 X-Request-Id）
 POST {{baseUrl}}/tenant/api/work-order/assign
 satoken: {{tenantToken}}
 client-code: tenant
-X-Request-Id: {{requestId}}
+X-Request-Id: REQ-ASSIGN-0001
 Content-Type: application/json
 
 {
-  "orderUid": "WO000000000000000000000000000001",
-  "technicianUid": "T0000000000000000000000000000001",
-  "remark": "请尽快上门",
-  "requestId": "{{requestId}}"
+  "orderUid": "{{orderUid}}",
+  "technicianUid": "00000000000000000000000000000401",
+  "remark": "请尽快上门"
 }
 
 ### 租户端-取消工单
 POST {{baseUrl}}/tenant/api/work-order/cancel
 satoken: {{tenantToken}}
 client-code: tenant
-X-Request-Id: {{requestId}}
+X-Request-Id: REQ-CANCEL-0001
 Content-Type: application/json
 
 {
-  "orderUid": "WO000000000000000000000000000001",
-  "cancelReason": "客户临时取消",
-  "requestId": "{{requestId}}"
+  "orderUid": "{{orderUid}}",
+  "cancelReason": "客户临时取消"
 }
 
 ### 租户端-确认完工
 POST {{baseUrl}}/tenant/api/work-order/confirm
 satoken: {{tenantToken}}
 client-code: tenant
-X-Request-Id: {{requestId}}
+X-Request-Id: REQ-CONFIRM-0001
 Content-Type: application/json
 
 {
-  "orderUid": "WO000000000000000000000000000001",
-  "remark": "验收通过",
-  "requestId": "{{requestId}}"
+  "orderUid": "{{orderUid}}",
+  "remark": "验收通过"
 }
 
-### 租户端-工单日志
+### 租户端-工单返工（仅 COMPLETED 状态允许返工，回到 IN_PROGRESS）
+POST {{baseUrl}}/tenant/api/work-order/reopen
+satoken: {{tenantToken}}
+client-code: tenant
+X-Request-Id: REQ-REOPEN-0001
+Content-Type: application/json
+
+{
+  "orderUid": "{{orderUid}}",
+  "reason": "验收复检仍有异响，需返工处理"
+}
+
+### 租户端-工单日志（后续独立分页示例；当前可通过工单详情 logs 查看）
 POST {{baseUrl}}/tenant/api/work-order/log/page
 satoken: {{tenantToken}}
 client-code: tenant
@@ -591,10 +600,10 @@ Content-Type: application/json
 {
   "pageNum": 1,
   "pageSize": 20,
-  "orderUid": "WO000000000000000000000000000001"
+  "orderUid": "{{orderUid}}"
 }
 
-### 技师端-我的工单
+### 技师端-我的工单分页
 POST {{baseUrl}}/technician/api/work-order/page
 satoken: {{techToken}}
 client-code: technician
@@ -606,67 +615,97 @@ Content-Type: application/json
   "status": "ASSIGNED"
 }
 
+### 技师端-我的工单详情
+POST {{baseUrl}}/technician/api/work-order/detail
+satoken: {{techToken}}
+client-code: technician
+Content-Type: application/json
+
+{
+  "orderUid": "{{orderUid}}"
+}
+
 ### 技师端-接单
 POST {{baseUrl}}/technician/api/work-order/accept
 satoken: {{techToken}}
 client-code: technician
-X-Request-Id: {{requestId}}
+X-Request-Id: REQ-ACCEPT-0001
 Content-Type: application/json
 
 {
-  "orderUid": "WO000000000000000000000000000001",
-  "requestId": "{{requestId}}"
+  "orderUid": "{{orderUid}}",
+  "remark": "已接单，准备出发"
 }
 
 ### 技师端-拒单
 POST {{baseUrl}}/technician/api/work-order/reject
 satoken: {{techToken}}
 client-code: technician
-X-Request-Id: {{requestId}}
+X-Request-Id: REQ-REJECT-0001
 Content-Type: application/json
 
 {
-  "orderUid": "WO000000000000000000000000000001",
-  "reason": "不在服务区域",
-  "requestId": "{{requestId}}"
+  "orderUid": "{{orderUid}}",
+  "reason": "不在服务区域"
 }
 
 ### 技师端-开始处理
 POST {{baseUrl}}/technician/api/work-order/start
 satoken: {{techToken}}
 client-code: technician
-X-Request-Id: {{requestId}}
+X-Request-Id: REQ-START-0001
 Content-Type: application/json
 
 {
-  "orderUid": "WO000000000000000000000000000001",
-  "requestId": "{{requestId}}"
+  "orderUid": "{{orderUid}}"
 }
 
-### 技师端-完工
+### 技师端-完工（至少 1 张图片类型附件）
 POST {{baseUrl}}/technician/api/work-order/complete
 satoken: {{techToken}}
 client-code: technician
-X-Request-Id: {{requestId}}
+X-Request-Id: REQ-COMPLETE-0001
 Content-Type: application/json
 
 {
-  "orderUid": "WO000000000000000000000000000001",
+  "orderUid": "{{orderUid}}",
   "finishRemark": "更换电容，已恢复",
   "attachments": [
     {
       "fileName": "after.jpg",
-      "fileKey": "workorder/2026/11/16/demo-after.jpg",
-      "fileType": 1
+      "fileKey": "workorder/2026/12/11/demo-after.jpg",
+      "fileType": 1,
+      "fileSize": 51200
     }
-  ],
-  "requestId": "{{requestId}}"
+  ]
 }
 
 ### 技师端-今日概览
 POST {{baseUrl}}/technician/api/work-order/today
 satoken: {{techToken}}
 client-code: technician
+
+### 平台端-全局工单分页（跨租户监管，支持按 tenantCode 过滤）
+POST {{baseUrl}}/platform/api/work-order/page
+satoken: {{platformToken}}
+client-code: platform
+Content-Type: application/json
+
+{
+  "pageNum": 1,
+  "pageSize": 20,
+  "tenantCode": "T0001"
+}
+
+### 平台端-全局工单详情（跨租户监管）
+POST {{baseUrl}}/platform/api/work-order/detail
+satoken: {{platformToken}}
+client-code: platform
+Content-Type: application/json
+
+{
+  "orderUid": "{{orderUid}}"
+}
 
 ### 文件预签名
 POST {{baseUrl}}/api/file/presign

@@ -2,8 +2,9 @@
 ### 多租户维保工单系统 · 核心接口示例
 ### 适用于 IntelliJ HTTP Client / VS Code REST Client
 ### 说明：健康检查、三端登录、租户 CRUD、当前用户/权限菜单、退出、修改密码、
-###       租户端菜单树、角色管理、用户管理与基础档案（客户/设备/技师）可直接调用；
-###       工单等接口是后续批次/里程碑的设计示例。
+###       租户端菜单树、角色管理、用户管理、基础档案（客户/设备/技师）与
+###       租户端工单分页/详情/创建/编辑可直接调用；
+###       工单状态命令、技师端、文件导出等接口是后续批次/里程碑的设计示例。
 ### ============================================================
 
 @baseUrl = http://localhost:8090
@@ -17,6 +18,7 @@
 @oldPassword = admin123
 @newPassword = NewPass123
 @requestId = 01JABCDEF00000000000000001
+@orderUid = 替换为创建工单返回的 orderUid
 
 ### 健康检查（白名单）
 GET {{baseUrl}}/api/health
@@ -491,7 +493,7 @@ Content-Type: application/json
   "keyword": "空调"
 }
 
-### 租户端-创建工单
+### 租户端-创建工单（必传 X-Request-Id；重复提交同 X-Request-Id 返回首次结果）
 POST {{baseUrl}}/tenant/api/work-order/create
 satoken: {{tenantToken}}
 client-code: tenant
@@ -499,19 +501,45 @@ X-Request-Id: {{requestId}}
 Content-Type: application/json
 
 {
-  "customerUid": "C0000000000000000000000000000001",
-  "equipmentUid": "E0000000000000000000000000000001",
+  "customerUid": "00000000000000000000000000000501",
+  "equipmentUid": "00000000000000000000000000000601",
   "title": "空调不制冷",
   "description": "3 楼会议室空调开机后不制冷，出风口有异响",
   "priority": 3,
-  "expectTime": "2026-11-17 10:00:00",
+  "expectTime": "2026-12-20 10:00:00",
   "attachments": [
     {
       "fileName": "1.jpg",
-      "fileKey": "workorder/2026/11/16/demo-1.jpg",
-      "fileType": 1
+      "fileKey": "workorder/2026/12/10/demo-1.jpg",
+      "fileType": 1,
+      "fileSize": 20480
     }
-  ]
+  ],
+  "remark": "请尽快处理"
+}
+
+### 租户端-工单详情（返回主信息、客户/设备/技师、日志时间线、附件元数据与派工历史）
+POST {{baseUrl}}/tenant/api/work-order/detail
+satoken: {{tenantToken}}
+client-code: tenant
+Content-Type: application/json
+
+{
+  "orderUid": "{{orderUid}}"
+}
+
+### 租户端-编辑工单（仅 PENDING / ASSIGNED 状态允许编辑，带乐观锁）
+POST {{baseUrl}}/tenant/api/work-order/update
+satoken: {{tenantToken}}
+client-code: tenant
+Content-Type: application/json
+
+{
+  "orderUid": "{{orderUid}}",
+  "title": "空调不制冷（加急）",
+  "priority": 4,
+  "expectTime": "2026-12-20 09:00:00",
+  "remark": "客户催单"
 }
 
 ### 租户端-派单

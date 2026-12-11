@@ -2,33 +2,33 @@
   "meta": {
     "projectName": "Fixguild · 匠盟",
     "projectDesc": "多租户维保工单 SaaS 项目文件依赖与调用关系图谱",
-    "generatedAt": "2026-12-07 11:40",
+    "generatedAt": "2026-12-11 12:25",
     "totalModules": 4,
-    "totalPackages": 36,
-    "totalClasses": 126,
-    "coreClasses": 65,
-    "totalEdges": 346,
+    "totalPackages": 47,
+    "totalClasses": 189,
+    "coreClasses": 88,
+    "totalEdges": 583,
     "layerCounts": {
       "bootstrap": 1,
-      "controller": 10,
-      "vo_dto": 11,
+      "controller": 14,
+      "vo_dto": 24,
       "entity": 16,
-      "domain_enum": 17,
+      "domain_enum": 27,
       "mapper": 16,
-      "param": 19,
+      "param": 36,
       "security": 2,
-      "service": 9,
-      "service_impl": 9,
-      "support": 3,
+      "service": 13,
+      "service_impl": 15,
+      "support": 12,
       "infra": 13
     },
     "edgeKindCounts": {
-      "uses": 216,
-      "injects": 43,
-      "calls": 21,
-      "aop": 7,
-      "extends": 31,
-      "implements": 9,
+      "uses": 396,
+      "injects": 74,
+      "calls": 29,
+      "aop": 13,
+      "extends": 36,
+      "implements": 16,
       "runtime": 19
     },
     "runtimeStages": [
@@ -134,6 +134,7 @@
       "com.fixguild.account.service.auth.impl.LoginServiceImpl",
       "com.fixguild.account.service.common.CurrentUserService",
       "com.fixguild.account.service.common.impl.CurrentUserServiceImpl",
+      "com.fixguild.account.service.common.impl.UserAccountProviderImpl",
       "com.fixguild.account.service.platform.PlatformTenantService",
       "com.fixguild.account.service.platform.impl.PlatformTenantServiceImpl",
       "com.fixguild.account.service.tenant.TenantMenuService",
@@ -146,6 +147,33 @@
       "com.fixguild.account.service.tenant.impl.TenantUserServiceImpl",
       "com.fixguild.account.support.AccountCredentialGenerator",
       "com.fixguild.account.support.MenuTreeBuilder",
+      "com.fixguild.core.controller.tenant.TenantCustomerController",
+      "com.fixguild.core.controller.tenant.TenantEquipmentController",
+      "com.fixguild.core.controller.tenant.TenantTechnicianController",
+      "com.fixguild.core.controller.tenant.TenantWorkOrderController",
+      "com.fixguild.core.event.WorkOrderEventDispatcher",
+      "com.fixguild.core.mapper.CustomerMapper",
+      "com.fixguild.core.mapper.EquipmentMapper",
+      "com.fixguild.core.mapper.TechnicianMapper",
+      "com.fixguild.core.mapper.WorkOrderAttachmentMapper",
+      "com.fixguild.core.mapper.WorkOrderCommandMapper",
+      "com.fixguild.core.mapper.WorkOrderDispatchMapper",
+      "com.fixguild.core.mapper.WorkOrderLogMapper",
+      "com.fixguild.core.mapper.WorkOrderMapper",
+      "com.fixguild.core.mapper.WorkOrderSeqMapper",
+      "com.fixguild.core.service.common.impl.TechnicianIdentityProviderImpl",
+      "com.fixguild.core.service.tenant.TenantCustomerService",
+      "com.fixguild.core.service.tenant.TenantEquipmentService",
+      "com.fixguild.core.service.tenant.TenantTechnicianService",
+      "com.fixguild.core.service.tenant.TenantWorkOrderService",
+      "com.fixguild.core.service.tenant.impl.TenantCustomerServiceImpl",
+      "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "com.fixguild.core.support.WorkOrderCommandExecutor",
+      "com.fixguild.core.support.WorkOrderNoGenerator",
+      "com.fixguild.core.support.WorkOrderQuerySupport",
+      "com.fixguild.core.support.WorkOrderRequestIdResolver",
       "com.fixguild.common.annotation.IgnoreTenant",
       "com.fixguild.common.aspect.IgnoreTenantAspect",
       "com.fixguild.common.auth.AuthConstants",
@@ -162,6 +190,7 @@
       "com.fixguild.common.filter.TraceIdFilter",
       "com.fixguild.common.interceptor.SaTokenAuthInterceptor",
       "com.fixguild.common.listener.AuditFieldListener",
+      "com.fixguild.common.provider.IUserAccountProvider",
       "com.fixguild.common.tenant.MyTenantFactory",
       "com.fixguild.common.tenant.TenantContext"
     ]
@@ -209,7 +238,7 @@
       "dependsOn": [
         "common"
       ],
-      "classCount": 20
+      "classCount": 78
     },
     {
       "id": "common",
@@ -221,7 +250,7 @@
       "desc": "统一响应/分页/实体基类、全局异常处理、TraceId、Sa-Token 鉴权拦截、多租户上下文与 MyBatis-Flex 配置",
       "boundary": "不依赖任何业务模块，只沉淀与业务无关的公共能力",
       "dependsOn": [],
-      "classCount": 25
+      "classCount": 30
     }
   ],
   "moduleEdges": [
@@ -305,7 +334,7 @@
       "name": "com.fixguild.account.enums",
       "module": "account",
       "desc": "账号域枚举：数据权限范围（DataScope）、登录方式（LoginType）、菜单类型（MenuType）",
-      "classCount": 3,
+      "classCount": 2,
       "layers": [
         "domain_enum"
       ]
@@ -368,7 +397,7 @@
       "name": "com.fixguild.account.service.common.impl",
       "module": "account",
       "desc": "当前登录用户账号服务实现：旧密码校验、BCrypt 更新与失败计数清理",
-      "classCount": 1,
+      "classCount": 2,
       "layers": [
         "service_impl"
       ]
@@ -474,10 +503,19 @@
       ]
     },
     {
+      "name": "com.fixguild.common.dto",
+      "module": "common",
+      "desc": "com.fixguild.common.dto 包",
+      "classCount": 2,
+      "layers": [
+        "vo_dto"
+      ]
+    },
+    {
       "name": "com.fixguild.common.enums",
       "module": "common",
       "desc": "公共枚举：客户端标识 ClientCode、启停状态 EnableStatus、是否标记 YesNo、统一错误码 ErrorCode",
-      "classCount": 4,
+      "classCount": 5,
       "layers": [
         "domain_enum"
       ]
@@ -520,12 +558,39 @@
       ]
     },
     {
+      "name": "com.fixguild.common.provider",
+      "module": "common",
+      "desc": "com.fixguild.common.provider 包",
+      "classCount": 2,
+      "layers": [
+        "support"
+      ]
+    },
+    {
       "name": "com.fixguild.common.tenant",
       "module": "common",
       "desc": "多租户基础设施：TenantContext 线程上下文与 MyTenantFactory 自动拼接 tenant_id 条件",
       "classCount": 2,
       "layers": [
         "infra"
+      ]
+    },
+    {
+      "name": "com.fixguild.core.controller.tenant",
+      "module": "core",
+      "desc": "com.fixguild.core.controller.tenant 包",
+      "classCount": 4,
+      "layers": [
+        "controller"
+      ]
+    },
+    {
+      "name": "com.fixguild.core.dto",
+      "module": "core",
+      "desc": "com.fixguild.core.dto 包",
+      "classCount": 1,
+      "layers": [
+        "vo_dto"
       ]
     },
     {
@@ -541,9 +606,18 @@
       "name": "com.fixguild.core.enums",
       "module": "core",
       "desc": "工单核心枚举与状态机：WorkOrderStatus 与 WorkOrderAction 统一约束合法状态流转",
-      "classCount": 2,
+      "classCount": 12,
       "layers": [
         "domain_enum"
+      ]
+    },
+    {
+      "name": "com.fixguild.core.event",
+      "module": "core",
+      "desc": "com.fixguild.core.event 包",
+      "classCount": 3,
+      "layers": [
+        "support"
       ]
     },
     {
@@ -553,6 +627,60 @@
       "classCount": 9,
       "layers": [
         "mapper"
+      ]
+    },
+    {
+      "name": "com.fixguild.core.param",
+      "module": "core",
+      "desc": "工单核心域接口入参（M3 持续扩展）",
+      "classCount": 17,
+      "layers": [
+        "param"
+      ]
+    },
+    {
+      "name": "com.fixguild.core.service.common.impl",
+      "module": "core",
+      "desc": "com.fixguild.core.service.common.impl 包",
+      "classCount": 1,
+      "layers": [
+        "service_impl"
+      ]
+    },
+    {
+      "name": "com.fixguild.core.service.tenant",
+      "module": "core",
+      "desc": "com.fixguild.core.service.tenant 包",
+      "classCount": 4,
+      "layers": [
+        "service"
+      ]
+    },
+    {
+      "name": "com.fixguild.core.service.tenant.impl",
+      "module": "core",
+      "desc": "com.fixguild.core.service.tenant.impl 包",
+      "classCount": 4,
+      "layers": [
+        "service_impl"
+      ]
+    },
+    {
+      "name": "com.fixguild.core.support",
+      "module": "core",
+      "desc": "com.fixguild.core.support 包",
+      "classCount": 4,
+      "layers": [
+        "support"
+      ]
+    },
+    {
+      "name": "com.fixguild.core.vo",
+      "module": "core",
+      "desc": "工单核心域接口出参（M3 持续扩展）",
+      "classCount": 10,
+      "layers": [
+        "vo_dto"
       ]
     },
     {
@@ -958,8 +1086,8 @@
     {
       "source": "com.fixguild.account.service.auth.impl",
       "target": "com.fixguild.account.service.auth",
-      "count": 4,
-      "coreCount": 4,
+      "count": 5,
+      "coreCount": 5,
       "kinds": [
         "implements",
         "injects"
@@ -1012,8 +1140,17 @@
     },
     {
       "source": "com.fixguild.account.service.auth.impl",
+      "target": "com.fixguild.common.dto",
+      "count": 2,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.account.service.auth.impl",
       "target": "com.fixguild.common.enums",
-      "count": 6,
+      "count": 8,
       "coreCount": 0,
       "kinds": [
         "uses"
@@ -1022,6 +1159,15 @@
     {
       "source": "com.fixguild.account.service.auth.impl",
       "target": "com.fixguild.common.exception",
+      "count": 2,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.account.service.auth.impl",
+      "target": "com.fixguild.common.provider",
       "count": 2,
       "coreCount": 0,
       "kinds": [
@@ -1103,8 +1249,8 @@
     {
       "source": "com.fixguild.account.service.common.impl",
       "target": "com.fixguild.account.mapper",
-      "count": 1,
-      "coreCount": 1,
+      "count": 2,
+      "coreCount": 2,
       "kinds": [
         "injects"
       ]
@@ -1130,7 +1276,7 @@
     {
       "source": "com.fixguild.account.service.common.impl",
       "target": "com.fixguild.account.entity",
-      "count": 1,
+      "count": 2,
       "coreCount": 0,
       "kinds": [
         "uses"
@@ -1166,6 +1312,24 @@
     {
       "source": "com.fixguild.account.service.common.impl",
       "target": "com.fixguild.common.exception",
+      "count": 1,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.account.service.common.impl",
+      "target": "com.fixguild.common.provider",
+      "count": 1,
+      "coreCount": 1,
+      "kinds": [
+        "implements"
+      ]
+    },
+    {
+      "source": "com.fixguild.account.service.common.impl",
+      "target": "com.fixguild.common.dto",
       "count": 1,
       "coreCount": 0,
       "kinds": [
@@ -1410,7 +1574,7 @@
     {
       "source": "com.fixguild.account.service.tenant.impl",
       "target": "com.fixguild.common.enums",
-      "count": 12,
+      "count": 14,
       "coreCount": 0,
       "kinds": [
         "uses"
@@ -1432,15 +1596,6 @@
       "coreCount": 1,
       "kinds": [
         "aop"
-      ]
-    },
-    {
-      "source": "com.fixguild.account.service.tenant.impl",
-      "target": "com.fixguild.account.enums",
-      "count": 2,
-      "coreCount": 0,
-      "kinds": [
-        "uses"
       ]
     },
     {
@@ -1525,6 +1680,69 @@
       ]
     },
     {
+      "source": "com.fixguild.core.controller.tenant",
+      "target": "com.fixguild.core.service.tenant",
+      "count": 4,
+      "coreCount": 4,
+      "kinds": [
+        "injects"
+      ]
+    },
+    {
+      "source": "com.fixguild.common.config",
+      "target": "com.fixguild.core.controller.tenant",
+      "count": 4,
+      "coreCount": 4,
+      "kinds": [
+        "aop"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant",
+      "target": "com.fixguild.common.domain",
+      "count": 8,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant",
+      "target": "com.fixguild.core.param",
+      "count": 17,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant",
+      "target": "com.fixguild.core.vo",
+      "count": 7,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant",
+      "target": "com.fixguild.common.auth",
+      "count": 1,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.dto",
+      "target": "com.fixguild.core.enums",
+      "count": 3,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
       "source": "com.fixguild.core.entity",
       "target": "com.fixguild.common.domain",
       "count": 5,
@@ -1552,6 +1770,15 @@
       ]
     },
     {
+      "source": "com.fixguild.core.event",
+      "target": "com.fixguild.core.dto",
+      "count": 3,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
       "source": "com.fixguild.core.mapper",
       "target": "com.fixguild.core.entity",
       "count": 9,
@@ -1561,12 +1788,330 @@
       ]
     },
     {
+      "source": "com.fixguild.core.param",
+      "target": "com.fixguild.common.domain",
+      "count": 4,
+      "coreCount": 4,
+      "kinds": [
+        "extends"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.common.impl",
+      "target": "com.fixguild.common.provider",
+      "count": 1,
+      "coreCount": 1,
+      "kinds": [
+        "implements"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.common.impl",
+      "target": "com.fixguild.core.mapper",
+      "count": 1,
+      "coreCount": 1,
+      "kinds": [
+        "injects"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.common.impl",
+      "target": "com.fixguild.common.dto",
+      "count": 1,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.common.impl",
+      "target": "com.fixguild.core.entity",
+      "count": 1,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant",
+      "target": "com.fixguild.common.domain",
+      "count": 4,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant",
+      "target": "com.fixguild.common.exception",
+      "count": 3,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant",
+      "target": "com.fixguild.core.param",
+      "count": 14,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant",
+      "target": "com.fixguild.core.vo",
+      "count": 7,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.core.service.tenant",
+      "count": 4,
+      "coreCount": 4,
+      "kinds": [
+        "implements"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.core.mapper",
+      "count": 11,
+      "coreCount": 11,
+      "kinds": [
+        "injects"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.common.tenant",
+      "count": 4,
+      "coreCount": 4,
+      "kinds": [
+        "calls"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.common.domain",
+      "count": 4,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.common.enums",
+      "count": 10,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.common.exception",
+      "count": 4,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.core.entity",
+      "count": 11,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.core.param",
+      "count": 15,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.core.vo",
+      "count": 7,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.core.enums",
+      "count": 11,
+      "coreCount": 1,
+      "kinds": [
+        "uses",
+        "calls"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.common.provider",
+      "count": 1,
+      "coreCount": 1,
+      "kinds": [
+        "injects"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.common.auth",
+      "count": 3,
+      "coreCount": 2,
+      "kinds": [
+        "calls",
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.common.dto",
+      "count": 1,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.core.support",
+      "count": 4,
+      "coreCount": 4,
+      "kinds": [
+        "injects",
+        "calls"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.core.event",
+      "count": 1,
+      "coreCount": 1,
+      "kinds": [
+        "injects"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.common.filter",
+      "count": 1,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl",
+      "target": "com.fixguild.core.dto",
+      "count": 1,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.support",
+      "target": "com.fixguild.core.mapper",
+      "count": 8,
+      "coreCount": 8,
+      "kinds": [
+        "injects"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.support",
+      "target": "com.fixguild.common.enums",
+      "count": 3,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.support",
+      "target": "com.fixguild.common.exception",
+      "count": 3,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.support",
+      "target": "com.fixguild.core.entity",
+      "count": 9,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.support",
+      "target": "com.fixguild.core.enums",
+      "count": 2,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.common.aspect",
+      "target": "com.fixguild.core.support",
+      "count": 1,
+      "coreCount": 1,
+      "kinds": [
+        "aop"
+      ]
+    },
+    {
+      "source": "com.fixguild.core.support",
+      "target": "com.fixguild.core.vo",
+      "count": 8,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
       "source": "com.fixguild.common.aspect",
       "target": "com.fixguild.common.tenant",
       "count": 1,
       "coreCount": 1,
       "kinds": [
         "calls"
+      ]
+    },
+    {
+      "source": "com.fixguild.common.auth",
+      "target": "com.fixguild.common.enums",
+      "count": 1,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.common.auth",
+      "target": "com.fixguild.common.exception",
+      "count": 1,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
       ]
     },
     {
@@ -1603,6 +2148,15 @@
       "coreCount": 0,
       "kinds": [
         "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.common.aspect",
+      "target": "com.fixguild.common.enums",
+      "count": 1,
+      "coreCount": 1,
+      "kinds": [
+        "aop"
       ]
     },
     {
@@ -1675,6 +2229,15 @@
       "source": "com.fixguild.common.listener",
       "target": "com.fixguild.common.domain",
       "count": 1,
+      "coreCount": 0,
+      "kinds": [
+        "uses"
+      ]
+    },
+    {
+      "source": "com.fixguild.common.provider",
+      "target": "com.fixguild.common.dto",
+      "count": 2,
       "coreCount": 0,
       "kinds": [
         "uses"
@@ -2368,7 +2931,7 @@
         "Table"
       ],
       "endpoints": [],
-      "inDegree": 10,
+      "inDegree": 11,
       "outDegree": 1
     },
     {
@@ -2390,25 +2953,6 @@
       ],
       "endpoints": [],
       "inDegree": 5,
-      "outDegree": 0
-    },
-    {
-      "id": "com.fixguild.account.enums.DataScope",
-      "name": "DataScope",
-      "module": "account",
-      "pkg": "com.fixguild.account.enums",
-      "kind": "enum",
-      "layer": "domain_enum",
-      "isCore": false,
-      "runtimeStage": null,
-      "ingressMode": "",
-      "filePath": "account/src/main/java/com/fixguild/account/enums/DataScope.java",
-      "summary": "角色数据范围",
-      "detail": "当前 M2 租户角色只允许 TENANT；其余取值预留给后续数据权限扩展。",
-      "tableName": "",
-      "annotations": [],
-      "endpoints": [],
-      "inDegree": 2,
       "outDegree": 0
     },
     {
@@ -2572,7 +3116,7 @@
         "Mapper"
       ],
       "endpoints": [],
-      "inDegree": 6,
+      "inDegree": 7,
       "outDegree": 1
     },
     {
@@ -3015,7 +3559,7 @@
       "tableName": "",
       "annotations": [],
       "endpoints": [],
-      "inDegree": 3,
+      "inDegree": 4,
       "outDegree": 4
     },
     {
@@ -3075,7 +3619,7 @@
       ],
       "endpoints": [],
       "inDegree": 0,
-      "outDegree": 19
+      "outDegree": 23
     },
     {
       "id": "com.fixguild.account.service.auth.impl.LoginRecordServiceImpl",
@@ -3118,7 +3662,7 @@
       ],
       "endpoints": [],
       "inDegree": 0,
-      "outDegree": 19
+      "outDegree": 22
     },
     {
       "id": "com.fixguild.account.service.common.CurrentUserService",
@@ -3160,6 +3704,27 @@
       "endpoints": [],
       "inDegree": 0,
       "outDegree": 11
+    },
+    {
+      "id": "com.fixguild.account.service.common.impl.UserAccountProviderImpl",
+      "name": "UserAccountProviderImpl",
+      "module": "account",
+      "pkg": "com.fixguild.account.service.common.impl",
+      "kind": "class",
+      "layer": "service_impl",
+      "isCore": true,
+      "runtimeStage": 6,
+      "ingressMode": "",
+      "filePath": "account/src/main/java/com/fixguild/account/service/common/impl/UserAccountProviderImpl.java",
+      "summary": "用户账号跨模块提供者实现",
+      "detail": "严格按租户编码显式过滤，只暴露业务模块所需的只读摘要字段，不返回密码或敏感字段。",
+      "tableName": "",
+      "annotations": [
+        "Service"
+      ],
+      "endpoints": [],
+      "inDegree": 0,
+      "outDegree": 4
     },
     {
       "id": "com.fixguild.account.service.platform.PlatformTenantService",
@@ -3615,6 +4180,236 @@
       "outDegree": 0
     },
     {
+      "id": "com.fixguild.core.controller.tenant.TenantCustomerController",
+      "name": "TenantCustomerController",
+      "module": "core",
+      "pkg": "com.fixguild.core.controller.tenant",
+      "kind": "class",
+      "layer": "controller",
+      "isCore": true,
+      "runtimeStage": 4,
+      "ingressMode": "permission",
+      "filePath": "core/src/main/java/com/fixguild/core/controller/tenant/TenantCustomerController.java",
+      "summary": "租户端客户管理接口",
+      "detail": "",
+      "tableName": "",
+      "annotations": [
+        "RestController",
+        "SaCheckPermission"
+      ],
+      "endpoints": [
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/customer/page",
+          "methodName": "page",
+          "summary": "客户分页",
+          "permission": "tenant:customer:page"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/customer/create",
+          "methodName": "create",
+          "summary": "新增客户",
+          "permission": "tenant:customer:create"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/customer/update",
+          "methodName": "update",
+          "summary": "编辑客户",
+          "permission": "tenant:customer:update"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/customer/detail",
+          "methodName": "detail",
+          "summary": "客户详情",
+          "permission": "tenant:customer:detail"
+        }
+      ],
+      "inDegree": 1,
+      "outDegree": 8
+    },
+    {
+      "id": "com.fixguild.core.controller.tenant.TenantEquipmentController",
+      "name": "TenantEquipmentController",
+      "module": "core",
+      "pkg": "com.fixguild.core.controller.tenant",
+      "kind": "class",
+      "layer": "controller",
+      "isCore": true,
+      "runtimeStage": 4,
+      "ingressMode": "permission",
+      "filePath": "core/src/main/java/com/fixguild/core/controller/tenant/TenantEquipmentController.java",
+      "summary": "租户端设备管理接口",
+      "detail": "",
+      "tableName": "",
+      "annotations": [
+        "RestController",
+        "SaCheckPermission"
+      ],
+      "endpoints": [
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/equipment/page",
+          "methodName": "page",
+          "summary": "设备分页",
+          "permission": "tenant:equipment:page"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/equipment/create",
+          "methodName": "create",
+          "summary": "新增设备",
+          "permission": "tenant:equipment:create"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/equipment/update",
+          "methodName": "update",
+          "summary": "编辑设备",
+          "permission": "tenant:equipment:update"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/equipment/detail",
+          "methodName": "detail",
+          "summary": "设备详情",
+          "permission": "tenant:equipment:detail"
+        }
+      ],
+      "inDegree": 1,
+      "outDegree": 8
+    },
+    {
+      "id": "com.fixguild.core.controller.tenant.TenantTechnicianController",
+      "name": "TenantTechnicianController",
+      "module": "core",
+      "pkg": "com.fixguild.core.controller.tenant",
+      "kind": "class",
+      "layer": "controller",
+      "isCore": true,
+      "runtimeStage": 4,
+      "ingressMode": "permission",
+      "filePath": "core/src/main/java/com/fixguild/core/controller/tenant/TenantTechnicianController.java",
+      "summary": "租户端技师管理接口",
+      "detail": "",
+      "tableName": "",
+      "annotations": [
+        "RestController",
+        "SaCheckPermission"
+      ],
+      "endpoints": [
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/technician/page",
+          "methodName": "page",
+          "summary": "技师分页",
+          "permission": "tenant:technician:page"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/technician/create",
+          "methodName": "create",
+          "summary": "新增技师",
+          "permission": "tenant:technician:create"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/technician/update",
+          "methodName": "update",
+          "summary": "编辑技师",
+          "permission": "tenant:technician:update"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/technician/status",
+          "methodName": "status",
+          "summary": "技师状态变更",
+          "permission": "tenant:technician:status"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/technician/workload",
+          "methodName": "workload",
+          "summary": "技师工作量统计",
+          "permission": "tenant:technician:workload"
+        }
+      ],
+      "inDegree": 1,
+      "outDegree": 10
+    },
+    {
+      "id": "com.fixguild.core.controller.tenant.TenantWorkOrderController",
+      "name": "TenantWorkOrderController",
+      "module": "core",
+      "pkg": "com.fixguild.core.controller.tenant",
+      "kind": "class",
+      "layer": "controller",
+      "isCore": true,
+      "runtimeStage": 4,
+      "ingressMode": "permission",
+      "filePath": "core/src/main/java/com/fixguild/core/controller/tenant/TenantWorkOrderController.java",
+      "summary": "租户端工单管理接口",
+      "detail": "",
+      "tableName": "",
+      "annotations": [
+        "RestController",
+        "SaCheckPermission"
+      ],
+      "endpoints": [
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/work-order/page",
+          "methodName": "page",
+          "summary": "工单分页",
+          "permission": "tenant:work-order:page"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/work-order/detail",
+          "methodName": "detail",
+          "summary": "工单详情",
+          "permission": "tenant:work-order:detail"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/work-order/create",
+          "methodName": "create",
+          "summary": "创建工单",
+          "permission": "tenant:work-order:create"
+        },
+        {
+          "httpMethod": "POST",
+          "path": "/tenant/api/work-order/update",
+          "methodName": "update",
+          "summary": "编辑工单",
+          "permission": "tenant:work-order:update"
+        }
+      ],
+      "inDegree": 1,
+      "outDegree": 11
+    },
+    {
+      "id": "com.fixguild.core.dto.WorkOrderEventDTO",
+      "name": "WorkOrderEventDTO",
+      "module": "core",
+      "pkg": "com.fixguild.core.dto",
+      "kind": "record",
+      "layer": "vo_dto",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/dto/WorkOrderEventDTO.java",
+      "summary": "工单领域事件传输对象",
+      "detail": "字段设计直接对齐 M4 RocketMQ 消息信封与载荷约定，包含事件 ID、事件类型、 租户编码、链路 ID、工单与操作人上下文。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 4,
+      "outDegree": 3
+    },
+    {
       "id": "com.fixguild.core.entity.CustomerEntity",
       "name": "CustomerEntity",
       "module": "core",
@@ -3632,7 +4427,7 @@
         "Table"
       ],
       "endpoints": [],
-      "inDegree": 1,
+      "inDegree": 5,
       "outDegree": 1
     },
     {
@@ -3653,7 +4448,7 @@
         "Table"
       ],
       "endpoints": [],
-      "inDegree": 1,
+      "inDegree": 4,
       "outDegree": 1
     },
     {
@@ -3674,7 +4469,7 @@
         "Table"
       ],
       "endpoints": [],
-      "inDegree": 1,
+      "inDegree": 5,
       "outDegree": 1
     },
     {
@@ -3695,7 +4490,7 @@
         "Table"
       ],
       "endpoints": [],
-      "inDegree": 1,
+      "inDegree": 3,
       "outDegree": 0
     },
     {
@@ -3716,7 +4511,7 @@
         "Table"
       ],
       "endpoints": [],
-      "inDegree": 1,
+      "inDegree": 2,
       "outDegree": 0
     },
     {
@@ -3737,7 +4532,7 @@
         "Table"
       ],
       "endpoints": [],
-      "inDegree": 1,
+      "inDegree": 2,
       "outDegree": 1
     },
     {
@@ -3758,7 +4553,7 @@
         "Table"
       ],
       "endpoints": [],
-      "inDegree": 1,
+      "inDegree": 4,
       "outDegree": 1
     },
     {
@@ -3779,7 +4574,7 @@
         "Table"
       ],
       "endpoints": [],
-      "inDegree": 1,
+      "inDegree": 3,
       "outDegree": 0
     },
     {
@@ -3800,6 +4595,44 @@
         "Table"
       ],
       "endpoints": [],
+      "inDegree": 2,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.enums.EquipmentStatus",
+      "name": "EquipmentStatus",
+      "module": "core",
+      "pkg": "com.fixguild.core.enums",
+      "kind": "enum",
+      "layer": "domain_enum",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/enums/EquipmentStatus.java",
+      "summary": "设备运行状态",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 2,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.enums.TechnicianStatus",
+      "name": "TechnicianStatus",
+      "module": "core",
+      "pkg": "com.fixguild.core.enums",
+      "kind": "enum",
+      "layer": "domain_enum",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/enums/TechnicianStatus.java",
+      "summary": "技师工作状态",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
       "inDegree": 1,
       "outDegree": 0
     },
@@ -3819,8 +4652,160 @@
       "tableName": "",
       "annotations": [],
       "endpoints": [],
-      "inDegree": 1,
+      "inDegree": 5,
       "outDegree": 3
+    },
+    {
+      "id": "com.fixguild.core.enums.WorkOrderAttachmentType",
+      "name": "WorkOrderAttachmentType",
+      "module": "core",
+      "pkg": "com.fixguild.core.enums",
+      "kind": "enum",
+      "layer": "domain_enum",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/enums/WorkOrderAttachmentType.java",
+      "summary": "工单附件类型",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 1,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.enums.WorkOrderCommandStatus",
+      "name": "WorkOrderCommandStatus",
+      "module": "core",
+      "pkg": "com.fixguild.core.enums",
+      "kind": "enum",
+      "layer": "domain_enum",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/enums/WorkOrderCommandStatus.java",
+      "summary": "工单请求幂等记录状态",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 1,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.enums.WorkOrderDispatchStatus",
+      "name": "WorkOrderDispatchStatus",
+      "module": "core",
+      "pkg": "com.fixguild.core.enums",
+      "kind": "enum",
+      "layer": "domain_enum",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/enums/WorkOrderDispatchStatus.java",
+      "summary": "派工记录状态",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 0,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.enums.WorkOrderDispatchType",
+      "name": "WorkOrderDispatchType",
+      "module": "core",
+      "pkg": "com.fixguild.core.enums",
+      "kind": "enum",
+      "layer": "domain_enum",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/enums/WorkOrderDispatchType.java",
+      "summary": "派单方式",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 0,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.enums.WorkOrderEventType",
+      "name": "WorkOrderEventType",
+      "module": "core",
+      "pkg": "com.fixguild.core.enums",
+      "kind": "enum",
+      "layer": "domain_enum",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/enums/WorkOrderEventType.java",
+      "summary": "工单领域事件类型",
+      "detail": "与 M4 RocketMQ Tag 一一对应，M3 先在事务提交后通过事件发布契约输出日志， M4 直接切换为 MQ 生产者实现。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 2,
+      "outDegree": 1
+    },
+    {
+      "id": "com.fixguild.core.enums.WorkOrderOperatorType",
+      "name": "WorkOrderOperatorType",
+      "module": "core",
+      "pkg": "com.fixguild.core.enums",
+      "kind": "enum",
+      "layer": "domain_enum",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/enums/WorkOrderOperatorType.java",
+      "summary": "工单操作人/上传人类型",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 1,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.enums.WorkOrderPriority",
+      "name": "WorkOrderPriority",
+      "module": "core",
+      "pkg": "com.fixguild.core.enums",
+      "kind": "enum",
+      "layer": "domain_enum",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/enums/WorkOrderPriority.java",
+      "summary": "工单优先级",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 1,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.enums.WorkOrderSource",
+      "name": "WorkOrderSource",
+      "module": "core",
+      "pkg": "com.fixguild.core.enums",
+      "kind": "enum",
+      "layer": "domain_enum",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/enums/WorkOrderSource.java",
+      "summary": "工单来源",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 1,
+      "outDegree": 0
     },
     {
       "id": "com.fixguild.core.enums.WorkOrderStatus",
@@ -3838,8 +4823,69 @@
       "tableName": "",
       "annotations": [],
       "endpoints": [],
+      "inDegree": 4,
+      "outDegree": 2
+    },
+    {
+      "id": "com.fixguild.core.event.LoggingWorkOrderEventPublisher",
+      "name": "LoggingWorkOrderEventPublisher",
+      "module": "core",
+      "pkg": "com.fixguild.core.event",
+      "kind": "class",
+      "layer": "support",
+      "isCore": true,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/event/LoggingWorkOrderEventPublisher.java",
+      "summary": "M3 工单领域事件日志占位发布器",
+      "detail": "仅在事务提交后输出结构化日志，验证事件触发时机；M4 接入 RocketMQ 后由 MQ 发布器承接。",
+      "tableName": "",
+      "annotations": [
+        "Component"
+      ],
+      "endpoints": [],
+      "inDegree": 0,
+      "outDegree": 2
+    },
+    {
+      "id": "com.fixguild.core.event.WorkOrderEventDispatcher",
+      "name": "WorkOrderEventDispatcher",
+      "module": "core",
+      "pkg": "com.fixguild.core.event",
+      "kind": "class",
+      "layer": "support",
+      "isCore": true,
+      "runtimeStage": 6,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/event/WorkOrderEventDispatcher.java",
+      "summary": "工单领域事件事务后分发器",
+      "detail": "在活跃事务内注册 TransactionSynchronization#afterCommit() 回调， 确保数据库事务回滚时绝不发送事件；无活跃事务时立即分发。",
+      "tableName": "",
+      "annotations": [
+        "Component"
+      ],
+      "endpoints": [],
       "inDegree": 1,
       "outDegree": 2
+    },
+    {
+      "id": "com.fixguild.core.event.WorkOrderEventPublisher",
+      "name": "WorkOrderEventPublisher",
+      "module": "core",
+      "pkg": "com.fixguild.core.event",
+      "kind": "interface",
+      "layer": "support",
+      "isCore": true,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/event/WorkOrderEventPublisher.java",
+      "summary": "工单领域事件发布契约",
+      "detail": "M3 阶段由日志占位实现承接，M4 接入 RocketMQ 时直接提供 MQ 生产者实现， 主链路业务服务无需修改。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 2,
+      "outDegree": 1
     },
     {
       "id": "com.fixguild.core.mapper.CustomerMapper",
@@ -3849,7 +4895,7 @@
       "kind": "interface",
       "layer": "mapper",
       "isCore": true,
-      "runtimeStage": null,
+      "runtimeStage": 7,
       "ingressMode": "",
       "filePath": "core/src/main/java/com/fixguild/core/mapper/CustomerMapper.java",
       "summary": "客户档案 Mapper",
@@ -3859,7 +4905,7 @@
         "Mapper"
       ],
       "endpoints": [],
-      "inDegree": 0,
+      "inDegree": 4,
       "outDegree": 1
     },
     {
@@ -3870,7 +4916,7 @@
       "kind": "interface",
       "layer": "mapper",
       "isCore": true,
-      "runtimeStage": null,
+      "runtimeStage": 7,
       "ingressMode": "",
       "filePath": "core/src/main/java/com/fixguild/core/mapper/EquipmentMapper.java",
       "summary": "设备档案 Mapper",
@@ -3880,7 +4926,7 @@
         "Mapper"
       ],
       "endpoints": [],
-      "inDegree": 0,
+      "inDegree": 3,
       "outDegree": 1
     },
     {
@@ -3891,7 +4937,7 @@
       "kind": "interface",
       "layer": "mapper",
       "isCore": true,
-      "runtimeStage": null,
+      "runtimeStage": 7,
       "ingressMode": "",
       "filePath": "core/src/main/java/com/fixguild/core/mapper/TechnicianMapper.java",
       "summary": "技师档案 Mapper",
@@ -3901,7 +4947,7 @@
         "Mapper"
       ],
       "endpoints": [],
-      "inDegree": 0,
+      "inDegree": 4,
       "outDegree": 1
     },
     {
@@ -3912,7 +4958,7 @@
       "kind": "interface",
       "layer": "mapper",
       "isCore": true,
-      "runtimeStage": null,
+      "runtimeStage": 7,
       "ingressMode": "",
       "filePath": "core/src/main/java/com/fixguild/core/mapper/WorkOrderAttachmentMapper.java",
       "summary": "工单附件 Mapper",
@@ -3922,7 +4968,7 @@
         "Mapper"
       ],
       "endpoints": [],
-      "inDegree": 0,
+      "inDegree": 2,
       "outDegree": 1
     },
     {
@@ -3933,7 +4979,7 @@
       "kind": "interface",
       "layer": "mapper",
       "isCore": true,
-      "runtimeStage": null,
+      "runtimeStage": 7,
       "ingressMode": "",
       "filePath": "core/src/main/java/com/fixguild/core/mapper/WorkOrderCommandMapper.java",
       "summary": "工单请求幂等记录 Mapper",
@@ -3943,7 +4989,7 @@
         "Mapper"
       ],
       "endpoints": [],
-      "inDegree": 0,
+      "inDegree": 1,
       "outDegree": 1
     },
     {
@@ -3954,7 +5000,7 @@
       "kind": "interface",
       "layer": "mapper",
       "isCore": true,
-      "runtimeStage": null,
+      "runtimeStage": 7,
       "ingressMode": "",
       "filePath": "core/src/main/java/com/fixguild/core/mapper/WorkOrderDispatchMapper.java",
       "summary": "派工记录 Mapper",
@@ -3964,7 +5010,7 @@
         "Mapper"
       ],
       "endpoints": [],
-      "inDegree": 0,
+      "inDegree": 1,
       "outDegree": 1
     },
     {
@@ -3975,7 +5021,7 @@
       "kind": "interface",
       "layer": "mapper",
       "isCore": true,
-      "runtimeStage": null,
+      "runtimeStage": 7,
       "ingressMode": "",
       "filePath": "core/src/main/java/com/fixguild/core/mapper/WorkOrderLogMapper.java",
       "summary": "工单日志 Mapper",
@@ -3985,7 +5031,7 @@
         "Mapper"
       ],
       "endpoints": [],
-      "inDegree": 0,
+      "inDegree": 2,
       "outDegree": 1
     },
     {
@@ -3996,7 +5042,7 @@
       "kind": "interface",
       "layer": "mapper",
       "isCore": true,
-      "runtimeStage": null,
+      "runtimeStage": 7,
       "ingressMode": "",
       "filePath": "core/src/main/java/com/fixguild/core/mapper/WorkOrderMapper.java",
       "summary": "工单 Mapper",
@@ -4006,7 +5052,7 @@
         "Mapper"
       ],
       "endpoints": [],
-      "inDegree": 0,
+      "inDegree": 2,
       "outDegree": 1
     },
     {
@@ -4017,7 +5063,7 @@
       "kind": "interface",
       "layer": "mapper",
       "isCore": true,
-      "runtimeStage": null,
+      "runtimeStage": 7,
       "ingressMode": "",
       "filePath": "core/src/main/java/com/fixguild/core/mapper/WorkOrderSeqMapper.java",
       "summary": "工单号序列 Mapper",
@@ -4027,8 +5073,789 @@
         "Mapper"
       ],
       "endpoints": [],
-      "inDegree": 0,
+      "inDegree": 1,
       "outDegree": 1
+    },
+    {
+      "id": "com.fixguild.core.param.CoreUidParam",
+      "name": "CoreUidParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/CoreUidParam.java",
+      "summary": "业务 ID 通用请求参数",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 2,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.param.CustomerCreateParam",
+      "name": "CustomerCreateParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/CustomerCreateParam.java",
+      "summary": "新增客户参数",
+      "detail": "联系人手机号加密录入在 M5 完成后开放，M3 暂不接收明文手机号。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.param.CustomerPageParam",
+      "name": "CustomerPageParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/CustomerPageParam.java",
+      "summary": "客户分页查询参数",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 1
+    },
+    {
+      "id": "com.fixguild.core.param.CustomerUpdateParam",
+      "name": "CustomerUpdateParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/CustomerUpdateParam.java",
+      "summary": "编辑客户参数",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.param.EquipmentCreateParam",
+      "name": "EquipmentCreateParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/EquipmentCreateParam.java",
+      "summary": "新增设备参数",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.param.EquipmentPageParam",
+      "name": "EquipmentPageParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/EquipmentPageParam.java",
+      "summary": "设备分页查询参数",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 1
+    },
+    {
+      "id": "com.fixguild.core.param.EquipmentUpdateParam",
+      "name": "EquipmentUpdateParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/EquipmentUpdateParam.java",
+      "summary": "编辑设备参数",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.param.TechnicianCreateParam",
+      "name": "TechnicianCreateParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/TechnicianCreateParam.java",
+      "summary": "新增技师参数",
+      "detail": "手机号与身份证密文录入在 M5 完成后开放，M3 暂不接收明文。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.param.TechnicianPageParam",
+      "name": "TechnicianPageParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/TechnicianPageParam.java",
+      "summary": "技师分页查询参数",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 1
+    },
+    {
+      "id": "com.fixguild.core.param.TechnicianStatusParam",
+      "name": "TechnicianStatusParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/TechnicianStatusParam.java",
+      "summary": "技师状态变更参数",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.param.TechnicianUpdateParam",
+      "name": "TechnicianUpdateParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/TechnicianUpdateParam.java",
+      "summary": "编辑技师参数",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.param.TechnicianWorkloadParam",
+      "name": "TechnicianWorkloadParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/TechnicianWorkloadParam.java",
+      "summary": "技师工作量查询参数",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.param.WorkOrderAttachmentParam",
+      "name": "WorkOrderAttachmentParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/WorkOrderAttachmentParam.java",
+      "summary": "工单附件元数据入参",
+      "detail": "M3 阶段只接收并保存附件元数据，真实文件直传与校验在 M5 补齐。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 2,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.param.WorkOrderCreateParam",
+      "name": "WorkOrderCreateParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/WorkOrderCreateParam.java",
+      "summary": "租户端创建工单参数",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 1
+    },
+    {
+      "id": "com.fixguild.core.param.WorkOrderPageParam",
+      "name": "WorkOrderPageParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/WorkOrderPageParam.java",
+      "summary": "租户端工单分页查询参数",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 1
+    },
+    {
+      "id": "com.fixguild.core.param.WorkOrderUidParam",
+      "name": "WorkOrderUidParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/WorkOrderUidParam.java",
+      "summary": "工单业务 ID 请求参数",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 1,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.param.WorkOrderUpdateParam",
+      "name": "WorkOrderUpdateParam",
+      "module": "core",
+      "pkg": "com.fixguild.core.param",
+      "kind": "class",
+      "layer": "param",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/param/WorkOrderUpdateParam.java",
+      "summary": "租户端编辑工单参数",
+      "detail": "仅允许在 PENDING 或 ASSIGNED 状态修改标题、描述、优先级、期望时间与备注。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.service.common.impl.TechnicianIdentityProviderImpl",
+      "name": "TechnicianIdentityProviderImpl",
+      "module": "core",
+      "pkg": "com.fixguild.core.service.common.impl",
+      "kind": "class",
+      "layer": "service_impl",
+      "isCore": true,
+      "runtimeStage": 6,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/service/common/impl/TechnicianIdentityProviderImpl.java",
+      "summary": "技师身份跨模块提供者实现",
+      "detail": "在技师端登录阶段，请求尚未进入鉴权后的租户上下文，因此必须显式按 tenant_id 与 user_id 查询，确保多租户下不会串用其他租户的技师档案。",
+      "tableName": "",
+      "annotations": [
+        "Service"
+      ],
+      "endpoints": [],
+      "inDegree": 0,
+      "outDegree": 4
+    },
+    {
+      "id": "com.fixguild.core.service.tenant.TenantCustomerService",
+      "name": "TenantCustomerService",
+      "module": "core",
+      "pkg": "com.fixguild.core.service.tenant",
+      "kind": "interface",
+      "layer": "service",
+      "isCore": true,
+      "runtimeStage": 5,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/service/tenant/TenantCustomerService.java",
+      "summary": "租户端客户档案管理服务",
+      "detail": "严格限定在当前登录租户范围内操作，所有写方法在事务内完成。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 2,
+      "outDegree": 6
+    },
+    {
+      "id": "com.fixguild.core.service.tenant.TenantEquipmentService",
+      "name": "TenantEquipmentService",
+      "module": "core",
+      "pkg": "com.fixguild.core.service.tenant",
+      "kind": "interface",
+      "layer": "service",
+      "isCore": true,
+      "runtimeStage": 5,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/service/tenant/TenantEquipmentService.java",
+      "summary": "租户端设备档案管理服务",
+      "detail": "严格限定在当前登录租户范围内操作，校验所属客户归属同一租户。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 2,
+      "outDegree": 6
+    },
+    {
+      "id": "com.fixguild.core.service.tenant.TenantTechnicianService",
+      "name": "TenantTechnicianService",
+      "module": "core",
+      "pkg": "com.fixguild.core.service.tenant",
+      "kind": "interface",
+      "layer": "service",
+      "isCore": true,
+      "runtimeStage": 5,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/service/tenant/TenantTechnicianService.java",
+      "summary": "租户端技师档案管理服务",
+      "detail": "严格限定在当前登录租户范围内操作；技师账号绑定通过 IUserAccountProvider 校验同租户技师端启用账号且防止重复绑定。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 2,
+      "outDegree": 9
+    },
+    {
+      "id": "com.fixguild.core.service.tenant.TenantWorkOrderService",
+      "name": "TenantWorkOrderService",
+      "module": "core",
+      "pkg": "com.fixguild.core.service.tenant",
+      "kind": "interface",
+      "layer": "service",
+      "isCore": true,
+      "runtimeStage": 5,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/service/tenant/TenantWorkOrderService.java",
+      "summary": "租户端工单管理服务",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 2,
+      "outDegree": 7
+    },
+    {
+      "id": "com.fixguild.core.service.tenant.impl.TenantCustomerServiceImpl",
+      "name": "TenantCustomerServiceImpl",
+      "module": "core",
+      "pkg": "com.fixguild.core.service.tenant.impl",
+      "kind": "class",
+      "layer": "service_impl",
+      "isCore": true,
+      "runtimeStage": 6,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/service/tenant/impl/TenantCustomerServiceImpl.java",
+      "summary": "租户端客户档案管理服务实现",
+      "detail": "",
+      "tableName": "",
+      "annotations": [
+        "Service",
+        "Transactional"
+      ],
+      "endpoints": [],
+      "inDegree": 0,
+      "outDegree": 12
+    },
+    {
+      "id": "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "name": "TenantEquipmentServiceImpl",
+      "module": "core",
+      "pkg": "com.fixguild.core.service.tenant.impl",
+      "kind": "class",
+      "layer": "service_impl",
+      "isCore": true,
+      "runtimeStage": 6,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/service/tenant/impl/TenantEquipmentServiceImpl.java",
+      "summary": "租户端设备档案管理服务实现",
+      "detail": "",
+      "tableName": "",
+      "annotations": [
+        "Service",
+        "Transactional"
+      ],
+      "endpoints": [],
+      "inDegree": 0,
+      "outDegree": 15
+    },
+    {
+      "id": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "name": "TenantTechnicianServiceImpl",
+      "module": "core",
+      "pkg": "com.fixguild.core.service.tenant.impl",
+      "kind": "class",
+      "layer": "service_impl",
+      "isCore": true,
+      "runtimeStage": 6,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/service/tenant/impl/TenantTechnicianServiceImpl.java",
+      "summary": "租户端技师档案管理服务实现",
+      "detail": "",
+      "tableName": "",
+      "annotations": [
+        "Service",
+        "Transactional"
+      ],
+      "endpoints": [],
+      "inDegree": 0,
+      "outDegree": 23
+    },
+    {
+      "id": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "name": "TenantWorkOrderServiceImpl",
+      "module": "core",
+      "pkg": "com.fixguild.core.service.tenant.impl",
+      "kind": "class",
+      "layer": "service_impl",
+      "isCore": true,
+      "runtimeStage": 6,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/service/tenant/impl/TenantWorkOrderServiceImpl.java",
+      "summary": "租户端工单管理服务实现",
+      "detail": "写命令通过 WorkOrderCommandExecutor 保证请求幂等与原子事务边界， 事务内写入工单、附件元数据、时间线日志与幂等成功快照，事务提交后发布领域事件。",
+      "tableName": "",
+      "annotations": [
+        "Service",
+        "Transactional"
+      ],
+      "endpoints": [],
+      "inDegree": 0,
+      "outDegree": 43
+    },
+    {
+      "id": "com.fixguild.core.support.WorkOrderCommandExecutor",
+      "name": "WorkOrderCommandExecutor",
+      "module": "core",
+      "pkg": "com.fixguild.core.support",
+      "kind": "class",
+      "layer": "support",
+      "isCore": true,
+      "runtimeStage": 6,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/support/WorkOrderCommandExecutor.java",
+      "summary": "工单写命令两阶段幂等执行器",
+      "detail": "基于 work_order_command(tenant_id, request_id) 唯一索引实现请求幂等： 独立短事务（REQUIRES_NEW）占位写入 PROCESSING；若已存在则按状态分流： SUCCESS 直接重放首次结果，PROCESSING 返回 409，FAILED 原子抢占重试； 业务主事务内原子执行工单写操作并更新幂等记录为 SUCCESS + 结果快照； 业务失败回滚后，独立短事务将幂等记录标记为 FAILED，确保失败可观测且允许同 ID 重试。",
+      "tableName": "",
+      "annotations": [
+        "Component"
+      ],
+      "endpoints": [],
+      "inDegree": 1,
+      "outDegree": 6
+    },
+    {
+      "id": "com.fixguild.core.support.WorkOrderNoGenerator",
+      "name": "WorkOrderNoGenerator",
+      "module": "core",
+      "pkg": "com.fixguild.core.support",
+      "kind": "class",
+      "layer": "support",
+      "isCore": true,
+      "runtimeStage": 6,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/support/WorkOrderNoGenerator.java",
+      "summary": "工单号生成器",
+      "detail": "格式为 WO + yyyyMMdd + 6 位序号。M3 使用 work_order_seq 表的 独立短事务（REQUIRES_NEW）+ 行锁（FOR UPDATE）保证同一租户同一天 高并发创建不重复，且避免长时间占用序列行锁；M5 可直接替换为 Redis INCR 实现。",
+      "tableName": "",
+      "annotations": [
+        "Component"
+      ],
+      "endpoints": [],
+      "inDegree": 1,
+      "outDegree": 4
+    },
+    {
+      "id": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "name": "WorkOrderQuerySupport",
+      "module": "core",
+      "pkg": "com.fixguild.core.support",
+      "kind": "class",
+      "layer": "support",
+      "isCore": true,
+      "runtimeStage": 6,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/support/WorkOrderQuerySupport.java",
+      "summary": "工单查询视图组装支撑类",
+      "detail": "集中完成工单列表批量关联（避免 N+1 查询）与工单详情聚合（客户/设备/技师/日志/附件/派工）， 供租户端、技师端、平台端复用，确保对外统一使用业务 ID（uid）且不暴露任何内部自增主键。",
+      "tableName": "",
+      "annotations": [
+        "Component",
+        "IgnoreTenant"
+      ],
+      "endpoints": [],
+      "inDegree": 2,
+      "outDegree": 21
+    },
+    {
+      "id": "com.fixguild.core.support.WorkOrderRequestIdResolver",
+      "name": "WorkOrderRequestIdResolver",
+      "module": "core",
+      "pkg": "com.fixguild.core.support",
+      "kind": "class",
+      "layer": "support",
+      "isCore": true,
+      "runtimeStage": 6,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/support/WorkOrderRequestIdResolver.java",
+      "summary": "工单写命令请求幂等 ID 解析器",
+      "detail": "优先使用 X-Request-Id 请求头，未传时回退请求体中的 requestId； 若两者同时传入但不一致，则直接拒绝，防止调用方误用。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 1,
+      "outDegree": 2
+    },
+    {
+      "id": "com.fixguild.core.vo.CustomerVO",
+      "name": "CustomerVO",
+      "module": "core",
+      "pkg": "com.fixguild.core.vo",
+      "kind": "class",
+      "layer": "vo_dto",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/vo/CustomerVO.java",
+      "summary": "客户档案视图对象",
+      "detail": "不暴露数据库自增 ID 及手机号密文/哈希列。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 5,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.vo.EquipmentVO",
+      "name": "EquipmentVO",
+      "module": "core",
+      "pkg": "com.fixguild.core.vo",
+      "kind": "class",
+      "layer": "vo_dto",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/vo/EquipmentVO.java",
+      "summary": "设备档案视图对象",
+      "detail": "对外以 uid 和 customerUid 标识设备与所属客户，不暴露自增主键。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 5,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.vo.TechnicianVO",
+      "name": "TechnicianVO",
+      "module": "core",
+      "pkg": "com.fixguild.core.vo",
+      "kind": "class",
+      "layer": "vo_dto",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/vo/TechnicianVO.java",
+      "summary": "技师档案视图对象",
+      "detail": "不暴露数据库自增 ID、用户自增 ID 以及手机号/身份证密文和哈希字段。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 5,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.vo.TechnicianWorkloadVO",
+      "name": "TechnicianWorkloadVO",
+      "module": "core",
+      "pkg": "com.fixguild.core.vo",
+      "kind": "class",
+      "layer": "vo_dto",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/vo/TechnicianWorkloadVO.java",
+      "summary": "技师工作量视图对象",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.vo.WorkOrderAttachmentVO",
+      "name": "WorkOrderAttachmentVO",
+      "module": "core",
+      "pkg": "com.fixguild.core.vo",
+      "kind": "class",
+      "layer": "vo_dto",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/vo/WorkOrderAttachmentVO.java",
+      "summary": "工单附件元数据视图对象",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 2,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.vo.WorkOrderCreateVO",
+      "name": "WorkOrderCreateVO",
+      "module": "core",
+      "pkg": "com.fixguild.core.vo",
+      "kind": "class",
+      "layer": "vo_dto",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/vo/WorkOrderCreateVO.java",
+      "summary": "创建工单响应视图",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.vo.WorkOrderDetailVO",
+      "name": "WorkOrderDetailVO",
+      "module": "core",
+      "pkg": "com.fixguild.core.vo",
+      "kind": "class",
+      "layer": "vo_dto",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/vo/WorkOrderDetailVO.java",
+      "summary": "工单详情视图对象",
+      "detail": "包含工单主信息、关联客户/设备/技师档案、状态日志时间线、附件元数据与派工历史。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 4,
+      "outDegree": 7
+    },
+    {
+      "id": "com.fixguild.core.vo.WorkOrderDispatchVO",
+      "name": "WorkOrderDispatchVO",
+      "module": "core",
+      "pkg": "com.fixguild.core.vo",
+      "kind": "class",
+      "layer": "vo_dto",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/vo/WorkOrderDispatchVO.java",
+      "summary": "工单派工记录视图对象",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 2,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.vo.WorkOrderLogVO",
+      "name": "WorkOrderLogVO",
+      "module": "core",
+      "pkg": "com.fixguild.core.vo",
+      "kind": "class",
+      "layer": "vo_dto",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/vo/WorkOrderLogVO.java",
+      "summary": "工单时间线日志视图对象",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 2,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.core.vo.WorkOrderVO",
+      "name": "WorkOrderVO",
+      "module": "core",
+      "pkg": "com.fixguild.core.vo",
+      "kind": "class",
+      "layer": "vo_dto",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "core/src/main/java/com/fixguild/core/vo/WorkOrderVO.java",
+      "summary": "工单列表视图对象",
+      "detail": "对外仅暴露 orderUid、orderNo 及关联对象的业务 ID，不暴露任何自增主键。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 5,
+      "outDegree": 0
     },
     {
       "id": "com.fixguild.common.annotation.IgnoreTenant",
@@ -4070,7 +5897,7 @@
       ],
       "endpoints": [],
       "inDegree": 0,
-      "outDegree": 4
+      "outDegree": 6
     },
     {
       "id": "com.fixguild.common.auth.AuthConstants",
@@ -4088,7 +5915,7 @@
       "tableName": "",
       "annotations": [],
       "endpoints": [],
-      "inDegree": 2,
+      "inDegree": 3,
       "outDegree": 0
     },
     {
@@ -4128,8 +5955,8 @@
       "tableName": "",
       "annotations": [],
       "endpoints": [],
-      "inDegree": 7,
-      "outDegree": 1
+      "inDegree": 9,
+      "outDegree": 3
     },
     {
       "id": "com.fixguild.common.auth.LoginUser",
@@ -4143,11 +5970,11 @@
       "ingressMode": "",
       "filePath": "common/src/main/java/com/fixguild/common/auth/LoginUser.java",
       "summary": "当前请求的登录用户信息",
-      "detail": "",
+      "detail": "userId 与 technicianId 仅用于服务端内部外键关联与数据权限过滤， 禁止直接暴露给前端。",
       "tableName": "",
       "annotations": [],
       "endpoints": [],
-      "inDegree": 8,
+      "inDegree": 9,
       "outDegree": 0
     },
     {
@@ -4213,7 +6040,7 @@
       ],
       "endpoints": [],
       "inDegree": 1,
-      "outDegree": 6
+      "outDegree": 10
     },
     {
       "id": "com.fixguild.common.domain.BaseEntity",
@@ -4250,7 +6077,7 @@
       "tableName": "",
       "annotations": [],
       "endpoints": [],
-      "inDegree": 10,
+      "inDegree": 14,
       "outDegree": 2
     },
     {
@@ -4269,7 +6096,7 @@
       "tableName": "",
       "annotations": [],
       "endpoints": [],
-      "inDegree": 3,
+      "inDegree": 7,
       "outDegree": 0
     },
     {
@@ -4288,7 +6115,7 @@
       "tableName": "",
       "annotations": [],
       "endpoints": [],
-      "inDegree": 9,
+      "inDegree": 21,
       "outDegree": 0
     },
     {
@@ -4311,6 +6138,44 @@
       "outDegree": 1
     },
     {
+      "id": "com.fixguild.common.dto.TechnicianIdentityDTO",
+      "name": "TechnicianIdentityDTO",
+      "module": "common",
+      "pkg": "com.fixguild.common.dto",
+      "kind": "record",
+      "layer": "vo_dto",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "common/src/main/java/com/fixguild/common/dto/TechnicianIdentityDTO.java",
+      "summary": "技师身份摘要，供跨模块解析技师登录态绑定信息",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 4,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.common.dto.UserAccountSummaryDTO",
+      "name": "UserAccountSummaryDTO",
+      "module": "common",
+      "pkg": "com.fixguild.common.dto",
+      "kind": "record",
+      "layer": "vo_dto",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "common/src/main/java/com/fixguild/common/dto/UserAccountSummaryDTO.java",
+      "summary": "用户账号摘要，供 core 等业务模块校验和展示绑定的登录账号",
+      "detail": "",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 0
+    },
+    {
       "id": "com.fixguild.common.enums.ClientCode",
       "name": "ClientCode",
       "module": "common",
@@ -4326,7 +6191,28 @@
       "tableName": "",
       "annotations": [],
       "endpoints": [],
-      "inDegree": 12,
+      "inDegree": 14,
+      "outDegree": 0
+    },
+    {
+      "id": "com.fixguild.common.enums.DataScope",
+      "name": "DataScope",
+      "module": "common",
+      "pkg": "com.fixguild.common.enums",
+      "kind": "enum",
+      "layer": "domain_enum",
+      "isCore": false,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "common/src/main/java/com/fixguild/common/enums/DataScope.java",
+      "summary": "角色数据范围",
+      "detail": "用于区分平台全租户、租户内全量、本人（如技师）与客户数据权限范围， 数值越小代表数据可见范围越宽。",
+      "tableName": "",
+      "annotations": [
+        "IgnoreTenant"
+      ],
+      "endpoints": [],
+      "inDegree": 4,
       "outDegree": 0
     },
     {
@@ -4345,7 +6231,7 @@
       "tableName": "",
       "annotations": [],
       "endpoints": [],
-      "inDegree": 8,
+      "inDegree": 12,
       "outDegree": 0
     },
     {
@@ -4364,7 +6250,7 @@
       "tableName": "",
       "annotations": [],
       "endpoints": [],
-      "inDegree": 14,
+      "inDegree": 22,
       "outDegree": 0
     },
     {
@@ -4383,7 +6269,7 @@
       "tableName": "",
       "annotations": [],
       "endpoints": [],
-      "inDegree": 2,
+      "inDegree": 3,
       "outDegree": 0
     },
     {
@@ -4402,7 +6288,7 @@
       "tableName": "",
       "annotations": [],
       "endpoints": [],
-      "inDegree": 19,
+      "inDegree": 30,
       "outDegree": 1
     },
     {
@@ -4444,7 +6330,7 @@
         "Component"
       ],
       "endpoints": [],
-      "inDegree": 2,
+      "inDegree": 3,
       "outDegree": 1
     },
     {
@@ -4490,6 +6376,44 @@
       "outDegree": 2
     },
     {
+      "id": "com.fixguild.common.provider.ITechnicianIdentityProvider",
+      "name": "ITechnicianIdentityProvider",
+      "module": "common",
+      "pkg": "com.fixguild.common.provider",
+      "kind": "interface",
+      "layer": "support",
+      "isCore": true,
+      "runtimeStage": null,
+      "ingressMode": "",
+      "filePath": "common/src/main/java/com/fixguild/common/provider/ITechnicianIdentityProvider.java",
+      "summary": "技师身份跨模块提供者",
+      "detail": "由 core 模块实现，供 account 模块在技师登录和查询当前用户信息时 定位关联的技师档案，避免 account 直接依赖 core。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 3,
+      "outDegree": 1
+    },
+    {
+      "id": "com.fixguild.common.provider.IUserAccountProvider",
+      "name": "IUserAccountProvider",
+      "module": "common",
+      "pkg": "com.fixguild.common.provider",
+      "kind": "interface",
+      "layer": "support",
+      "isCore": true,
+      "runtimeStage": 6,
+      "ingressMode": "",
+      "filePath": "common/src/main/java/com/fixguild/common/provider/IUserAccountProvider.java",
+      "summary": "用户账号跨模块提供者",
+      "detail": "由 account 模块实现，供 core 模块在技师绑定账号等场景下校验 并反查同租户用户信息，避免 core 直接依赖 account。",
+      "tableName": "",
+      "annotations": [],
+      "endpoints": [],
+      "inDegree": 2,
+      "outDegree": 1
+    },
+    {
       "id": "com.fixguild.common.tenant.MyTenantFactory",
       "name": "MyTenantFactory",
       "module": "common",
@@ -4526,7 +6450,7 @@
       "tableName": "",
       "annotations": [],
       "endpoints": [],
-      "inDegree": 5,
+      "inDegree": 9,
       "outDegree": 2
     }
   ],
@@ -5625,6 +7549,33 @@
     },
     {
       "source": "com.fixguild.account.service.auth.impl.AuthServiceImpl",
+      "target": "com.fixguild.common.dto.TechnicianIdentityDTO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.account.service.auth.impl.AuthServiceImpl",
+      "target": "com.fixguild.common.enums.ClientCode",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.account.service.auth.impl.AuthServiceImpl",
+      "target": "com.fixguild.common.enums.DataScope",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.account.service.auth.impl.AuthServiceImpl",
       "target": "com.fixguild.common.enums.EnableStatus",
       "kind": "uses",
       "label": "类型引用",
@@ -5644,6 +7595,15 @@
     {
       "source": "com.fixguild.account.service.auth.impl.AuthServiceImpl",
       "target": "com.fixguild.common.exception.BusinessException",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.account.service.auth.impl.AuthServiceImpl",
+      "target": "com.fixguild.common.provider.ITechnicianIdentityProvider",
       "kind": "uses",
       "label": "类型引用",
       "shortLabel": "",
@@ -5784,6 +7744,17 @@
     },
     {
       "source": "com.fixguild.account.service.auth.impl.LoginServiceImpl",
+      "target": "com.fixguild.account.service.auth.AuthService",
+      "kind": "injects",
+      "label": "注入并调用 resolveDataScope",
+      "shortLabel": "",
+      "methods": [
+        "resolveDataScope"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.account.service.auth.impl.LoginServiceImpl",
       "target": "com.fixguild.account.support.AccountCredentialGenerator",
       "kind": "calls",
       "label": "静态调用 matchesPassword",
@@ -5876,6 +7847,15 @@
     },
     {
       "source": "com.fixguild.account.service.auth.impl.LoginServiceImpl",
+      "target": "com.fixguild.common.dto.TechnicianIdentityDTO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.account.service.auth.impl.LoginServiceImpl",
       "target": "com.fixguild.common.enums.ClientCode",
       "kind": "uses",
       "label": "类型引用",
@@ -5904,6 +7884,15 @@
     {
       "source": "com.fixguild.account.service.auth.impl.LoginServiceImpl",
       "target": "com.fixguild.common.exception.BusinessException",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.account.service.auth.impl.LoginServiceImpl",
+      "target": "com.fixguild.common.provider.ITechnicianIdentityProvider",
       "kind": "uses",
       "label": "类型引用",
       "shortLabel": "",
@@ -6038,6 +8027,45 @@
     {
       "source": "com.fixguild.account.service.common.impl.CurrentUserServiceImpl",
       "target": "com.fixguild.common.exception.BusinessException",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.account.service.common.impl.UserAccountProviderImpl",
+      "target": "com.fixguild.common.provider.IUserAccountProvider",
+      "kind": "implements",
+      "label": "实现接口 IUserAccountProvider",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.account.service.common.impl.UserAccountProviderImpl",
+      "target": "com.fixguild.account.mapper.SysUserMapper",
+      "kind": "injects",
+      "label": "注入并调用 selectOneByQuery / selectListByQuery",
+      "shortLabel": "",
+      "methods": [
+        "selectListByQuery",
+        "selectOneByQuery"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.account.service.common.impl.UserAccountProviderImpl",
+      "target": "com.fixguild.account.entity.SysUserEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.account.service.common.impl.UserAccountProviderImpl",
+      "target": "com.fixguild.common.dto.UserAccountSummaryDTO",
       "kind": "uses",
       "label": "类型引用",
       "shortLabel": "",
@@ -6659,7 +8687,7 @@
     },
     {
       "source": "com.fixguild.account.service.tenant.impl.TenantProvisionServiceImpl",
-      "target": "com.fixguild.account.enums.DataScope",
+      "target": "com.fixguild.common.enums.DataScope",
       "kind": "uses",
       "label": "类型引用",
       "shortLabel": "",
@@ -6884,7 +8912,7 @@
     },
     {
       "source": "com.fixguild.account.service.tenant.impl.TenantRoleServiceImpl",
-      "target": "com.fixguild.account.enums.DataScope",
+      "target": "com.fixguild.common.enums.DataScope",
       "kind": "uses",
       "label": "类型引用",
       "shortLabel": "",
@@ -7287,6 +9315,423 @@
       "implicit": false
     },
     {
+      "source": "com.fixguild.core.controller.tenant.TenantCustomerController",
+      "target": "com.fixguild.core.service.tenant.TenantCustomerService",
+      "kind": "injects",
+      "label": "注入并调用 page / create / update / detail",
+      "shortLabel": "",
+      "methods": [
+        "create",
+        "detail",
+        "page",
+        "update"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.common.config.SaTokenConfig",
+      "target": "com.fixguild.core.controller.tenant.TenantCustomerController",
+      "kind": "aop",
+      "label": "SaInterceptor 校验 @SaCheckPermission / @SaCheckRole",
+      "shortLabel": "校验权限注解",
+      "methods": [],
+      "implicit": true
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantCustomerController",
+      "target": "com.fixguild.common.domain.CommonResponse",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantCustomerController",
+      "target": "com.fixguild.common.domain.PageResult",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantCustomerController",
+      "target": "com.fixguild.core.param.CoreUidParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantCustomerController",
+      "target": "com.fixguild.core.param.CustomerCreateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantCustomerController",
+      "target": "com.fixguild.core.param.CustomerPageParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantCustomerController",
+      "target": "com.fixguild.core.param.CustomerUpdateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantCustomerController",
+      "target": "com.fixguild.core.vo.CustomerVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantEquipmentController",
+      "target": "com.fixguild.core.service.tenant.TenantEquipmentService",
+      "kind": "injects",
+      "label": "注入并调用 page / create / update / detail",
+      "shortLabel": "",
+      "methods": [
+        "create",
+        "detail",
+        "page",
+        "update"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.common.config.SaTokenConfig",
+      "target": "com.fixguild.core.controller.tenant.TenantEquipmentController",
+      "kind": "aop",
+      "label": "SaInterceptor 校验 @SaCheckPermission / @SaCheckRole",
+      "shortLabel": "校验权限注解",
+      "methods": [],
+      "implicit": true
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantEquipmentController",
+      "target": "com.fixguild.common.domain.CommonResponse",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantEquipmentController",
+      "target": "com.fixguild.common.domain.PageResult",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantEquipmentController",
+      "target": "com.fixguild.core.param.CoreUidParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantEquipmentController",
+      "target": "com.fixguild.core.param.EquipmentCreateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantEquipmentController",
+      "target": "com.fixguild.core.param.EquipmentPageParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantEquipmentController",
+      "target": "com.fixguild.core.param.EquipmentUpdateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantEquipmentController",
+      "target": "com.fixguild.core.vo.EquipmentVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantTechnicianController",
+      "target": "com.fixguild.core.service.tenant.TenantTechnicianService",
+      "kind": "injects",
+      "label": "注入并调用 page / create / update / changeStatus 等",
+      "shortLabel": "",
+      "methods": [
+        "changeStatus",
+        "create",
+        "page",
+        "update",
+        "workload"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.common.config.SaTokenConfig",
+      "target": "com.fixguild.core.controller.tenant.TenantTechnicianController",
+      "kind": "aop",
+      "label": "SaInterceptor 校验 @SaCheckPermission / @SaCheckRole",
+      "shortLabel": "校验权限注解",
+      "methods": [],
+      "implicit": true
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantTechnicianController",
+      "target": "com.fixguild.common.domain.CommonResponse",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantTechnicianController",
+      "target": "com.fixguild.common.domain.PageResult",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantTechnicianController",
+      "target": "com.fixguild.core.param.TechnicianCreateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantTechnicianController",
+      "target": "com.fixguild.core.param.TechnicianPageParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantTechnicianController",
+      "target": "com.fixguild.core.param.TechnicianStatusParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantTechnicianController",
+      "target": "com.fixguild.core.param.TechnicianUpdateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantTechnicianController",
+      "target": "com.fixguild.core.param.TechnicianWorkloadParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantTechnicianController",
+      "target": "com.fixguild.core.vo.TechnicianVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantTechnicianController",
+      "target": "com.fixguild.core.vo.TechnicianWorkloadVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantWorkOrderController",
+      "target": "com.fixguild.core.service.tenant.TenantWorkOrderService",
+      "kind": "injects",
+      "label": "注入并调用 page / detail / create / update",
+      "shortLabel": "",
+      "methods": [
+        "create",
+        "detail",
+        "page",
+        "update"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.common.config.SaTokenConfig",
+      "target": "com.fixguild.core.controller.tenant.TenantWorkOrderController",
+      "kind": "aop",
+      "label": "SaInterceptor 校验 @SaCheckPermission / @SaCheckRole",
+      "shortLabel": "校验权限注解",
+      "methods": [],
+      "implicit": true
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantWorkOrderController",
+      "target": "com.fixguild.common.auth.AuthConstants",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantWorkOrderController",
+      "target": "com.fixguild.common.domain.CommonResponse",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantWorkOrderController",
+      "target": "com.fixguild.common.domain.PageResult",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantWorkOrderController",
+      "target": "com.fixguild.core.param.WorkOrderCreateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantWorkOrderController",
+      "target": "com.fixguild.core.param.WorkOrderPageParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantWorkOrderController",
+      "target": "com.fixguild.core.param.WorkOrderUidParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantWorkOrderController",
+      "target": "com.fixguild.core.param.WorkOrderUpdateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantWorkOrderController",
+      "target": "com.fixguild.core.vo.WorkOrderCreateVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantWorkOrderController",
+      "target": "com.fixguild.core.vo.WorkOrderDetailVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.controller.tenant.TenantWorkOrderController",
+      "target": "com.fixguild.core.vo.WorkOrderVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.dto.WorkOrderEventDTO",
+      "target": "com.fixguild.core.enums.WorkOrderAction",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.dto.WorkOrderEventDTO",
+      "target": "com.fixguild.core.enums.WorkOrderEventType",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.dto.WorkOrderEventDTO",
+      "target": "com.fixguild.core.enums.WorkOrderStatus",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
       "source": "com.fixguild.core.entity.CustomerEntity",
       "target": "com.fixguild.common.domain.TenantEntity",
       "kind": "extends",
@@ -7359,6 +9804,15 @@
       "implicit": false
     },
     {
+      "source": "com.fixguild.core.enums.WorkOrderEventType",
+      "target": "com.fixguild.core.enums.WorkOrderAction",
+      "kind": "uses",
+      "label": "同包类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
       "source": "com.fixguild.core.enums.WorkOrderStatus",
       "target": "com.fixguild.core.enums.WorkOrderAction",
       "kind": "calls",
@@ -7372,6 +9826,51 @@
     {
       "source": "com.fixguild.core.enums.WorkOrderStatus",
       "target": "com.fixguild.common.exception.BusinessException",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.event.LoggingWorkOrderEventPublisher",
+      "target": "com.fixguild.core.event.WorkOrderEventPublisher",
+      "kind": "implements",
+      "label": "实现接口 WorkOrderEventPublisher",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.event.LoggingWorkOrderEventPublisher",
+      "target": "com.fixguild.core.dto.WorkOrderEventDTO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.event.WorkOrderEventDispatcher",
+      "target": "com.fixguild.core.dto.WorkOrderEventDTO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.event.WorkOrderEventDispatcher",
+      "target": "com.fixguild.core.event.WorkOrderEventPublisher",
+      "kind": "uses",
+      "label": "同包类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.event.WorkOrderEventPublisher",
+      "target": "com.fixguild.core.dto.WorkOrderEventDTO",
       "kind": "uses",
       "label": "类型引用",
       "shortLabel": "",
@@ -7460,6 +9959,1640 @@
       "implicit": false
     },
     {
+      "source": "com.fixguild.core.param.CustomerPageParam",
+      "target": "com.fixguild.common.domain.PageParam",
+      "kind": "extends",
+      "label": "继承 PageParam",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.param.EquipmentPageParam",
+      "target": "com.fixguild.common.domain.PageParam",
+      "kind": "extends",
+      "label": "继承 PageParam",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.param.TechnicianPageParam",
+      "target": "com.fixguild.common.domain.PageParam",
+      "kind": "extends",
+      "label": "继承 PageParam",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.param.WorkOrderCreateParam",
+      "target": "com.fixguild.core.param.WorkOrderAttachmentParam",
+      "kind": "uses",
+      "label": "同包类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.param.WorkOrderPageParam",
+      "target": "com.fixguild.common.domain.PageParam",
+      "kind": "extends",
+      "label": "继承 PageParam",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.common.impl.TechnicianIdentityProviderImpl",
+      "target": "com.fixguild.common.provider.ITechnicianIdentityProvider",
+      "kind": "implements",
+      "label": "实现接口 ITechnicianIdentityProvider",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.common.impl.TechnicianIdentityProviderImpl",
+      "target": "com.fixguild.core.mapper.TechnicianMapper",
+      "kind": "injects",
+      "label": "注入并调用 selectOneByQuery",
+      "shortLabel": "",
+      "methods": [
+        "selectOneByQuery"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.common.impl.TechnicianIdentityProviderImpl",
+      "target": "com.fixguild.common.dto.TechnicianIdentityDTO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.common.impl.TechnicianIdentityProviderImpl",
+      "target": "com.fixguild.core.entity.TechnicianEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantCustomerService",
+      "target": "com.fixguild.common.domain.PageResult",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantCustomerService",
+      "target": "com.fixguild.common.exception.BusinessException",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantCustomerService",
+      "target": "com.fixguild.core.param.CustomerCreateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantCustomerService",
+      "target": "com.fixguild.core.param.CustomerPageParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantCustomerService",
+      "target": "com.fixguild.core.param.CustomerUpdateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantCustomerService",
+      "target": "com.fixguild.core.vo.CustomerVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantEquipmentService",
+      "target": "com.fixguild.common.domain.PageResult",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantEquipmentService",
+      "target": "com.fixguild.common.exception.BusinessException",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantEquipmentService",
+      "target": "com.fixguild.core.param.EquipmentCreateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantEquipmentService",
+      "target": "com.fixguild.core.param.EquipmentPageParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantEquipmentService",
+      "target": "com.fixguild.core.param.EquipmentUpdateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantEquipmentService",
+      "target": "com.fixguild.core.vo.EquipmentVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantTechnicianService",
+      "target": "com.fixguild.common.domain.PageResult",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantTechnicianService",
+      "target": "com.fixguild.common.exception.BusinessException",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantTechnicianService",
+      "target": "com.fixguild.core.param.TechnicianCreateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantTechnicianService",
+      "target": "com.fixguild.core.param.TechnicianPageParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantTechnicianService",
+      "target": "com.fixguild.core.param.TechnicianStatusParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantTechnicianService",
+      "target": "com.fixguild.core.param.TechnicianUpdateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantTechnicianService",
+      "target": "com.fixguild.core.param.TechnicianWorkloadParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantTechnicianService",
+      "target": "com.fixguild.core.vo.TechnicianVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantTechnicianService",
+      "target": "com.fixguild.core.vo.TechnicianWorkloadVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantWorkOrderService",
+      "target": "com.fixguild.common.domain.PageResult",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantWorkOrderService",
+      "target": "com.fixguild.core.param.WorkOrderCreateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantWorkOrderService",
+      "target": "com.fixguild.core.param.WorkOrderPageParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantWorkOrderService",
+      "target": "com.fixguild.core.param.WorkOrderUpdateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantWorkOrderService",
+      "target": "com.fixguild.core.vo.WorkOrderCreateVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantWorkOrderService",
+      "target": "com.fixguild.core.vo.WorkOrderDetailVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.TenantWorkOrderService",
+      "target": "com.fixguild.core.vo.WorkOrderVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantCustomerServiceImpl",
+      "target": "com.fixguild.core.service.tenant.TenantCustomerService",
+      "kind": "implements",
+      "label": "实现接口 TenantCustomerService",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantCustomerServiceImpl",
+      "target": "com.fixguild.core.mapper.CustomerMapper",
+      "kind": "injects",
+      "label": "注入并调用 paginate / selectCountByQuery / insert / update 等",
+      "shortLabel": "",
+      "methods": [
+        "insert",
+        "paginate",
+        "selectCountByQuery",
+        "selectOneByQuery",
+        "update"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantCustomerServiceImpl",
+      "target": "com.fixguild.common.tenant.TenantContext",
+      "kind": "calls",
+      "label": "静态调用 requireTenantId",
+      "shortLabel": "",
+      "methods": [
+        "requireTenantId"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantCustomerServiceImpl",
+      "target": "com.fixguild.common.domain.PageResult",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantCustomerServiceImpl",
+      "target": "com.fixguild.common.enums.EnableStatus",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantCustomerServiceImpl",
+      "target": "com.fixguild.common.enums.ErrorCode",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantCustomerServiceImpl",
+      "target": "com.fixguild.common.exception.BusinessException",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantCustomerServiceImpl",
+      "target": "com.fixguild.core.entity.CustomerEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantCustomerServiceImpl",
+      "target": "com.fixguild.core.param.CustomerCreateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantCustomerServiceImpl",
+      "target": "com.fixguild.core.param.CustomerPageParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantCustomerServiceImpl",
+      "target": "com.fixguild.core.param.CustomerUpdateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantCustomerServiceImpl",
+      "target": "com.fixguild.core.vo.CustomerVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "target": "com.fixguild.core.service.tenant.TenantEquipmentService",
+      "kind": "implements",
+      "label": "实现接口 TenantEquipmentService",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "target": "com.fixguild.core.mapper.EquipmentMapper",
+      "kind": "injects",
+      "label": "注入并调用 paginate / selectCountByQuery / insert / update 等",
+      "shortLabel": "",
+      "methods": [
+        "insert",
+        "paginate",
+        "selectCountByQuery",
+        "selectOneByQuery",
+        "update"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "target": "com.fixguild.core.mapper.CustomerMapper",
+      "kind": "injects",
+      "label": "注入并调用 selectOneByQuery / selectListByQuery",
+      "shortLabel": "",
+      "methods": [
+        "selectListByQuery",
+        "selectOneByQuery"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "target": "com.fixguild.common.tenant.TenantContext",
+      "kind": "calls",
+      "label": "静态调用 requireTenantId",
+      "shortLabel": "",
+      "methods": [
+        "requireTenantId"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "target": "com.fixguild.common.domain.PageResult",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "target": "com.fixguild.common.enums.EnableStatus",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "target": "com.fixguild.common.enums.ErrorCode",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "target": "com.fixguild.common.exception.BusinessException",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "target": "com.fixguild.core.entity.CustomerEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "target": "com.fixguild.core.entity.EquipmentEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "target": "com.fixguild.core.enums.EquipmentStatus",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "target": "com.fixguild.core.param.EquipmentCreateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "target": "com.fixguild.core.param.EquipmentPageParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "target": "com.fixguild.core.param.EquipmentUpdateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantEquipmentServiceImpl",
+      "target": "com.fixguild.core.vo.EquipmentVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.core.service.tenant.TenantTechnicianService",
+      "kind": "implements",
+      "label": "实现接口 TenantTechnicianService",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.core.mapper.TechnicianMapper",
+      "kind": "injects",
+      "label": "注入并调用 paginate / selectCountByQuery / insert / update 等",
+      "shortLabel": "",
+      "methods": [
+        "insert",
+        "paginate",
+        "selectCountByQuery",
+        "selectListByQuery",
+        "selectOneByQuery",
+        "update"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.core.mapper.WorkOrderMapper",
+      "kind": "injects",
+      "label": "注入并调用 selectListByQuery",
+      "shortLabel": "",
+      "methods": [
+        "selectListByQuery"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.common.provider.IUserAccountProvider",
+      "kind": "injects",
+      "label": "注入并调用 mapByTenantAndIds / findByTenantAndUid",
+      "shortLabel": "",
+      "methods": [
+        "findByTenantAndUid",
+        "mapByTenantAndIds"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.common.auth.LoginContext",
+      "kind": "calls",
+      "label": "静态调用 getUserCode",
+      "shortLabel": "",
+      "methods": [
+        "getUserCode"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.common.tenant.TenantContext",
+      "kind": "calls",
+      "label": "静态调用 requireTenantId",
+      "shortLabel": "",
+      "methods": [
+        "requireTenantId"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.common.domain.PageResult",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.common.dto.UserAccountSummaryDTO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.common.enums.ClientCode",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.common.enums.EnableStatus",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.common.enums.ErrorCode",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.common.exception.BusinessException",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.core.entity.TechnicianEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.core.entity.WorkOrderEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.core.enums.TechnicianStatus",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.core.enums.WorkOrderStatus",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.core.param.TechnicianCreateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.core.param.TechnicianPageParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.core.param.TechnicianStatusParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.core.param.TechnicianUpdateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.core.param.TechnicianWorkloadParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.core.vo.TechnicianVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantTechnicianServiceImpl",
+      "target": "com.fixguild.core.vo.TechnicianWorkloadVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.service.tenant.TenantWorkOrderService",
+      "kind": "implements",
+      "label": "实现接口 TenantWorkOrderService",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.mapper.WorkOrderMapper",
+      "kind": "injects",
+      "label": "注入并调用 paginate / updateEditableFieldsWithOptimisticLock / insert / selectOneByQuery",
+      "shortLabel": "",
+      "methods": [
+        "insert",
+        "paginate",
+        "selectOneByQuery",
+        "updateEditableFieldsWithOptimisticLock"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.mapper.WorkOrderLogMapper",
+      "kind": "injects",
+      "label": "注入并调用 insert",
+      "shortLabel": "",
+      "methods": [
+        "insert"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.mapper.WorkOrderAttachmentMapper",
+      "kind": "injects",
+      "label": "注入并调用 insert",
+      "shortLabel": "",
+      "methods": [
+        "insert"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.mapper.CustomerMapper",
+      "kind": "injects",
+      "label": "注入并调用 selectOneByQuery",
+      "shortLabel": "",
+      "methods": [
+        "selectOneByQuery"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.mapper.EquipmentMapper",
+      "kind": "injects",
+      "label": "注入并调用 selectOneByQuery",
+      "shortLabel": "",
+      "methods": [
+        "selectOneByQuery"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.mapper.TechnicianMapper",
+      "kind": "injects",
+      "label": "注入并调用 selectOneByQuery",
+      "shortLabel": "",
+      "methods": [
+        "selectOneByQuery"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.support.WorkOrderNoGenerator",
+      "kind": "injects",
+      "label": "注入并调用 nextOrderNo",
+      "shortLabel": "",
+      "methods": [
+        "nextOrderNo"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.support.WorkOrderCommandExecutor",
+      "kind": "injects",
+      "label": "注入并调用 execute",
+      "shortLabel": "",
+      "methods": [
+        "execute"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.event.WorkOrderEventDispatcher",
+      "kind": "injects",
+      "label": "注入并调用 publishAfterCommit",
+      "shortLabel": "",
+      "methods": [
+        "publishAfterCommit"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "kind": "injects",
+      "label": "注入并调用 toVOList / toDetailVO",
+      "shortLabel": "",
+      "methods": [
+        "toDetailVO",
+        "toVOList"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.common.auth.LoginContext",
+      "kind": "calls",
+      "label": "静态调用 requireLoginUser / getUserCode",
+      "shortLabel": "",
+      "methods": [
+        "getUserCode",
+        "requireLoginUser"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.common.tenant.TenantContext",
+      "kind": "calls",
+      "label": "静态调用 requireTenantId",
+      "shortLabel": "",
+      "methods": [
+        "requireTenantId"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.enums.WorkOrderStatus",
+      "kind": "calls",
+      "label": "静态调用 fromName",
+      "shortLabel": "",
+      "methods": [
+        "fromName"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.support.WorkOrderRequestIdResolver",
+      "kind": "calls",
+      "label": "静态调用 resolve",
+      "shortLabel": "",
+      "methods": [
+        "resolve"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.common.auth.LoginUser",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.common.domain.PageResult",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.common.enums.EnableStatus",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.common.enums.ErrorCode",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.common.enums.YesNo",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.common.exception.BusinessException",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.common.filter.TraceIdFilter",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.dto.WorkOrderEventDTO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.entity.CustomerEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.entity.EquipmentEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.entity.TechnicianEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.entity.WorkOrderAttachmentEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.entity.WorkOrderEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.entity.WorkOrderLogEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.enums.EquipmentStatus",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.enums.WorkOrderAction",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.enums.WorkOrderAttachmentType",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.enums.WorkOrderEventType",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.enums.WorkOrderOperatorType",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.enums.WorkOrderPriority",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.enums.WorkOrderSource",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.param.WorkOrderAttachmentParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.param.WorkOrderCreateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.param.WorkOrderPageParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.param.WorkOrderUpdateParam",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.vo.WorkOrderCreateVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.vo.WorkOrderDetailVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.service.tenant.impl.TenantWorkOrderServiceImpl",
+      "target": "com.fixguild.core.vo.WorkOrderVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderCommandExecutor",
+      "target": "com.fixguild.core.mapper.WorkOrderCommandMapper",
+      "kind": "injects",
+      "label": "注入并调用 markSuccess / insert / selectOneByQuery / claimRetryIfFailed 等",
+      "shortLabel": "",
+      "methods": [
+        "claimRetryIfFailed",
+        "insert",
+        "markFailed",
+        "markSuccess",
+        "selectOneByQuery"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderCommandExecutor",
+      "target": "com.fixguild.common.enums.ErrorCode",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderCommandExecutor",
+      "target": "com.fixguild.common.exception.BusinessException",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderCommandExecutor",
+      "target": "com.fixguild.core.entity.WorkOrderCommandEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderCommandExecutor",
+      "target": "com.fixguild.core.enums.WorkOrderAction",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderCommandExecutor",
+      "target": "com.fixguild.core.enums.WorkOrderCommandStatus",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderNoGenerator",
+      "target": "com.fixguild.core.mapper.WorkOrderSeqMapper",
+      "kind": "injects",
+      "label": "注入并调用 selectForUpdate / updateCurrentValue / insert",
+      "shortLabel": "",
+      "methods": [
+        "insert",
+        "selectForUpdate",
+        "updateCurrentValue"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderNoGenerator",
+      "target": "com.fixguild.common.enums.ErrorCode",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderNoGenerator",
+      "target": "com.fixguild.common.exception.BusinessException",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderNoGenerator",
+      "target": "com.fixguild.core.entity.WorkOrderSeqEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.mapper.CustomerMapper",
+      "kind": "injects",
+      "label": "注入并调用 selectOneByQuery / selectListByQuery",
+      "shortLabel": "",
+      "methods": [
+        "selectListByQuery",
+        "selectOneByQuery"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.mapper.EquipmentMapper",
+      "kind": "injects",
+      "label": "注入并调用 selectOneByQuery / selectListByQuery",
+      "shortLabel": "",
+      "methods": [
+        "selectListByQuery",
+        "selectOneByQuery"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.mapper.TechnicianMapper",
+      "kind": "injects",
+      "label": "注入并调用 selectOneByQuery / selectListByQuery",
+      "shortLabel": "",
+      "methods": [
+        "selectListByQuery",
+        "selectOneByQuery"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.mapper.WorkOrderLogMapper",
+      "kind": "injects",
+      "label": "注入并调用 selectListByQuery",
+      "shortLabel": "",
+      "methods": [
+        "selectListByQuery"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.mapper.WorkOrderAttachmentMapper",
+      "kind": "injects",
+      "label": "注入并调用 selectListByQuery",
+      "shortLabel": "",
+      "methods": [
+        "selectListByQuery"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.mapper.WorkOrderDispatchMapper",
+      "kind": "injects",
+      "label": "注入并调用 selectListByQuery",
+      "shortLabel": "",
+      "methods": [
+        "selectListByQuery"
+      ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.common.aspect.IgnoreTenantAspect",
+      "target": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "kind": "aop",
+      "label": "AOP 拦截 @IgnoreTenant（临时关闭租户 SQL 过滤）",
+      "shortLabel": "AOP @IgnoreTenant",
+      "methods": [],
+      "implicit": true
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.entity.CustomerEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.entity.EquipmentEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.entity.TechnicianEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.entity.WorkOrderAttachmentEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.entity.WorkOrderDispatchEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.entity.WorkOrderEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.entity.WorkOrderLogEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.vo.CustomerVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.vo.EquipmentVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.vo.TechnicianVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.vo.WorkOrderAttachmentVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.vo.WorkOrderDetailVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.vo.WorkOrderDispatchVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.vo.WorkOrderLogVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderQuerySupport",
+      "target": "com.fixguild.core.vo.WorkOrderVO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderRequestIdResolver",
+      "target": "com.fixguild.common.enums.ErrorCode",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.support.WorkOrderRequestIdResolver",
+      "target": "com.fixguild.common.exception.BusinessException",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.vo.WorkOrderDetailVO",
+      "target": "com.fixguild.core.vo.WorkOrderVO",
+      "kind": "extends",
+      "label": "继承 WorkOrderVO",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.vo.WorkOrderDetailVO",
+      "target": "com.fixguild.core.vo.CustomerVO",
+      "kind": "uses",
+      "label": "同包类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.vo.WorkOrderDetailVO",
+      "target": "com.fixguild.core.vo.EquipmentVO",
+      "kind": "uses",
+      "label": "同包类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.vo.WorkOrderDetailVO",
+      "target": "com.fixguild.core.vo.TechnicianVO",
+      "kind": "uses",
+      "label": "同包类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.vo.WorkOrderDetailVO",
+      "target": "com.fixguild.core.vo.WorkOrderAttachmentVO",
+      "kind": "uses",
+      "label": "同包类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.vo.WorkOrderDetailVO",
+      "target": "com.fixguild.core.vo.WorkOrderDispatchVO",
+      "kind": "uses",
+      "label": "同包类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.core.vo.WorkOrderDetailVO",
+      "target": "com.fixguild.core.vo.WorkOrderLogVO",
+      "kind": "uses",
+      "label": "同包类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
       "source": "com.fixguild.common.aspect.IgnoreTenantAspect",
       "target": "com.fixguild.common.tenant.TenantContext",
       "kind": "calls",
@@ -7470,6 +11603,24 @@
         "isIgnore",
         "setIgnore"
       ],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.common.auth.LoginContext",
+      "target": "com.fixguild.common.enums.ErrorCode",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.common.auth.LoginContext",
+      "target": "com.fixguild.common.exception.BusinessException",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
       "implicit": false
     },
     {
@@ -7525,6 +11676,15 @@
       "shortLabel": "",
       "methods": [],
       "implicit": false
+    },
+    {
+      "source": "com.fixguild.common.aspect.IgnoreTenantAspect",
+      "target": "com.fixguild.common.enums.DataScope",
+      "kind": "aop",
+      "label": "AOP 拦截 @IgnoreTenant（临时关闭租户 SQL 过滤）",
+      "shortLabel": "AOP @IgnoreTenant",
+      "methods": [],
+      "implicit": true
     },
     {
       "source": "com.fixguild.common.exception.BusinessException",
@@ -7656,6 +11816,24 @@
     {
       "source": "com.fixguild.common.listener.AuditFieldListener",
       "target": "com.fixguild.common.domain.BaseEntity",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.common.provider.ITechnicianIdentityProvider",
+      "target": "com.fixguild.common.dto.TechnicianIdentityDTO",
+      "kind": "uses",
+      "label": "类型引用",
+      "shortLabel": "",
+      "methods": [],
+      "implicit": false
+    },
+    {
+      "source": "com.fixguild.common.provider.IUserAccountProvider",
+      "target": "com.fixguild.common.dto.UserAccountSummaryDTO",
       "kind": "uses",
       "label": "类型引用",
       "shortLabel": "",

@@ -1,6 +1,6 @@
 # Fixguild · 匠盟 · 架构依赖与调用关系全景
 
-> 自动生成时间：`2026-12-07 11:40` · 覆盖 **4 个模块 / 36 个包 / 126 个主代码类 / 346 条依赖与调用关系**。
+> 自动生成时间：`2026-12-11 12:25` · 覆盖 **4 个模块 / 47 个包 / 189 个主代码类 / 583 条依赖与调用关系**。
 >
 > 💡 **交互式探索**：在浏览器直接打开离线图谱 **[dependency-graph.html](dependency-graph.html)**，支持模块/分层过滤、关键词与权限码检索、点击节点高亮上下游以及「聚焦调用树」视图。
 >
@@ -15,8 +15,8 @@
 |---|---:|---|---|
 | **`web`** | 3 | `common`、`account`、`core` | 应用启动入口、跨模块组件装配与公共基础接口（不写核心业务逻辑）（允许依赖 common / account / core；禁止写核心业务逻辑） |
 | **`account`** | 78 | `common` | 平台端/租户端/技师端三端登录、租户管理、RBAC 用户/角色/菜单与权限加载（仅允许依赖 common；禁止依赖 core / web） |
-| **`core`** | 20 | `common` | 工单状态机、派工、客户、设备、技师、附件与序列号等核心业务领域（M3 演进中）（仅允许依赖 common；禁止依赖 account / web） |
-| **`common`** | 25 | 无（基础层） | 统一响应/分页/实体基类、全局异常处理、TraceId、Sa-Token 鉴权拦截、多租户上下文与 MyBatis-Flex 配置（不依赖任何业务模块，只沉淀与业务无关的公共能力） |
+| **`core`** | 78 | `common` | 工单状态机、派工、客户、设备、技师、附件与序列号等核心业务领域（M3 演进中）（仅允许依赖 common；禁止依赖 account / web） |
+| **`common`** | 30 | 无（基础层） | 统一响应/分页/实体基类、全局异常处理、TraceId、Sa-Token 鉴权拦截、多租户上下文与 MyBatis-Flex 配置（不依赖任何业务模块，只沉淀与业务无关的公共能力） |
 
 ---
 
@@ -28,8 +28,8 @@
 flowchart TB
     M_web["web (3 类)\nweb（启动与聚合）"]
     M_account["account (78 类)\naccount（账号与权限）"]
-    M_core["core (20 类)\ncore（工单核心）"]
-    M_common["common (25 类)\ncommon（公共基础设施）"]
+    M_core["core (78 类)\ncore（工单核心）"]
+    M_common["common (30 类)\ncommon（公共基础设施）"]
     M_account --> M_common
     M_core --> M_common
     M_web --> M_common
@@ -62,7 +62,7 @@ flowchart LR
         N_com_fixguild_account_service_auth["account.service.auth (3)"]
         N_com_fixguild_account_service_auth_impl["account.service.auth.impl (3)"]
         N_com_fixguild_account_service_common["account.service.common (1)"]
-        N_com_fixguild_account_service_common_impl["account.service.common.impl (1)"]
+        N_com_fixguild_account_service_common_impl["account.service.common.impl (2)"]
         N_com_fixguild_account_service_platform["account.service.platform (1)"]
         N_com_fixguild_account_service_platform_impl["account.service.platform.impl (1)"]
         N_com_fixguild_account_service_tenant["account.service.tenant (4)"]
@@ -70,9 +70,15 @@ flowchart LR
         N_com_fixguild_account_support["account.support (3)"]
     end
     subgraph SG_core["core（工单核心）"]
+        N_com_fixguild_core_controller_tenant["core.controller.tenant (4)"]
         N_com_fixguild_core_entity["core.entity (9)"]
-        N_com_fixguild_core_enums["core.enums (2)"]
+        N_com_fixguild_core_enums["core.enums (12)"]
+        N_com_fixguild_core_event["core.event (3)"]
         N_com_fixguild_core_mapper["core.mapper (9)"]
+        N_com_fixguild_core_service_common_impl["core.service.common.impl (1)"]
+        N_com_fixguild_core_service_tenant["core.service.tenant (4)"]
+        N_com_fixguild_core_service_tenant_impl["core.service.tenant.impl (4)"]
+        N_com_fixguild_core_support["core.support (4)"]
     end
     subgraph SG_common["common（公共基础设施）"]
         N_com_fixguild_common_annotation["common.annotation (1)"]
@@ -83,6 +89,7 @@ flowchart LR
         N_com_fixguild_common_filter["common.filter (1)"]
         N_com_fixguild_common_interceptor["common.interceptor (1)"]
         N_com_fixguild_common_listener["common.listener (1)"]
+        N_com_fixguild_common_provider["common.provider (2)"]
         N_com_fixguild_common_tenant["common.tenant (2)"]
     end
     N_com_fixguild_account_controller_common --> N_com_fixguild_account_service_auth
@@ -106,6 +113,7 @@ flowchart LR
     N_com_fixguild_account_service_common_impl --> N_com_fixguild_account_mapper
     N_com_fixguild_account_service_common_impl --> N_com_fixguild_account_security
     N_com_fixguild_account_service_common_impl --> N_com_fixguild_account_support
+    N_com_fixguild_account_service_common_impl --> N_com_fixguild_common_provider
     N_com_fixguild_account_service_platform_impl --> N_com_fixguild_account_service_platform
     N_com_fixguild_account_service_platform_impl --> N_com_fixguild_account_mapper
     N_com_fixguild_account_service_platform_impl --> N_com_fixguild_account_service_tenant
@@ -118,7 +126,21 @@ flowchart LR
     N_com_fixguild_common_aspect -.-> N_com_fixguild_account_service_tenant_impl
     N_com_fixguild_account_service_tenant_impl --> N_com_fixguild_common_tenant
     N_com_fixguild_account_service_tenant_impl --> N_com_fixguild_account_security
+    N_com_fixguild_core_controller_tenant --> N_com_fixguild_core_service_tenant
+    N_com_fixguild_common_config -.-> N_com_fixguild_core_controller_tenant
     N_com_fixguild_core_mapper --> N_com_fixguild_core_entity
+    N_com_fixguild_core_service_common_impl --> N_com_fixguild_common_provider
+    N_com_fixguild_core_service_common_impl --> N_com_fixguild_core_mapper
+    N_com_fixguild_core_service_tenant_impl --> N_com_fixguild_core_service_tenant
+    N_com_fixguild_core_service_tenant_impl --> N_com_fixguild_core_mapper
+    N_com_fixguild_core_service_tenant_impl --> N_com_fixguild_common_tenant
+    N_com_fixguild_core_service_tenant_impl --> N_com_fixguild_core_enums
+    N_com_fixguild_core_service_tenant_impl --> N_com_fixguild_common_provider
+    N_com_fixguild_core_service_tenant_impl --> N_com_fixguild_common_auth
+    N_com_fixguild_core_service_tenant_impl --> N_com_fixguild_core_support
+    N_com_fixguild_core_service_tenant_impl --> N_com_fixguild_core_event
+    N_com_fixguild_core_support --> N_com_fixguild_core_mapper
+    N_com_fixguild_common_aspect -.-> N_com_fixguild_core_support
     N_com_fixguild_common_aspect --> N_com_fixguild_common_tenant
     N_com_fixguild_common_config --> N_com_fixguild_common_listener
     N_com_fixguild_common_config --> N_com_fixguild_common_interceptor
@@ -150,33 +172,44 @@ flowchart LR
 | `account` | `com.fixguild.account.controller.tenant` | 4 | 租户端控制器：租户登录及本租户内用户、角色、菜单管理接口 |
 | `account` | `com.fixguild.account.dto` | 1 | 账号域内部传输对象：客户端 IP 与 User-Agent 等请求元信息 |
 | `account` | `com.fixguild.account.entity` | 7 | 账号域数据库实体：映射 sys_tenant / sys_user / sys_role / sys_menu / sys_login_log 等表 |
-| `account` | `com.fixguild.account.enums` | 3 | 账号域枚举：数据权限范围（DataScope）、登录方式（LoginType）、菜单类型（MenuType） |
+| `account` | `com.fixguild.account.enums` | 2 | 账号域枚举：数据权限范围（DataScope）、登录方式（LoginType）、菜单类型（MenuType） |
 | `account` | `com.fixguild.account.mapper` | 7 | 账号域数据访问层（MyBatis-Flex BaseMapper）：租户/用户/角色/菜单/关联与登录日志表 |
 | `account` | `com.fixguild.account.param` | 19 | 账号域接口入参：带 Jakarta Validation 校验规则的查询、创建、编辑、状态变更参数 |
 | `account` | `com.fixguild.account.security` | 2 | 安全扩展组件：Sa-Token StpInterface 权限回调实现与登录失败防爆破锁定器 |
 | `account` | `com.fixguild.account.service.auth` | 3 | 认证鉴权服务接口：三端登录、登录日志记录与 RBAC 权限快照查询 |
 | `account` | `com.fixguild.account.service.auth.impl` | 3 | 认证鉴权服务实现：密码校验、锁定防护、Sa-Token 会话写入与 RBAC 链路查询 |
 | `account` | `com.fixguild.account.service.common` | 1 | 当前登录用户账号服务接口：自助改密等通用账号能力 |
-| `account` | `com.fixguild.account.service.common.impl` | 1 | 当前登录用户账号服务实现：旧密码校验、BCrypt 更新与失败计数清理 |
+| `account` | `com.fixguild.account.service.common.impl` | 2 | 当前登录用户账号服务实现：旧密码校验、BCrypt 更新与失败计数清理 |
 | `account` | `com.fixguild.account.service.platform` | 1 | 平台端管理服务接口：平台租户生命周期管理 |
 | `account` | `com.fixguild.account.service.platform.impl` | 1 | 平台端管理服务实现：租户 CRUD、开户跨租户初始化管理员与手机号脱敏 |
 | `account` | `com.fixguild.account.service.tenant` | 4 | 租户端业务服务接口：新租户自动初始化、用户管理、角色与菜单绑定 |
 | `account` | `com.fixguild.account.service.tenant.impl` | 4 | 租户端业务服务实现：租户内用户/角色/菜单 CRUD、上限校验与防误删最后管理员 |
 | `account` | `com.fixguild.account.support` | 3 | 账号域辅助工具：BCrypt/初始密码/用户编码生成、菜单树构建与内置角色常量 |
 | `account` | `com.fixguild.account.vo` | 10 | 账号域接口出参：脱敏与字段裁剪后的视图对象，避免 Entity 直接暴露 |
+| `core` | `com.fixguild.core.controller.tenant` | 4 | com.fixguild.core.controller.tenant 包 |
+| `core` | `com.fixguild.core.dto` | 1 | com.fixguild.core.dto 包 |
 | `core` | `com.fixguild.core.entity` | 9 | 工单核心域实体：客户、设备、技师、工单主表、派工单、操作日志、附件、序号与幂等指令表 |
-| `core` | `com.fixguild.core.enums` | 2 | 工单核心枚举与状态机：WorkOrderStatus 与 WorkOrderAction 统一约束合法状态流转 |
+| `core` | `com.fixguild.core.enums` | 12 | 工单核心枚举与状态机：WorkOrderStatus 与 WorkOrderAction 统一约束合法状态流转 |
+| `core` | `com.fixguild.core.event` | 3 | com.fixguild.core.event 包 |
 | `core` | `com.fixguild.core.mapper` | 9 | 工单核心域数据访问层（MyBatis-Flex BaseMapper）：对应 9 张工单核心业务表 |
+| `core` | `com.fixguild.core.param` | 17 | 工单核心域接口入参（M3 持续扩展） |
+| `core` | `com.fixguild.core.service.common.impl` | 1 | com.fixguild.core.service.common.impl 包 |
+| `core` | `com.fixguild.core.service.tenant` | 4 | com.fixguild.core.service.tenant 包 |
+| `core` | `com.fixguild.core.service.tenant.impl` | 4 | com.fixguild.core.service.tenant.impl 包 |
+| `core` | `com.fixguild.core.support` | 4 | com.fixguild.core.support 包 |
+| `core` | `com.fixguild.core.vo` | 10 | 工单核心域接口出参（M3 持续扩展） |
 | `common` | `com.fixguild.common.annotation` | 1 | 通用注解：如 @IgnoreTenant（临时关闭多租户自动 SQL 过滤） |
 | `common` | `com.fixguild.common.aspect` | 1 | 通用 AOP 切面：拦截 @IgnoreTenant 并在执行前后安全切换与恢复租户忽略标记 |
 | `common` | `com.fixguild.common.auth` | 4 | 鉴权上下文与常量：LoginContext 线程变量、LoginUser 快照、白名单与会话常量 |
 | `common` | `com.fixguild.common.config` | 3 | 框架全局配置：Sa-Token 拦截链注册、MyBatis-Flex 方言/SQL 审计/监听器、OpenAPI 鉴权头 |
 | `common` | `com.fixguild.common.domain` | 5 | 公共模型基类：统一响应 CommonResponse、分页 PageParam/PageResult、实体基类 BaseEntity/TenantEntity |
-| `common` | `com.fixguild.common.enums` | 4 | 公共枚举：客户端标识 ClientCode、启停状态 EnableStatus、是否标记 YesNo、统一错误码 ErrorCode |
+| `common` | `com.fixguild.common.dto` | 2 | com.fixguild.common.dto 包 |
+| `common` | `com.fixguild.common.enums` | 5 | 公共枚举：客户端标识 ClientCode、启停状态 EnableStatus、是否标记 YesNo、统一错误码 ErrorCode |
 | `common` | `com.fixguild.common.exception` | 2 | 统一异常体系：BusinessException 业务异常与 GlobalExceptionHandler 全局异常转换器 |
 | `common` | `com.fixguild.common.filter` | 1 | Servlet 过滤器：TraceIdFilter 为全链路注入 MDC traceId 与 X-Trace-Id 响应头 |
 | `common` | `com.fixguild.common.interceptor` | 1 | Spring MVC 拦截器：SaTokenAuthInterceptor 校验登录态、端匹配、写入租户/用户上下文并续期 |
 | `common` | `com.fixguild.common.listener` | 1 | MyBatis-Flex 实体监听器：AuditFieldListener 自动填充创建/更新人及时间戳与逻辑删除默认值 |
+| `common` | `com.fixguild.common.provider` | 2 | com.fixguild.common.provider 包 |
 | `common` | `com.fixguild.common.tenant` | 2 | 多租户基础设施：TenantContext 线程上下文与 MyTenantFactory 自动拼接 tenant_id 条件 |
 
 ---
@@ -216,10 +249,10 @@ flowchart LR
 | **① 启动与配置** | 应用入口与框架装配 | `MyBatisFlexConfig`、`OpenApiConfig`、`SaTokenConfig`、`WebApplication` |
 | **② 过滤拦截与上下文** | TraceId、登录态与线程变量 | `AuthConstants`、`AuthWhitelist`、`LoginContext`、`LoginUser`、`SaTokenAuthInterceptor`、`TenantContext`、`TraceIdFilter` |
 | **③ 权限回调与安全** | RBAC 回调与防爆破锁定 | `LoginAttemptGuard`、`StpInterfaceImpl` |
-| **④ HTTP 控制器入口** | 全部对外 API 路由入口 | `CurrentUserController`、`PlatformLoginController`、`PlatformTenantController`、`TechnicianLoginController`、`TenantLoginController`、`TenantMenuController`、`TenantRoleController`、`TenantUserController`、`DocRedirectController`、`HealthController` |
-| **⑤ 业务服务接口** | 领域服务契约定义 | `AuthService`、`CurrentUserService`、`LoginRecordService`、`LoginService`、`PlatformTenantService`、`TenantMenuService`、`TenantProvisionService`、`TenantRoleService`、`TenantUserService` |
-| **⑥ 业务实现与 AOP** | 事务、@IgnoreTenant 与工具 | `AccountCredentialGenerator`、`AuthServiceImpl`、`CurrentUserServiceImpl`、`LoginRecordServiceImpl`、`LoginServiceImpl`、`MenuTreeBuilder`、`PlatformTenantServiceImpl`、`TenantMenuServiceImpl`、`TenantProvisionServiceImpl`、`TenantRoleServiceImpl`、`TenantUserServiceImpl`、`IgnoreTenant`、`IgnoreTenantAspect` |
-| **⑦ 数据访问与 ORM** | Mapper、多租户与审计填充 | `SysLoginLogMapper`、`SysMenuMapper`、`SysRoleMapper`、`SysRoleMenuMapper`、`SysTenantMapper`、`SysUserMapper`、`SysUserRoleMapper`、`AuditFieldListener`、`MyTenantFactory` |
+| **④ HTTP 控制器入口** | 全部对外 API 路由入口 | `CurrentUserController`、`PlatformLoginController`、`PlatformTenantController`、`TechnicianLoginController`、`TenantLoginController`、`TenantMenuController`、`TenantRoleController`、`TenantUserController`、`TenantCustomerController`、`TenantEquipmentController`、`TenantTechnicianController`、`TenantWorkOrderController`、`DocRedirectController`、`HealthController` |
+| **⑤ 业务服务接口** | 领域服务契约定义 | `AuthService`、`CurrentUserService`、`LoginRecordService`、`LoginService`、`PlatformTenantService`、`TenantMenuService`、`TenantProvisionService`、`TenantRoleService`、`TenantUserService`、`TenantCustomerService`、`TenantEquipmentService`、`TenantTechnicianService`、`TenantWorkOrderService` |
+| **⑥ 业务实现与 AOP** | 事务、@IgnoreTenant 与工具 | `AccountCredentialGenerator`、`AuthServiceImpl`、`CurrentUserServiceImpl`、`LoginRecordServiceImpl`、`LoginServiceImpl`、`MenuTreeBuilder`、`PlatformTenantServiceImpl`、`TenantMenuServiceImpl`、`TenantProvisionServiceImpl`、`TenantRoleServiceImpl`、`TenantUserServiceImpl`、`UserAccountProviderImpl`、`IgnoreTenant`、`IgnoreTenantAspect`、`IUserAccountProvider`、`TechnicianIdentityProviderImpl`、`TenantCustomerServiceImpl`、`TenantEquipmentServiceImpl`、`TenantTechnicianServiceImpl`、`TenantWorkOrderServiceImpl`、`WorkOrderCommandExecutor`、`WorkOrderEventDispatcher`、`WorkOrderNoGenerator`、`WorkOrderQuerySupport`、`WorkOrderRequestIdResolver` |
+| **⑦ 数据访问与 ORM** | Mapper、多租户与审计填充 | `SysLoginLogMapper`、`SysMenuMapper`、`SysRoleMapper`、`SysRoleMenuMapper`、`SysTenantMapper`、`SysUserMapper`、`SysUserRoleMapper`、`AuditFieldListener`、`MyTenantFactory`、`CustomerMapper`、`EquipmentMapper`、`TechnicianMapper`、`WorkOrderAttachmentMapper`、`WorkOrderCommandMapper`、`WorkOrderDispatchMapper`、`WorkOrderLogMapper`、`WorkOrderMapper`、`WorkOrderSeqMapper` |
 | **⑧ 全局异常与响应** | 统一异常处理与返回体封装 | `BusinessException`、`CommonResponse`、`ErrorCode`、`GlobalExceptionHandler` |
 
 ---
@@ -431,7 +464,21 @@ M3 工单核心基础骨架：包含 WorkOrderStatus 与 WorkOrderAction 状态�
 
 ```mermaid
 flowchart LR
+    N_com_fixguild_core_controller_tenant_TenantCustomerController["TenantCustomerController\n租户端客户管理接口"]
+    N_com_fixguild_core_controller_tenant_TenantEquipmentController["TenantEquipmentController\n租户端设备管理接口"]
+    N_com_fixguild_core_controller_tenant_TenantTechnicianController["TenantTechnicianController\n租户端技师管理接口"]
+    N_com_fixguild_core_controller_tenant_TenantWorkOrderController["TenantWorkOrderController\n租户端工单管理接口"]
+    N_com_fixguild_core_enums_EquipmentStatus["EquipmentStatus\n设备运行状态"]
+    N_com_fixguild_core_enums_TechnicianStatus["TechnicianStatus\n技师工作状态"]
     N_com_fixguild_core_enums_WorkOrderAction["WorkOrderAction\n工单状态动作"]
+    N_com_fixguild_core_enums_WorkOrderAttachmentType["WorkOrderAttachmentType\n工单附件类型"]
+    N_com_fixguild_core_enums_WorkOrderCommandStatus["WorkOrderCommandStatus\n工单请求幂等记录状态"]
+    N_com_fixguild_core_enums_WorkOrderDispatchStatus["WorkOrderDispatchStatus\n派工记录状态"]
+    N_com_fixguild_core_enums_WorkOrderDispatchType["WorkOrderDispatchType\n派单方式"]
+    N_com_fixguild_core_enums_WorkOrderEventType["WorkOrderEventType\n工单领域事件类型"]
+    N_com_fixguild_core_enums_WorkOrderOperatorType["WorkOrderOperatorType\n工单操作人/上传人类型"]
+    N_com_fixguild_core_enums_WorkOrderPriority["WorkOrderPriority\n工单优先级"]
+    N_com_fixguild_core_enums_WorkOrderSource["WorkOrderSource\n工单来源"]
     N_com_fixguild_core_enums_WorkOrderStatus["WorkOrderStatus\n工单状态"]
     N_com_fixguild_core_entity_CustomerEntity[("CustomerEntity\n客户档案 customer")]
     N_com_fixguild_core_entity_EquipmentEntity[("EquipmentEntity\n设备档案 equipment")]
@@ -451,8 +498,30 @@ flowchart LR
     N_com_fixguild_core_mapper_WorkOrderLogMapper[("WorkOrderLogMapper\n工单日志 Mapper")]
     N_com_fixguild_core_mapper_WorkOrderMapper[("WorkOrderMapper\n工单 Mapper")]
     N_com_fixguild_core_mapper_WorkOrderSeqMapper[("WorkOrderSeqMapper\n工单号序列 Mapper")]
+    N_com_fixguild_core_service_tenant_TenantCustomerService["TenantCustomerService\n租户端客户档案管理服务"]
+    N_com_fixguild_core_service_tenant_TenantEquipmentService["TenantEquipmentService\n租户端设备档案管理服务"]
+    N_com_fixguild_core_service_tenant_TenantTechnicianService["TenantTechnicianService\n租户端技师档案管理服务"]
+    N_com_fixguild_core_service_tenant_TenantWorkOrderService["TenantWorkOrderService\n租户端工单管理服务"]
+    N_com_fixguild_core_service_common_impl_TechnicianIdentityProviderImpl["TechnicianIdentityProviderImpl\n技师身份跨模块提供者实现"]
+    N_com_fixguild_core_service_tenant_impl_TenantCustomerServiceImpl["TenantCustomerServiceImpl\n租户端客户档案管理服务实现"]
+    N_com_fixguild_core_service_tenant_impl_TenantEquipmentServiceImpl["TenantEquipmentServiceImpl\n租户端设备档案管理服务实现"]
+    N_com_fixguild_core_service_tenant_impl_TenantTechnicianServiceImpl["TenantTechnicianServiceImpl\n租户端技师档案管理服务实现"]
+    N_com_fixguild_core_service_tenant_impl_TenantWorkOrderServiceImpl["TenantWorkOrderServiceImpl\n租户端工单管理服务实现"]
+    N_com_fixguild_core_event_LoggingWorkOrderEventPublisher["LoggingWorkOrderEventPublisher\nM3 工单领域事件日志占位发布器"]
+    N_com_fixguild_core_support_WorkOrderCommandExecutor["WorkOrderCommandExecutor\n工单写命令两阶段幂等执行器"]
+    N_com_fixguild_core_event_WorkOrderEventDispatcher["WorkOrderEventDispatcher\n工单领域事件事务后分发器"]
+    N_com_fixguild_core_event_WorkOrderEventPublisher["WorkOrderEventPublisher\n工单领域事件发布契约"]
+    N_com_fixguild_core_support_WorkOrderNoGenerator["WorkOrderNoGenerator\n工单号生成器"]
+    N_com_fixguild_core_support_WorkOrderQuerySupport["WorkOrderQuerySupport\n工单查询视图组装支撑类"]
+    N_com_fixguild_core_support_WorkOrderRequestIdResolver["WorkOrderRequestIdResolver\n工单写命令请求幂等 ID 解析器"]
+    N_com_fixguild_core_controller_tenant_TenantCustomerController --> N_com_fixguild_core_service_tenant_TenantCustomerService
+    N_com_fixguild_core_controller_tenant_TenantEquipmentController --> N_com_fixguild_core_service_tenant_TenantEquipmentService
+    N_com_fixguild_core_controller_tenant_TenantTechnicianController --> N_com_fixguild_core_service_tenant_TenantTechnicianService
+    N_com_fixguild_core_controller_tenant_TenantWorkOrderController --> N_com_fixguild_core_service_tenant_TenantWorkOrderService
     N_com_fixguild_core_enums_WorkOrderAction --> N_com_fixguild_core_enums_WorkOrderStatus
+    N_com_fixguild_core_enums_WorkOrderEventType --> N_com_fixguild_core_enums_WorkOrderAction
     N_com_fixguild_core_enums_WorkOrderStatus -->|静态调用| N_com_fixguild_core_enums_WorkOrderAction
+    N_com_fixguild_core_event_LoggingWorkOrderEventPublisher -.实现.-> N_com_fixguild_core_event_WorkOrderEventPublisher
     N_com_fixguild_core_mapper_CustomerMapper -->|映射/继承| N_com_fixguild_core_entity_CustomerEntity
     N_com_fixguild_core_mapper_EquipmentMapper -->|映射/继承| N_com_fixguild_core_entity_EquipmentEntity
     N_com_fixguild_core_mapper_TechnicianMapper -->|映射/继承| N_com_fixguild_core_entity_TechnicianEntity
@@ -462,6 +531,40 @@ flowchart LR
     N_com_fixguild_core_mapper_WorkOrderLogMapper -->|映射/继承| N_com_fixguild_core_entity_WorkOrderLogEntity
     N_com_fixguild_core_mapper_WorkOrderMapper -->|映射/继承| N_com_fixguild_core_entity_WorkOrderEntity
     N_com_fixguild_core_mapper_WorkOrderSeqMapper -->|映射/继承| N_com_fixguild_core_entity_WorkOrderSeqEntity
+    N_com_fixguild_core_service_common_impl_TechnicianIdentityProviderImpl --> N_com_fixguild_core_mapper_TechnicianMapper
+    N_com_fixguild_core_service_tenant_impl_TenantCustomerServiceImpl -.实现.-> N_com_fixguild_core_service_tenant_TenantCustomerService
+    N_com_fixguild_core_service_tenant_impl_TenantCustomerServiceImpl --> N_com_fixguild_core_mapper_CustomerMapper
+    N_com_fixguild_core_service_tenant_impl_TenantEquipmentServiceImpl -.实现.-> N_com_fixguild_core_service_tenant_TenantEquipmentService
+    N_com_fixguild_core_service_tenant_impl_TenantEquipmentServiceImpl --> N_com_fixguild_core_mapper_EquipmentMapper
+    N_com_fixguild_core_service_tenant_impl_TenantEquipmentServiceImpl --> N_com_fixguild_core_mapper_CustomerMapper
+    N_com_fixguild_core_service_tenant_impl_TenantTechnicianServiceImpl -.实现.-> N_com_fixguild_core_service_tenant_TenantTechnicianService
+    N_com_fixguild_core_service_tenant_impl_TenantTechnicianServiceImpl --> N_com_fixguild_core_mapper_TechnicianMapper
+    N_com_fixguild_core_service_tenant_impl_TenantTechnicianServiceImpl --> N_com_fixguild_core_mapper_WorkOrderMapper
+    N_com_fixguild_core_service_tenant_impl_TenantWorkOrderServiceImpl -.实现.-> N_com_fixguild_core_service_tenant_TenantWorkOrderService
+    N_com_fixguild_core_service_tenant_impl_TenantWorkOrderServiceImpl --> N_com_fixguild_core_mapper_WorkOrderMapper
+    N_com_fixguild_core_service_tenant_impl_TenantWorkOrderServiceImpl --> N_com_fixguild_core_mapper_WorkOrderLogMapper
+    N_com_fixguild_core_service_tenant_impl_TenantWorkOrderServiceImpl --> N_com_fixguild_core_mapper_WorkOrderAttachmentMapper
+    N_com_fixguild_core_service_tenant_impl_TenantWorkOrderServiceImpl --> N_com_fixguild_core_mapper_CustomerMapper
+    N_com_fixguild_core_service_tenant_impl_TenantWorkOrderServiceImpl --> N_com_fixguild_core_mapper_EquipmentMapper
+    N_com_fixguild_core_service_tenant_impl_TenantWorkOrderServiceImpl --> N_com_fixguild_core_mapper_TechnicianMapper
+    N_com_fixguild_core_service_tenant_impl_TenantWorkOrderServiceImpl --> N_com_fixguild_core_support_WorkOrderNoGenerator
+    N_com_fixguild_core_service_tenant_impl_TenantWorkOrderServiceImpl --> N_com_fixguild_core_support_WorkOrderCommandExecutor
+    N_com_fixguild_core_service_tenant_impl_TenantWorkOrderServiceImpl --> N_com_fixguild_core_event_WorkOrderEventDispatcher
+    N_com_fixguild_core_service_tenant_impl_TenantWorkOrderServiceImpl --> N_com_fixguild_core_support_WorkOrderQuerySupport
+    N_com_fixguild_core_service_tenant_impl_TenantWorkOrderServiceImpl -->|静态调用| N_com_fixguild_core_enums_WorkOrderStatus
+    N_com_fixguild_core_service_tenant_impl_TenantWorkOrderServiceImpl -->|静态调用| N_com_fixguild_core_support_WorkOrderRequestIdResolver
+    N_com_fixguild_core_support_WorkOrderCommandExecutor --> N_com_fixguild_core_mapper_WorkOrderCommandMapper
+    N_com_fixguild_core_support_WorkOrderNoGenerator --> N_com_fixguild_core_mapper_WorkOrderSeqMapper
+    N_com_fixguild_core_support_WorkOrderQuerySupport --> N_com_fixguild_core_mapper_CustomerMapper
+    N_com_fixguild_core_support_WorkOrderQuerySupport --> N_com_fixguild_core_mapper_EquipmentMapper
+    N_com_fixguild_core_support_WorkOrderQuerySupport --> N_com_fixguild_core_mapper_TechnicianMapper
+    N_com_fixguild_core_support_WorkOrderQuerySupport --> N_com_fixguild_core_mapper_WorkOrderLogMapper
+    N_com_fixguild_core_support_WorkOrderQuerySupport --> N_com_fixguild_core_mapper_WorkOrderAttachmentMapper
+    N_com_fixguild_core_support_WorkOrderQuerySupport --> N_com_fixguild_core_mapper_WorkOrderDispatchMapper
+    style N_com_fixguild_core_controller_tenant_TenantCustomerController fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    style N_com_fixguild_core_controller_tenant_TenantEquipmentController fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    style N_com_fixguild_core_controller_tenant_TenantTechnicianController fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    style N_com_fixguild_core_controller_tenant_TenantWorkOrderController fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     style N_com_fixguild_core_entity_CustomerEntity fill:#ecfdf5,stroke:#047857,color:#064e3b
     style N_com_fixguild_core_entity_EquipmentEntity fill:#ecfdf5,stroke:#047857,color:#064e3b
     style N_com_fixguild_core_entity_TechnicianEntity fill:#ecfdf5,stroke:#047857,color:#064e3b
@@ -480,6 +583,15 @@ flowchart LR
     style N_com_fixguild_core_mapper_WorkOrderLogMapper fill:#d1fae5,stroke:#059669,color:#065f46
     style N_com_fixguild_core_mapper_WorkOrderMapper fill:#d1fae5,stroke:#059669,color:#065f46
     style N_com_fixguild_core_mapper_WorkOrderSeqMapper fill:#d1fae5,stroke:#059669,color:#065f46
+    style N_com_fixguild_core_service_tenant_TenantCustomerService fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    style N_com_fixguild_core_service_tenant_TenantEquipmentService fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    style N_com_fixguild_core_service_tenant_TenantTechnicianService fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    style N_com_fixguild_core_service_tenant_TenantWorkOrderService fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    style N_com_fixguild_core_service_common_impl_TechnicianIdentityProviderImpl fill:#f3e8ff,stroke:#6d28d9,color:#3b0764
+    style N_com_fixguild_core_service_tenant_impl_TenantCustomerServiceImpl fill:#f3e8ff,stroke:#6d28d9,color:#3b0764
+    style N_com_fixguild_core_service_tenant_impl_TenantEquipmentServiceImpl fill:#f3e8ff,stroke:#6d28d9,color:#3b0764
+    style N_com_fixguild_core_service_tenant_impl_TenantTechnicianServiceImpl fill:#f3e8ff,stroke:#6d28d9,color:#3b0764
+    style N_com_fixguild_core_service_tenant_impl_TenantWorkOrderServiceImpl fill:#f3e8ff,stroke:#6d28d9,color:#3b0764
 ```
 
 ---
@@ -564,7 +676,7 @@ flowchart LR
 | [SysRoleEntity.java](../../account/src/main/java/com/fixguild/account/entity/SysRoleEntity.java) | Entity | 角色表 sys_role（表 `sys_role`） | `TenantEntity`(继承/映射) | `SysRoleMapper`(继承/映射)、等共 5 项 |
 | [SysRoleMenuEntity.java](../../account/src/main/java/com/fixguild/account/entity/SysRoleMenuEntity.java) | Entity | 角色菜单关联表 sys_role_menu（表 `sys_role_menu`） | — | `SysRoleMenuMapper`(继承/映射)、等共 4 项 |
 | [SysTenantEntity.java](../../account/src/main/java/com/fixguild/account/entity/SysTenantEntity.java) | Entity | 租户表 sys_tenant（表 `sys_tenant`） | `BaseEntity`(继承/映射) | `SysTenantMapper`(继承/映射)、等共 4 项 |
-| [SysUserEntity.java](../../account/src/main/java/com/fixguild/account/entity/SysUserEntity.java) | Entity | 用户表 sys_user（表 `sys_user`） | `TenantEntity`(继承/映射) | `SysUserMapper`(继承/映射)、等共 10 项 |
+| [SysUserEntity.java](../../account/src/main/java/com/fixguild/account/entity/SysUserEntity.java) | Entity | 用户表 sys_user（表 `sys_user`） | `TenantEntity`(继承/映射) | `SysUserMapper`(继承/映射)、等共 11 项 |
 | [SysUserRoleEntity.java](../../account/src/main/java/com/fixguild/account/entity/SysUserRoleEntity.java) | Entity | 用户角色关联表 sys_user_role（表 `sys_user_role`） | — | `SysUserRoleMapper`(继承/映射)、等共 5 项 |
 
 #### 包 `com.fixguild.account.enums`
@@ -573,7 +685,6 @@ flowchart LR
 
 | 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
 |---|---|---|---|---|
-| [DataScope.java](../../account/src/main/java/com/fixguild/account/enums/DataScope.java) | 枚举/基类/异常 | 角色数据范围 | — | `TenantProvisionServiceImpl`、`TenantRoleServiceImpl` |
 | [LoginType.java](../../account/src/main/java/com/fixguild/account/enums/LoginType.java) | 枚举/基类/异常 | 登录方式 | — | `LoginRecordServiceImpl` |
 | [MenuType.java](../../account/src/main/java/com/fixguild/account/enums/MenuType.java) | 枚举/基类/异常 | 菜单节点类型 | — | `MenuTreeBuilder` |
 
@@ -588,7 +699,7 @@ flowchart LR
 | [SysRoleMapper.java](../../account/src/main/java/com/fixguild/account/mapper/SysRoleMapper.java) | Mapper | 角色 Mapper | `SysRoleEntity`(继承/映射) | `AuthServiceImpl`、`TenantProvisionServiceImpl`、`TenantRoleServiceImpl`、`TenantUserServiceImpl` |
 | [SysRoleMenuMapper.java](../../account/src/main/java/com/fixguild/account/mapper/SysRoleMenuMapper.java) | Mapper | 角色菜单 Mapper | `SysRoleMenuEntity`(继承/映射) | `AuthServiceImpl`、`TenantProvisionServiceImpl`、`TenantRoleServiceImpl` |
 | [SysTenantMapper.java](../../account/src/main/java/com/fixguild/account/mapper/SysTenantMapper.java) | Mapper | 租户表 Mapper | `SysTenantEntity`(继承/映射) | `LoginServiceImpl`、`PlatformTenantServiceImpl`、`TenantUserServiceImpl` |
-| [SysUserMapper.java](../../account/src/main/java/com/fixguild/account/mapper/SysUserMapper.java) | Mapper | 用户 Mapper | `SysUserEntity`(继承/映射) | `AuthServiceImpl`、`LoginRecordServiceImpl`、`LoginServiceImpl`、`CurrentUserServiceImpl`、`PlatformTenantServiceImpl`、等共 6 项 |
+| [SysUserMapper.java](../../account/src/main/java/com/fixguild/account/mapper/SysUserMapper.java) | Mapper | 用户 Mapper | `SysUserEntity`(继承/映射) | `AuthServiceImpl`、`LoginRecordServiceImpl`、`LoginServiceImpl`、`CurrentUserServiceImpl`、`UserAccountProviderImpl`、等共 7 项 |
 | [SysUserRoleMapper.java](../../account/src/main/java/com/fixguild/account/mapper/SysUserRoleMapper.java) | Mapper | 用户角色 Mapper | `SysUserRoleEntity`(继承/映射) | `AuthServiceImpl`、`TenantProvisionServiceImpl`、`TenantRoleServiceImpl`、`TenantUserServiceImpl` |
 
 #### 包 `com.fixguild.account.param`
@@ -632,7 +743,7 @@ flowchart LR
 
 | 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
 |---|---|---|---|---|
-| [AuthService.java](../../account/src/main/java/com/fixguild/account/service/auth/AuthService.java) | Service 接口 | 登录用户权限查询服务 | `UserAuthVO`、`UserInfoVO`、`LoginUser`、`BusinessException` | `CurrentUserController`、`StpInterfaceImpl`、`AuthServiceImpl`(实现) |
+| [AuthService.java](../../account/src/main/java/com/fixguild/account/service/auth/AuthService.java) | Service 接口 | 登录用户权限查询服务 | `UserAuthVO`、`UserInfoVO`、`LoginUser`、`BusinessException` | `CurrentUserController`、`StpInterfaceImpl`、`LoginServiceImpl`、`AuthServiceImpl`(实现) |
 | [LoginRecordService.java](../../account/src/main/java/com/fixguild/account/service/auth/LoginRecordService.java) | Service 接口 | 登录结果记录服务 | `LoginClientInfo`、`SysUserEntity`、`ClientCode` | `LoginServiceImpl`、`LoginRecordServiceImpl`(实现) |
 | [LoginService.java](../../account/src/main/java/com/fixguild/account/service/auth/LoginService.java) | Service 接口 | 登录服务 | `LoginClientInfo`、`PlatformLoginParam`、`TechnicianLoginParam`、`TenantLoginParam`、`LoginVO`、等共 6 项 | `PlatformLoginController`、`TechnicianLoginController`、`TenantLoginController`、`LoginServiceImpl`(实现) |
 
@@ -642,9 +753,9 @@ flowchart LR
 
 | 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
 |---|---|---|---|---|
-| [AuthServiceImpl.java](../../account/src/main/java/com/fixguild/account/service/auth/impl/AuthServiceImpl.java) | Service 实现 | 登录用户权限查询服务实现 | `SysUserMapper`、`SysUserRoleMapper`、`SysRoleMapper`、`SysRoleMenuMapper`、`SysMenuMapper`、等共 19 项 | — |
+| [AuthServiceImpl.java](../../account/src/main/java/com/fixguild/account/service/auth/impl/AuthServiceImpl.java) | Service 实现 | 登录用户权限查询服务实现 | `SysUserMapper`、`SysUserRoleMapper`、`SysRoleMapper`、`SysRoleMenuMapper`、`SysMenuMapper`、等共 23 项 | — |
 | [LoginRecordServiceImpl.java](../../account/src/main/java/com/fixguild/account/service/auth/impl/LoginRecordServiceImpl.java) | Service 实现 | 登录结果记录服务实现 | `SysUserMapper`、`SysLoginLogMapper`、`LoginRecordService`(实现)、等共 8 项 | — |
-| [LoginServiceImpl.java](../../account/src/main/java/com/fixguild/account/service/auth/impl/LoginServiceImpl.java) | Service 实现 | 登录服务实现 | `SysUserMapper`、`SysTenantMapper`、`LoginAttemptGuard`、`LoginRecordService`、`LoginService`(实现)、等共 19 项 | — |
+| [LoginServiceImpl.java](../../account/src/main/java/com/fixguild/account/service/auth/impl/LoginServiceImpl.java) | Service 实现 | 登录服务实现 | `SysUserMapper`、`SysTenantMapper`、`LoginAttemptGuard`、`LoginRecordService`、`AuthService`、等共 22 项 | — |
 
 #### 包 `com.fixguild.account.service.common`
 
@@ -661,6 +772,7 @@ flowchart LR
 | 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
 |---|---|---|---|---|
 | [CurrentUserServiceImpl.java](../../account/src/main/java/com/fixguild/account/service/common/impl/CurrentUserServiceImpl.java) | Service 实现 | 用户账号服务实现 | `SysUserMapper`、`LoginAttemptGuard`、`CurrentUserService`(实现)、`AccountCredentialGenerator`、等共 11 项 | — |
+| [UserAccountProviderImpl.java](../../account/src/main/java/com/fixguild/account/service/common/impl/UserAccountProviderImpl.java) | Service 实现 | 用户账号跨模块提供者实现 | `SysUserMapper`、`IUserAccountProvider`(实现)、等共 4 项 | — |
 
 #### 包 `com.fixguild.account.service.platform`
 
@@ -727,7 +839,26 @@ flowchart LR
 | [UserAuthVO.java](../../account/src/main/java/com/fixguild/account/vo/UserAuthVO.java) | VO / DTO | 当前用户权限信息 | `MenuTreeVO` | `CurrentUserController`、`AuthService`、`AuthServiceImpl` |
 | [UserInfoVO.java](../../account/src/main/java/com/fixguild/account/vo/UserInfoVO.java) | VO / DTO | 当前登录用户信息 | — | `CurrentUserController`、`AuthService`、`AuthServiceImpl`、`LoginServiceImpl`、`LoginVO` |
 
-### 模块：`core` — core（工单核心）（20 个文件）
+### 模块：`core` — core（工单核心）（78 个文件）
+
+#### 包 `com.fixguild.core.controller.tenant`
+
+> com.fixguild.core.controller.tenant 包
+
+| 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
+|---|---|---|---|---|
+| [TenantCustomerController.java](../../core/src/main/java/com/fixguild/core/controller/tenant/TenantCustomerController.java) | Controller | 租户端客户管理接口（4 个接口） | `TenantCustomerService`、等共 8 项 | `SaTokenConfig`(AOP) |
+| [TenantEquipmentController.java](../../core/src/main/java/com/fixguild/core/controller/tenant/TenantEquipmentController.java) | Controller | 租户端设备管理接口（4 个接口） | `TenantEquipmentService`、等共 8 项 | `SaTokenConfig`(AOP) |
+| [TenantTechnicianController.java](../../core/src/main/java/com/fixguild/core/controller/tenant/TenantTechnicianController.java) | Controller | 租户端技师管理接口（5 个接口） | `TenantTechnicianService`、等共 10 项 | `SaTokenConfig`(AOP) |
+| [TenantWorkOrderController.java](../../core/src/main/java/com/fixguild/core/controller/tenant/TenantWorkOrderController.java) | Controller | 租户端工单管理接口（4 个接口） | `TenantWorkOrderService`、等共 11 项 | `SaTokenConfig`(AOP) |
+
+#### 包 `com.fixguild.core.dto`
+
+> com.fixguild.core.dto 包
+
+| 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
+|---|---|---|---|---|
+| [WorkOrderEventDTO.java](../../core/src/main/java/com/fixguild/core/dto/WorkOrderEventDTO.java) | VO / DTO | 工单领域事件传输对象 | `WorkOrderAction`、`WorkOrderEventType`、`WorkOrderStatus` | `LoggingWorkOrderEventPublisher`、`WorkOrderEventDispatcher`、`WorkOrderEventPublisher`、`TenantWorkOrderServiceImpl` |
 
 #### 包 `com.fixguild.core.entity`
 
@@ -735,15 +866,15 @@ flowchart LR
 
 | 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
 |---|---|---|---|---|
-| [CustomerEntity.java](../../core/src/main/java/com/fixguild/core/entity/CustomerEntity.java) | Entity | 客户档案 customer（表 `customer`） | `TenantEntity`(继承/映射) | `CustomerMapper`(继承/映射) |
-| [EquipmentEntity.java](../../core/src/main/java/com/fixguild/core/entity/EquipmentEntity.java) | Entity | 设备档案 equipment（表 `equipment`） | `TenantEntity`(继承/映射) | `EquipmentMapper`(继承/映射) |
-| [TechnicianEntity.java](../../core/src/main/java/com/fixguild/core/entity/TechnicianEntity.java) | Entity | 技师档案 technician（表 `technician`） | `TenantEntity`(继承/映射) | `TechnicianMapper`(继承/映射) |
-| [WorkOrderAttachmentEntity.java](../../core/src/main/java/com/fixguild/core/entity/WorkOrderAttachmentEntity.java) | Entity | 工单附件元数据 work_order_attachment（表 `work_order_attachment`） | — | `WorkOrderAttachmentMapper`(继承/映射) |
-| [WorkOrderCommandEntity.java](../../core/src/main/java/com/fixguild/core/entity/WorkOrderCommandEntity.java) | Entity | 工单请求幂等记录 work_order_command（表 `work_order_command`） | — | `WorkOrderCommandMapper`(继承/映射) |
-| [WorkOrderDispatchEntity.java](../../core/src/main/java/com/fixguild/core/entity/WorkOrderDispatchEntity.java) | Entity | 派工记录 work_order_dispatch（表 `work_order_dispatch`） | `TenantEntity`(继承/映射) | `WorkOrderDispatchMapper`(继承/映射) |
-| [WorkOrderEntity.java](../../core/src/main/java/com/fixguild/core/entity/WorkOrderEntity.java) | Entity | 工单 work_order（表 `work_order`） | `TenantEntity`(继承/映射) | `WorkOrderMapper`(继承/映射) |
-| [WorkOrderLogEntity.java](../../core/src/main/java/com/fixguild/core/entity/WorkOrderLogEntity.java) | Entity | 工单日志 work_order_log（表 `work_order_log`） | — | `WorkOrderLogMapper`(继承/映射) |
-| [WorkOrderSeqEntity.java](../../core/src/main/java/com/fixguild/core/entity/WorkOrderSeqEntity.java) | Entity | 工单号数据库序列 work_order_seq（表 `work_order_seq`） | — | `WorkOrderSeqMapper`(继承/映射) |
+| [CustomerEntity.java](../../core/src/main/java/com/fixguild/core/entity/CustomerEntity.java) | Entity | 客户档案 customer（表 `customer`） | `TenantEntity`(继承/映射) | `CustomerMapper`(继承/映射)、等共 5 项 |
+| [EquipmentEntity.java](../../core/src/main/java/com/fixguild/core/entity/EquipmentEntity.java) | Entity | 设备档案 equipment（表 `equipment`） | `TenantEntity`(继承/映射) | `EquipmentMapper`(继承/映射)、等共 4 项 |
+| [TechnicianEntity.java](../../core/src/main/java/com/fixguild/core/entity/TechnicianEntity.java) | Entity | 技师档案 technician（表 `technician`） | `TenantEntity`(继承/映射) | `TechnicianMapper`(继承/映射)、等共 5 项 |
+| [WorkOrderAttachmentEntity.java](../../core/src/main/java/com/fixguild/core/entity/WorkOrderAttachmentEntity.java) | Entity | 工单附件元数据 work_order_attachment（表 `work_order_attachment`） | — | `WorkOrderAttachmentMapper`(继承/映射)、等共 3 项 |
+| [WorkOrderCommandEntity.java](../../core/src/main/java/com/fixguild/core/entity/WorkOrderCommandEntity.java) | Entity | 工单请求幂等记录 work_order_command（表 `work_order_command`） | — | `WorkOrderCommandMapper`(继承/映射)、等共 2 项 |
+| [WorkOrderDispatchEntity.java](../../core/src/main/java/com/fixguild/core/entity/WorkOrderDispatchEntity.java) | Entity | 派工记录 work_order_dispatch（表 `work_order_dispatch`） | `TenantEntity`(继承/映射) | `WorkOrderDispatchMapper`(继承/映射)、等共 2 项 |
+| [WorkOrderEntity.java](../../core/src/main/java/com/fixguild/core/entity/WorkOrderEntity.java) | Entity | 工单 work_order（表 `work_order`） | `TenantEntity`(继承/映射) | `WorkOrderMapper`(继承/映射)、等共 4 项 |
+| [WorkOrderLogEntity.java](../../core/src/main/java/com/fixguild/core/entity/WorkOrderLogEntity.java) | Entity | 工单日志 work_order_log（表 `work_order_log`） | — | `WorkOrderLogMapper`(继承/映射)、等共 3 项 |
+| [WorkOrderSeqEntity.java](../../core/src/main/java/com/fixguild/core/entity/WorkOrderSeqEntity.java) | Entity | 工单号数据库序列 work_order_seq（表 `work_order_seq`） | — | `WorkOrderSeqMapper`(继承/映射)、等共 2 项 |
 
 #### 包 `com.fixguild.core.enums`
 
@@ -751,8 +882,28 @@ flowchart LR
 
 | 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
 |---|---|---|---|---|
-| [WorkOrderAction.java](../../core/src/main/java/com/fixguild/core/enums/WorkOrderAction.java) | 枚举/基类/异常 | 工单状态动作 | `ErrorCode`、`BusinessException`、`WorkOrderStatus` | `WorkOrderStatus` |
-| [WorkOrderStatus.java](../../core/src/main/java/com/fixguild/core/enums/WorkOrderStatus.java) | 枚举/基类/异常 | 工单状态 | `WorkOrderAction`、等共 2 项 | `WorkOrderAction` |
+| [EquipmentStatus.java](../../core/src/main/java/com/fixguild/core/enums/EquipmentStatus.java) | 枚举/基类/异常 | 设备运行状态 | — | `TenantEquipmentServiceImpl`、`TenantWorkOrderServiceImpl` |
+| [TechnicianStatus.java](../../core/src/main/java/com/fixguild/core/enums/TechnicianStatus.java) | 枚举/基类/异常 | 技师工作状态 | — | `TenantTechnicianServiceImpl` |
+| [WorkOrderAction.java](../../core/src/main/java/com/fixguild/core/enums/WorkOrderAction.java) | 枚举/基类/异常 | 工单状态动作 | `ErrorCode`、`BusinessException`、`WorkOrderStatus` | `WorkOrderStatus`、等共 5 项 |
+| [WorkOrderAttachmentType.java](../../core/src/main/java/com/fixguild/core/enums/WorkOrderAttachmentType.java) | 枚举/基类/异常 | 工单附件类型 | — | `TenantWorkOrderServiceImpl` |
+| [WorkOrderCommandStatus.java](../../core/src/main/java/com/fixguild/core/enums/WorkOrderCommandStatus.java) | 枚举/基类/异常 | 工单请求幂等记录状态 | — | `WorkOrderCommandExecutor` |
+| [WorkOrderDispatchStatus.java](../../core/src/main/java/com/fixguild/core/enums/WorkOrderDispatchStatus.java) | 枚举/基类/异常 | 派工记录状态 | — | — |
+| [WorkOrderDispatchType.java](../../core/src/main/java/com/fixguild/core/enums/WorkOrderDispatchType.java) | 枚举/基类/异常 | 派单方式 | — | — |
+| [WorkOrderEventType.java](../../core/src/main/java/com/fixguild/core/enums/WorkOrderEventType.java) | 枚举/基类/异常 | 工单领域事件类型 | `WorkOrderAction` | `WorkOrderEventDTO`、`TenantWorkOrderServiceImpl` |
+| [WorkOrderOperatorType.java](../../core/src/main/java/com/fixguild/core/enums/WorkOrderOperatorType.java) | 枚举/基类/异常 | 工单操作人/上传人类型 | — | `TenantWorkOrderServiceImpl` |
+| [WorkOrderPriority.java](../../core/src/main/java/com/fixguild/core/enums/WorkOrderPriority.java) | 枚举/基类/异常 | 工单优先级 | — | `TenantWorkOrderServiceImpl` |
+| [WorkOrderSource.java](../../core/src/main/java/com/fixguild/core/enums/WorkOrderSource.java) | 枚举/基类/异常 | 工单来源 | — | `TenantWorkOrderServiceImpl` |
+| [WorkOrderStatus.java](../../core/src/main/java/com/fixguild/core/enums/WorkOrderStatus.java) | 枚举/基类/异常 | 工单状态 | `WorkOrderAction`、等共 2 项 | `TenantWorkOrderServiceImpl`、等共 4 项 |
+
+#### 包 `com.fixguild.core.event`
+
+> com.fixguild.core.event 包
+
+| 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
+|---|---|---|---|---|
+| [LoggingWorkOrderEventPublisher.java](../../core/src/main/java/com/fixguild/core/event/LoggingWorkOrderEventPublisher.java) | Support 工具 | M3 工单领域事件日志占位发布器 | `WorkOrderEventPublisher`(实现)、等共 2 项 | — |
+| [WorkOrderEventDispatcher.java](../../core/src/main/java/com/fixguild/core/event/WorkOrderEventDispatcher.java) | Support 工具 | 工单领域事件事务后分发器 | `WorkOrderEventDTO`、`WorkOrderEventPublisher` | `TenantWorkOrderServiceImpl` |
+| [WorkOrderEventPublisher.java](../../core/src/main/java/com/fixguild/core/event/WorkOrderEventPublisher.java) | Support 工具 | 工单领域事件发布契约 | `WorkOrderEventDTO` | `LoggingWorkOrderEventPublisher`(实现)、等共 2 项 |
 
 #### 包 `com.fixguild.core.mapper`
 
@@ -760,17 +911,99 @@ flowchart LR
 
 | 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
 |---|---|---|---|---|
-| [CustomerMapper.java](../../core/src/main/java/com/fixguild/core/mapper/CustomerMapper.java) | Mapper | 客户档案 Mapper | `CustomerEntity`(继承/映射) | — |
-| [EquipmentMapper.java](../../core/src/main/java/com/fixguild/core/mapper/EquipmentMapper.java) | Mapper | 设备档案 Mapper | `EquipmentEntity`(继承/映射) | — |
-| [TechnicianMapper.java](../../core/src/main/java/com/fixguild/core/mapper/TechnicianMapper.java) | Mapper | 技师档案 Mapper | `TechnicianEntity`(继承/映射) | — |
-| [WorkOrderAttachmentMapper.java](../../core/src/main/java/com/fixguild/core/mapper/WorkOrderAttachmentMapper.java) | Mapper | 工单附件 Mapper | `WorkOrderAttachmentEntity`(继承/映射) | — |
-| [WorkOrderCommandMapper.java](../../core/src/main/java/com/fixguild/core/mapper/WorkOrderCommandMapper.java) | Mapper | 工单请求幂等记录 Mapper | `WorkOrderCommandEntity`(继承/映射) | — |
-| [WorkOrderDispatchMapper.java](../../core/src/main/java/com/fixguild/core/mapper/WorkOrderDispatchMapper.java) | Mapper | 派工记录 Mapper | `WorkOrderDispatchEntity`(继承/映射) | — |
-| [WorkOrderLogMapper.java](../../core/src/main/java/com/fixguild/core/mapper/WorkOrderLogMapper.java) | Mapper | 工单日志 Mapper | `WorkOrderLogEntity`(继承/映射) | — |
-| [WorkOrderMapper.java](../../core/src/main/java/com/fixguild/core/mapper/WorkOrderMapper.java) | Mapper | 工单 Mapper | `WorkOrderEntity`(继承/映射) | — |
-| [WorkOrderSeqMapper.java](../../core/src/main/java/com/fixguild/core/mapper/WorkOrderSeqMapper.java) | Mapper | 工单号序列 Mapper | `WorkOrderSeqEntity`(继承/映射) | — |
+| [CustomerMapper.java](../../core/src/main/java/com/fixguild/core/mapper/CustomerMapper.java) | Mapper | 客户档案 Mapper | `CustomerEntity`(继承/映射) | `TenantCustomerServiceImpl`、`TenantEquipmentServiceImpl`、`TenantWorkOrderServiceImpl`、`WorkOrderQuerySupport` |
+| [EquipmentMapper.java](../../core/src/main/java/com/fixguild/core/mapper/EquipmentMapper.java) | Mapper | 设备档案 Mapper | `EquipmentEntity`(继承/映射) | `TenantEquipmentServiceImpl`、`TenantWorkOrderServiceImpl`、`WorkOrderQuerySupport` |
+| [TechnicianMapper.java](../../core/src/main/java/com/fixguild/core/mapper/TechnicianMapper.java) | Mapper | 技师档案 Mapper | `TechnicianEntity`(继承/映射) | `TechnicianIdentityProviderImpl`、`TenantTechnicianServiceImpl`、`TenantWorkOrderServiceImpl`、`WorkOrderQuerySupport` |
+| [WorkOrderAttachmentMapper.java](../../core/src/main/java/com/fixguild/core/mapper/WorkOrderAttachmentMapper.java) | Mapper | 工单附件 Mapper | `WorkOrderAttachmentEntity`(继承/映射) | `TenantWorkOrderServiceImpl`、`WorkOrderQuerySupport` |
+| [WorkOrderCommandMapper.java](../../core/src/main/java/com/fixguild/core/mapper/WorkOrderCommandMapper.java) | Mapper | 工单请求幂等记录 Mapper | `WorkOrderCommandEntity`(继承/映射) | `WorkOrderCommandExecutor` |
+| [WorkOrderDispatchMapper.java](../../core/src/main/java/com/fixguild/core/mapper/WorkOrderDispatchMapper.java) | Mapper | 派工记录 Mapper | `WorkOrderDispatchEntity`(继承/映射) | `WorkOrderQuerySupport` |
+| [WorkOrderLogMapper.java](../../core/src/main/java/com/fixguild/core/mapper/WorkOrderLogMapper.java) | Mapper | 工单日志 Mapper | `WorkOrderLogEntity`(继承/映射) | `TenantWorkOrderServiceImpl`、`WorkOrderQuerySupport` |
+| [WorkOrderMapper.java](../../core/src/main/java/com/fixguild/core/mapper/WorkOrderMapper.java) | Mapper | 工单 Mapper | `WorkOrderEntity`(继承/映射) | `TenantTechnicianServiceImpl`、`TenantWorkOrderServiceImpl` |
+| [WorkOrderSeqMapper.java](../../core/src/main/java/com/fixguild/core/mapper/WorkOrderSeqMapper.java) | Mapper | 工单号序列 Mapper | `WorkOrderSeqEntity`(继承/映射) | `WorkOrderNoGenerator` |
 
-### 模块：`common` — common（公共基础设施）（25 个文件）
+#### 包 `com.fixguild.core.param`
+
+> 工单核心域接口入参（M3 持续扩展）
+
+| 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
+|---|---|---|---|---|
+| [CoreUidParam.java](../../core/src/main/java/com/fixguild/core/param/CoreUidParam.java) | Param 入参 | 业务 ID 通用请求参数 | — | `TenantCustomerController`、`TenantEquipmentController` |
+| [CustomerCreateParam.java](../../core/src/main/java/com/fixguild/core/param/CustomerCreateParam.java) | Param 入参 | 新增客户参数 | — | `TenantCustomerController`、`TenantCustomerService`、`TenantCustomerServiceImpl` |
+| [CustomerPageParam.java](../../core/src/main/java/com/fixguild/core/param/CustomerPageParam.java) | Param 入参 | 客户分页查询参数 | `PageParam`(继承/映射) | `TenantCustomerController`、`TenantCustomerService`、`TenantCustomerServiceImpl` |
+| [CustomerUpdateParam.java](../../core/src/main/java/com/fixguild/core/param/CustomerUpdateParam.java) | Param 入参 | 编辑客户参数 | — | `TenantCustomerController`、`TenantCustomerService`、`TenantCustomerServiceImpl` |
+| [EquipmentCreateParam.java](../../core/src/main/java/com/fixguild/core/param/EquipmentCreateParam.java) | Param 入参 | 新增设备参数 | — | `TenantEquipmentController`、`TenantEquipmentService`、`TenantEquipmentServiceImpl` |
+| [EquipmentPageParam.java](../../core/src/main/java/com/fixguild/core/param/EquipmentPageParam.java) | Param 入参 | 设备分页查询参数 | `PageParam`(继承/映射) | `TenantEquipmentController`、`TenantEquipmentService`、`TenantEquipmentServiceImpl` |
+| [EquipmentUpdateParam.java](../../core/src/main/java/com/fixguild/core/param/EquipmentUpdateParam.java) | Param 入参 | 编辑设备参数 | — | `TenantEquipmentController`、`TenantEquipmentService`、`TenantEquipmentServiceImpl` |
+| [TechnicianCreateParam.java](../../core/src/main/java/com/fixguild/core/param/TechnicianCreateParam.java) | Param 入参 | 新增技师参数 | — | `TenantTechnicianController`、`TenantTechnicianService`、`TenantTechnicianServiceImpl` |
+| [TechnicianPageParam.java](../../core/src/main/java/com/fixguild/core/param/TechnicianPageParam.java) | Param 入参 | 技师分页查询参数 | `PageParam`(继承/映射) | `TenantTechnicianController`、`TenantTechnicianService`、`TenantTechnicianServiceImpl` |
+| [TechnicianStatusParam.java](../../core/src/main/java/com/fixguild/core/param/TechnicianStatusParam.java) | Param 入参 | 技师状态变更参数 | — | `TenantTechnicianController`、`TenantTechnicianService`、`TenantTechnicianServiceImpl` |
+| [TechnicianUpdateParam.java](../../core/src/main/java/com/fixguild/core/param/TechnicianUpdateParam.java) | Param 入参 | 编辑技师参数 | — | `TenantTechnicianController`、`TenantTechnicianService`、`TenantTechnicianServiceImpl` |
+| [TechnicianWorkloadParam.java](../../core/src/main/java/com/fixguild/core/param/TechnicianWorkloadParam.java) | Param 入参 | 技师工作量查询参数 | — | `TenantTechnicianController`、`TenantTechnicianService`、`TenantTechnicianServiceImpl` |
+| [WorkOrderAttachmentParam.java](../../core/src/main/java/com/fixguild/core/param/WorkOrderAttachmentParam.java) | Param 入参 | 工单附件元数据入参 | — | `WorkOrderCreateParam`、`TenantWorkOrderServiceImpl` |
+| [WorkOrderCreateParam.java](../../core/src/main/java/com/fixguild/core/param/WorkOrderCreateParam.java) | Param 入参 | 租户端创建工单参数 | `WorkOrderAttachmentParam` | `TenantWorkOrderController`、`TenantWorkOrderService`、`TenantWorkOrderServiceImpl` |
+| [WorkOrderPageParam.java](../../core/src/main/java/com/fixguild/core/param/WorkOrderPageParam.java) | Param 入参 | 租户端工单分页查询参数 | `PageParam`(继承/映射) | `TenantWorkOrderController`、`TenantWorkOrderService`、`TenantWorkOrderServiceImpl` |
+| [WorkOrderUidParam.java](../../core/src/main/java/com/fixguild/core/param/WorkOrderUidParam.java) | Param 入参 | 工单业务 ID 请求参数 | — | `TenantWorkOrderController` |
+| [WorkOrderUpdateParam.java](../../core/src/main/java/com/fixguild/core/param/WorkOrderUpdateParam.java) | Param 入参 | 租户端编辑工单参数 | — | `TenantWorkOrderController`、`TenantWorkOrderService`、`TenantWorkOrderServiceImpl` |
+
+#### 包 `com.fixguild.core.service.common.impl`
+
+> com.fixguild.core.service.common.impl 包
+
+| 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
+|---|---|---|---|---|
+| [TechnicianIdentityProviderImpl.java](../../core/src/main/java/com/fixguild/core/service/common/impl/TechnicianIdentityProviderImpl.java) | Service 实现 | 技师身份跨模块提供者实现 | `TechnicianMapper`、`ITechnicianIdentityProvider`(实现)、等共 4 项 | — |
+
+#### 包 `com.fixguild.core.service.tenant`
+
+> com.fixguild.core.service.tenant 包
+
+| 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
+|---|---|---|---|---|
+| [TenantCustomerService.java](../../core/src/main/java/com/fixguild/core/service/tenant/TenantCustomerService.java) | Service 接口 | 租户端客户档案管理服务 | `PageResult`、`BusinessException`、`CustomerCreateParam`、`CustomerPageParam`、`CustomerUpdateParam`、等共 6 项 | `TenantCustomerController`、`TenantCustomerServiceImpl`(实现) |
+| [TenantEquipmentService.java](../../core/src/main/java/com/fixguild/core/service/tenant/TenantEquipmentService.java) | Service 接口 | 租户端设备档案管理服务 | `PageResult`、`BusinessException`、`EquipmentCreateParam`、`EquipmentPageParam`、`EquipmentUpdateParam`、等共 6 项 | `TenantEquipmentController`、`TenantEquipmentServiceImpl`(实现) |
+| [TenantTechnicianService.java](../../core/src/main/java/com/fixguild/core/service/tenant/TenantTechnicianService.java) | Service 接口 | 租户端技师档案管理服务 | `PageResult`、`BusinessException`、`TechnicianCreateParam`、`TechnicianPageParam`、`TechnicianStatusParam`、等共 9 项 | `TenantTechnicianController`、`TenantTechnicianServiceImpl`(实现) |
+| [TenantWorkOrderService.java](../../core/src/main/java/com/fixguild/core/service/tenant/TenantWorkOrderService.java) | Service 接口 | 租户端工单管理服务 | `PageResult`、`WorkOrderCreateParam`、`WorkOrderPageParam`、`WorkOrderUpdateParam`、`WorkOrderCreateVO`、等共 7 项 | `TenantWorkOrderController`、`TenantWorkOrderServiceImpl`(实现) |
+
+#### 包 `com.fixguild.core.service.tenant.impl`
+
+> com.fixguild.core.service.tenant.impl 包
+
+| 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
+|---|---|---|---|---|
+| [TenantCustomerServiceImpl.java](../../core/src/main/java/com/fixguild/core/service/tenant/impl/TenantCustomerServiceImpl.java) | Service 实现 | 租户端客户档案管理服务实现 | `CustomerMapper`、`TenantCustomerService`(实现)、`TenantContext`、等共 12 项 | — |
+| [TenantEquipmentServiceImpl.java](../../core/src/main/java/com/fixguild/core/service/tenant/impl/TenantEquipmentServiceImpl.java) | Service 实现 | 租户端设备档案管理服务实现 | `EquipmentMapper`、`CustomerMapper`、`TenantEquipmentService`(实现)、`TenantContext`、等共 15 项 | — |
+| [TenantTechnicianServiceImpl.java](../../core/src/main/java/com/fixguild/core/service/tenant/impl/TenantTechnicianServiceImpl.java) | Service 实现 | 租户端技师档案管理服务实现 | `TechnicianMapper`、`WorkOrderMapper`、`IUserAccountProvider`、`TenantTechnicianService`(实现)、`LoginContext`、等共 23 项 | — |
+| [TenantWorkOrderServiceImpl.java](../../core/src/main/java/com/fixguild/core/service/tenant/impl/TenantWorkOrderServiceImpl.java) | Service 实现 | 租户端工单管理服务实现 | `WorkOrderMapper`、`WorkOrderLogMapper`、`WorkOrderAttachmentMapper`、`CustomerMapper`、`EquipmentMapper`、等共 43 项 | — |
+
+#### 包 `com.fixguild.core.support`
+
+> com.fixguild.core.support 包
+
+| 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
+|---|---|---|---|---|
+| [WorkOrderCommandExecutor.java](../../core/src/main/java/com/fixguild/core/support/WorkOrderCommandExecutor.java) | Support 工具 | 工单写命令两阶段幂等执行器 | `WorkOrderCommandMapper`、等共 6 项 | `TenantWorkOrderServiceImpl` |
+| [WorkOrderNoGenerator.java](../../core/src/main/java/com/fixguild/core/support/WorkOrderNoGenerator.java) | Support 工具 | 工单号生成器 | `WorkOrderSeqMapper`、等共 4 项 | `TenantWorkOrderServiceImpl` |
+| [WorkOrderQuerySupport.java](../../core/src/main/java/com/fixguild/core/support/WorkOrderQuerySupport.java) | Support 工具 | 工单查询视图组装支撑类（`@IgnoreTenant`） | `CustomerMapper`、`EquipmentMapper`、`TechnicianMapper`、`WorkOrderLogMapper`、`WorkOrderAttachmentMapper`、等共 21 项 | `TenantWorkOrderServiceImpl`、`IgnoreTenantAspect`(AOP) |
+| [WorkOrderRequestIdResolver.java](../../core/src/main/java/com/fixguild/core/support/WorkOrderRequestIdResolver.java) | Support 工具 | 工单写命令请求幂等 ID 解析器 | `ErrorCode`、`BusinessException` | `TenantWorkOrderServiceImpl` |
+
+#### 包 `com.fixguild.core.vo`
+
+> 工单核心域接口出参（M3 持续扩展）
+
+| 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
+|---|---|---|---|---|
+| [CustomerVO.java](../../core/src/main/java/com/fixguild/core/vo/CustomerVO.java) | VO / DTO | 客户档案视图对象 | — | `TenantCustomerController`、`TenantCustomerService`、`TenantCustomerServiceImpl`、`WorkOrderQuerySupport`、`WorkOrderDetailVO` |
+| [EquipmentVO.java](../../core/src/main/java/com/fixguild/core/vo/EquipmentVO.java) | VO / DTO | 设备档案视图对象 | — | `TenantEquipmentController`、`TenantEquipmentService`、`TenantEquipmentServiceImpl`、`WorkOrderQuerySupport`、`WorkOrderDetailVO` |
+| [TechnicianVO.java](../../core/src/main/java/com/fixguild/core/vo/TechnicianVO.java) | VO / DTO | 技师档案视图对象 | — | `TenantTechnicianController`、`TenantTechnicianService`、`TenantTechnicianServiceImpl`、`WorkOrderQuerySupport`、`WorkOrderDetailVO` |
+| [TechnicianWorkloadVO.java](../../core/src/main/java/com/fixguild/core/vo/TechnicianWorkloadVO.java) | VO / DTO | 技师工作量视图对象 | — | `TenantTechnicianController`、`TenantTechnicianService`、`TenantTechnicianServiceImpl` |
+| [WorkOrderAttachmentVO.java](../../core/src/main/java/com/fixguild/core/vo/WorkOrderAttachmentVO.java) | VO / DTO | 工单附件元数据视图对象 | — | `WorkOrderQuerySupport`、`WorkOrderDetailVO` |
+| [WorkOrderCreateVO.java](../../core/src/main/java/com/fixguild/core/vo/WorkOrderCreateVO.java) | VO / DTO | 创建工单响应视图 | — | `TenantWorkOrderController`、`TenantWorkOrderService`、`TenantWorkOrderServiceImpl` |
+| [WorkOrderDetailVO.java](../../core/src/main/java/com/fixguild/core/vo/WorkOrderDetailVO.java) | VO / DTO | 工单详情视图对象 | `WorkOrderVO`(继承/映射)、等共 7 项 | `TenantWorkOrderController`、`TenantWorkOrderService`、`TenantWorkOrderServiceImpl`、`WorkOrderQuerySupport` |
+| [WorkOrderDispatchVO.java](../../core/src/main/java/com/fixguild/core/vo/WorkOrderDispatchVO.java) | VO / DTO | 工单派工记录视图对象 | — | `WorkOrderQuerySupport`、`WorkOrderDetailVO` |
+| [WorkOrderLogVO.java](../../core/src/main/java/com/fixguild/core/vo/WorkOrderLogVO.java) | VO / DTO | 工单时间线日志视图对象 | — | `WorkOrderQuerySupport`、`WorkOrderDetailVO` |
+| [WorkOrderVO.java](../../core/src/main/java/com/fixguild/core/vo/WorkOrderVO.java) | VO / DTO | 工单列表视图对象 | — | `WorkOrderDetailVO`(继承/映射)、等共 5 项 |
+
+### 模块：`common` — common（公共基础设施）（30 个文件）
 
 #### 包 `com.fixguild.common.annotation`
 
@@ -786,7 +1019,7 @@ flowchart LR
 
 | 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
 |---|---|---|---|---|
-| [IgnoreTenantAspect.java](../../common/src/main/java/com/fixguild/common/aspect/IgnoreTenantAspect.java) | 拦截/AOP/配置 | @IgnoreTenant 切面：方法执行期间关闭租户过滤，结束后恢复原状态（`@IgnoreTenant`） | `PlatformTenantServiceImpl`(AOP)、`TenantProvisionServiceImpl`(AOP)、`IgnoreTenant`(AOP)、`TenantContext` | — |
+| [IgnoreTenantAspect.java](../../common/src/main/java/com/fixguild/common/aspect/IgnoreTenantAspect.java) | 拦截/AOP/配置 | @IgnoreTenant 切面：方法执行期间关闭租户过滤，结束后恢复原状态（`@IgnoreTenant`） | `PlatformTenantServiceImpl`(AOP)、`TenantProvisionServiceImpl`(AOP)、`WorkOrderQuerySupport`(AOP)、`DataScope`(AOP)、`IgnoreTenant`(AOP)、等共 6 项 | — |
 
 #### 包 `com.fixguild.common.auth`
 
@@ -794,10 +1027,10 @@ flowchart LR
 
 | 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
 |---|---|---|---|---|
-| [AuthConstants.java](../../common/src/main/java/com/fixguild/common/auth/AuthConstants.java) | 枚举/基类/异常 | 登录与鉴权相关常量 | — | `SaTokenAuthInterceptor`(运行时)、等共 2 项 |
+| [AuthConstants.java](../../common/src/main/java/com/fixguild/common/auth/AuthConstants.java) | 枚举/基类/异常 | 登录与鉴权相关常量 | — | `SaTokenAuthInterceptor`(运行时)、等共 3 项 |
 | [AuthWhitelist.java](../../common/src/main/java/com/fixguild/common/auth/AuthWhitelist.java) | 拦截/AOP/配置 | 鉴权白名单 | `DocRedirectController`(运行时)、`HealthController`(运行时)、`PlatformLoginController`(运行时)、`TechnicianLoginController`(运行时)、`TenantLoginController`(运行时) | `SaTokenAuthInterceptor` |
-| [LoginContext.java](../../common/src/main/java/com/fixguild/common/auth/LoginContext.java) | 拦截/AOP/配置 | 当前请求登录用户上下文 | `LoginUser` | `CurrentUserController`、`StpInterfaceImpl`、`TenantProvisionServiceImpl`、`TenantRoleServiceImpl`、`TenantUserServiceImpl`、等共 7 项 |
-| [LoginUser.java](../../common/src/main/java/com/fixguild/common/auth/LoginUser.java) | 枚举/基类/异常 | 当前请求的登录用户信息 | — | `SaTokenAuthInterceptor`(运行时)、等共 8 项 |
+| [LoginContext.java](../../common/src/main/java/com/fixguild/common/auth/LoginContext.java) | 拦截/AOP/配置 | 当前请求登录用户上下文 | `ErrorCode`、`BusinessException`、`LoginUser` | `CurrentUserController`、`StpInterfaceImpl`、`TenantProvisionServiceImpl`、`TenantRoleServiceImpl`、`TenantUserServiceImpl`、等共 9 项 |
+| [LoginUser.java](../../common/src/main/java/com/fixguild/common/auth/LoginUser.java) | 枚举/基类/异常 | 当前请求的登录用户信息 | — | `SaTokenAuthInterceptor`(运行时)、等共 9 项 |
 
 #### 包 `com.fixguild.common.config`
 
@@ -807,7 +1040,7 @@ flowchart LR
 |---|---|---|---|---|
 | [MyBatisFlexConfig.java](../../common/src/main/java/com/fixguild/common/config/MyBatisFlexConfig.java) | 拦截/AOP/配置 | MyBatis-Flex 全局配置 | `AuditFieldListener`、`MyTenantFactory`(运行时) | `WebApplication`(运行时) |
 | [OpenApiConfig.java](../../common/src/main/java/com/fixguild/common/config/OpenApiConfig.java) | 拦截/AOP/配置 | OpenAPI 文档信息与鉴权请求头 | — | `WebApplication`(运行时) |
-| [SaTokenConfig.java](../../common/src/main/java/com/fixguild/common/config/SaTokenConfig.java) | 拦截/AOP/配置 | Sa-Token 拦截器配置 | `SaTokenAuthInterceptor`、`StpInterfaceImpl`(运行时)、`PlatformTenantController`(AOP)、`TenantMenuController`(AOP)、`TenantRoleController`(AOP)、等共 6 项 | `WebApplication`(运行时) |
+| [SaTokenConfig.java](../../common/src/main/java/com/fixguild/common/config/SaTokenConfig.java) | 拦截/AOP/配置 | Sa-Token 拦截器配置 | `SaTokenAuthInterceptor`、`StpInterfaceImpl`(运行时)、`PlatformTenantController`(AOP)、`TenantMenuController`(AOP)、`TenantRoleController`(AOP)、等共 10 项 | `WebApplication`(运行时) |
 
 #### 包 `com.fixguild.common.domain`
 
@@ -816,10 +1049,19 @@ flowchart LR
 | 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
 |---|---|---|---|---|
 | [BaseEntity.java](../../common/src/main/java/com/fixguild/common/domain/BaseEntity.java) | 枚举/基类/异常 | 实体基类：所有业务表统一字段 | — | `SysMenuEntity`(继承/映射)、`SysTenantEntity`(继承/映射)、`TenantEntity`(继承/映射)、等共 4 项 |
-| [CommonResponse.java](../../common/src/main/java/com/fixguild/common/domain/CommonResponse.java) | 枚举/基类/异常 | 统一 API 响应 | `ErrorCode`、`TraceIdFilter` | `GlobalExceptionHandler`(运行时)、等共 10 项 |
-| [PageParam.java](../../common/src/main/java/com/fixguild/common/domain/PageParam.java) | 枚举/基类/异常 | 分页请求基类 | — | `PlatformTenantPageParam`(继承/映射)、`TenantRolePageParam`(继承/映射)、`TenantUserPageParam`(继承/映射) |
-| [PageResult.java](../../common/src/main/java/com/fixguild/common/domain/PageResult.java) | 枚举/基类/异常 | 统一分页响应，避免直接暴露 MyBatis-Flex Page 的字段命名 | — | `PlatformTenantController`、`TenantRoleController`、`TenantUserController`、`PlatformTenantService`、`PlatformTenantServiceImpl`、等共 9 项 |
+| [CommonResponse.java](../../common/src/main/java/com/fixguild/common/domain/CommonResponse.java) | 枚举/基类/异常 | 统一 API 响应 | `ErrorCode`、`TraceIdFilter` | `GlobalExceptionHandler`(运行时)、等共 14 项 |
+| [PageParam.java](../../common/src/main/java/com/fixguild/common/domain/PageParam.java) | 枚举/基类/异常 | 分页请求基类 | — | `PlatformTenantPageParam`(继承/映射)、`TenantRolePageParam`(继承/映射)、`TenantUserPageParam`(继承/映射)、`CustomerPageParam`(继承/映射)、`EquipmentPageParam`(继承/映射)、等共 7 项 |
+| [PageResult.java](../../common/src/main/java/com/fixguild/common/domain/PageResult.java) | 枚举/基类/异常 | 统一分页响应，避免直接暴露 MyBatis-Flex Page 的字段命名 | — | `PlatformTenantController`、`TenantRoleController`、`TenantUserController`、`PlatformTenantService`、`PlatformTenantServiceImpl`、等共 21 项 |
 | [TenantEntity.java](../../common/src/main/java/com/fixguild/common/domain/TenantEntity.java) | 枚举/基类/异常 | 带租户字段的实体基类 | `BaseEntity`(继承/映射) | `SysRoleEntity`(继承/映射)、`SysUserEntity`(继承/映射)、`CustomerEntity`(继承/映射)、`EquipmentEntity`(继承/映射)、`TechnicianEntity`(继承/映射)、等共 7 项 |
+
+#### 包 `com.fixguild.common.dto`
+
+> com.fixguild.common.dto 包
+
+| 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
+|---|---|---|---|---|
+| [TechnicianIdentityDTO.java](../../common/src/main/java/com/fixguild/common/dto/TechnicianIdentityDTO.java) | VO / DTO | 技师身份摘要，供跨模块解析技师登录态绑定信息 | — | `AuthServiceImpl`、`LoginServiceImpl`、`TechnicianIdentityProviderImpl`、`ITechnicianIdentityProvider` |
+| [UserAccountSummaryDTO.java](../../common/src/main/java/com/fixguild/common/dto/UserAccountSummaryDTO.java) | VO / DTO | 用户账号摘要，供 core 等业务模块校验和展示绑定的登录账号 | — | `UserAccountProviderImpl`、`TenantTechnicianServiceImpl`、`IUserAccountProvider` |
 
 #### 包 `com.fixguild.common.enums`
 
@@ -827,10 +1069,11 @@ flowchart LR
 
 | 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
 |---|---|---|---|---|
-| [ClientCode.java](../../common/src/main/java/com/fixguild/common/enums/ClientCode.java) | 枚举/基类/异常 | 登录端 | — | `CurrentUserController`、`TenantMenuController`、`LoginAttemptGuard`、`LoginRecordService`、`LoginRecordServiceImpl`、等共 12 项 |
-| [EnableStatus.java](../../common/src/main/java/com/fixguild/common/enums/EnableStatus.java) | 枚举/基类/异常 | 通用启停状态 | — | `AuthServiceImpl`、`LoginServiceImpl`、`CurrentUserServiceImpl`、`PlatformTenantServiceImpl`、`TenantMenuServiceImpl`、等共 8 项 |
-| [ErrorCode.java](../../common/src/main/java/com/fixguild/common/enums/ErrorCode.java) | 枚举/基类/异常 | 统一错误码 | — | `GlobalExceptionHandler`(运行时)、等共 14 项 |
-| [YesNo.java](../../common/src/main/java/com/fixguild/common/enums/YesNo.java) | 枚举/基类/异常 | 通用是否标记 | — | `TenantProvisionServiceImpl`、`TenantRoleServiceImpl` |
+| [ClientCode.java](../../common/src/main/java/com/fixguild/common/enums/ClientCode.java) | 枚举/基类/异常 | 登录端 | — | `CurrentUserController`、`TenantMenuController`、`LoginAttemptGuard`、`LoginRecordService`、`AuthServiceImpl`、等共 14 项 |
+| [DataScope.java](../../common/src/main/java/com/fixguild/common/enums/DataScope.java) | 枚举/基类/异常 | 角色数据范围（`@IgnoreTenant`） | — | `IgnoreTenantAspect`(AOP)、等共 4 项 |
+| [EnableStatus.java](../../common/src/main/java/com/fixguild/common/enums/EnableStatus.java) | 枚举/基类/异常 | 通用启停状态 | — | `AuthServiceImpl`、`LoginServiceImpl`、`CurrentUserServiceImpl`、`PlatformTenantServiceImpl`、`TenantMenuServiceImpl`、等共 12 项 |
+| [ErrorCode.java](../../common/src/main/java/com/fixguild/common/enums/ErrorCode.java) | 枚举/基类/异常 | 统一错误码 | — | `GlobalExceptionHandler`(运行时)、等共 22 项 |
+| [YesNo.java](../../common/src/main/java/com/fixguild/common/enums/YesNo.java) | 枚举/基类/异常 | 通用是否标记 | — | `TenantProvisionServiceImpl`、`TenantRoleServiceImpl`、`TenantWorkOrderServiceImpl` |
 
 #### 包 `com.fixguild.common.exception`
 
@@ -838,7 +1081,7 @@ flowchart LR
 
 | 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
 |---|---|---|---|---|
-| [BusinessException.java](../../common/src/main/java/com/fixguild/common/exception/BusinessException.java) | 枚举/基类/异常 | 业务异常 | `ErrorCode` | `GlobalExceptionHandler`(运行时)、等共 19 项 |
+| [BusinessException.java](../../common/src/main/java/com/fixguild/common/exception/BusinessException.java) | 枚举/基类/异常 | 业务异常 | `ErrorCode` | `GlobalExceptionHandler`(运行时)、等共 30 项 |
 | [GlobalExceptionHandler.java](../../common/src/main/java/com/fixguild/common/exception/GlobalExceptionHandler.java) | 拦截/AOP/配置 | 全局异常处理 | `CommonResponse`(运行时)、`ErrorCode`(运行时)、`BusinessException`(运行时) | — |
 
 #### 包 `com.fixguild.common.filter`
@@ -847,7 +1090,7 @@ flowchart LR
 
 | 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
 |---|---|---|---|---|
-| [TraceIdFilter.java](../../common/src/main/java/com/fixguild/common/filter/TraceIdFilter.java) | 拦截/AOP/配置 | 为每个请求生成 traceId，写入 MDC 和响应头 | `SaTokenAuthInterceptor`(运行时) | `WebApplication`(运行时)、等共 2 项 |
+| [TraceIdFilter.java](../../common/src/main/java/com/fixguild/common/filter/TraceIdFilter.java) | 拦截/AOP/配置 | 为每个请求生成 traceId，写入 MDC 和响应头 | `SaTokenAuthInterceptor`(运行时) | `WebApplication`(运行时)、等共 3 项 |
 
 #### 包 `com.fixguild.common.interceptor`
 
@@ -865,6 +1108,15 @@ flowchart LR
 |---|---|---|---|---|
 | [AuditFieldListener.java](../../common/src/main/java/com/fixguild/common/listener/AuditFieldListener.java) | 拦截/AOP/配置 | 审计字段填充：createBy/updateBy/createTime/updateTime/isDelete | `LoginContext`、等共 2 项 | `MyBatisFlexConfig` |
 
+#### 包 `com.fixguild.common.provider`
+
+> com.fixguild.common.provider 包
+
+| 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
+|---|---|---|---|---|
+| [ITechnicianIdentityProvider.java](../../common/src/main/java/com/fixguild/common/provider/ITechnicianIdentityProvider.java) | Support 工具 | 技师身份跨模块提供者 | `TechnicianIdentityDTO` | `TechnicianIdentityProviderImpl`(实现)、等共 3 项 |
+| [IUserAccountProvider.java](../../common/src/main/java/com/fixguild/common/provider/IUserAccountProvider.java) | Support 工具 | 用户账号跨模块提供者 | `UserAccountSummaryDTO` | `TenantTechnicianServiceImpl`、`UserAccountProviderImpl`(实现) |
+
 #### 包 `com.fixguild.common.tenant`
 
 > 多租户基础设施：TenantContext 线程上下文与 MyTenantFactory 自动拼接 tenant_id 条件
@@ -872,4 +1124,4 @@ flowchart LR
 | 文件 | 分层 | 职责说明 | 主要调用 / 依赖 | 被调用 / 引用 |
 |---|---|---|---|---|
 | [MyTenantFactory.java](../../common/src/main/java/com/fixguild/common/tenant/MyTenantFactory.java) | 拦截/AOP/配置 | MyBatis-Flex 多租户工厂 | `TenantContext`(运行时) | `MyBatisFlexConfig`(运行时) |
-| [TenantContext.java](../../common/src/main/java/com/fixguild/common/tenant/TenantContext.java) | 拦截/AOP/配置 | 当前线程的租户上下文 | `ErrorCode`、`BusinessException` | `MyTenantFactory`(运行时)、`TenantRoleServiceImpl`、`TenantUserServiceImpl`、`IgnoreTenantAspect`、`SaTokenAuthInterceptor` |
+| [TenantContext.java](../../common/src/main/java/com/fixguild/common/tenant/TenantContext.java) | 拦截/AOP/配置 | 当前线程的租户上下文 | `ErrorCode`、`BusinessException` | `MyTenantFactory`(运行时)、`TenantRoleServiceImpl`、`TenantUserServiceImpl`、`TenantCustomerServiceImpl`、`TenantEquipmentServiceImpl`、等共 9 项 |

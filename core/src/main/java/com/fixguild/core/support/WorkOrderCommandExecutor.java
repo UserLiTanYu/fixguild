@@ -17,6 +17,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDateTime;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
@@ -87,6 +88,32 @@ public class WorkOrderCommandExecutor {
                          WorkOrderAction action,
                          Class<T> resultType,
                          Supplier<CommandExecutionResult<T>> businessOperation) {
+        return execute(tenantId, requestId, action, resultType, null, ignored -> businessOperation.get());
+    }
+
+    /**
+     * 在幂等保护、事务前准备与主事务边界内执行工单写命令。
+     *
+     * <p>适用于需要先在独立短事务获取资源（如工单号序列）再进入主事务落库的场景，
+     * 避免外层主事务与内层 {@code REQUIRES_NEW} 同时占用两条数据库连接引发高并发连接池饥饿；
+     * 若命中 {@code SUCCESS} 重放则不会触发 {@code beforeTransaction}。</p>
+     *
+     * @param tenantId          当前租户编码
+     * @param requestId         请求幂等 ID
+     * @param action            命令动作
+     * @param resultType        返回结果类型，无返回体时传 {@code Void.class}
+     * @param beforeTransaction 主事务前准备逻辑，可为空
+     * @param businessOperation 业务主事务写逻辑
+     * @param <P>               准备阶段输出类型
+     * @param <T>               响应数据类型
+     * @return 命令执行结果（首次结果或成功重放结果）
+     */
+    public <P, T> T execute(String tenantId,
+                            String requestId,
+                            WorkOrderAction action,
+                            Class<T> resultType,
+                            Supplier<P> beforeTransaction,
+                            Function<P, CommandExecutionResult<T>> businessOperation) {
         ClaimOutcome<T> claim = claimOrReplay(tenantId, requestId, action, resultType);
         if (claim.replayed()) {
             log.info("工单命令命中幂等重放: tenantId={}, requestId={}, action={}",
@@ -96,8 +123,9 @@ public class WorkOrderCommandExecutor {
 
         Long commandId = claim.commandId();
         try {
+            P prepared = beforeTransaction == null ? null : beforeTransaction.get();
             return requiredTx.execute(status -> {
-                CommandExecutionResult<T> result = businessOperation.get();
+                CommandExecutionResult<T> result = businessOperation.apply(prepared);
                 Long orderId = result == null ? null : result.orderId();
                 T payload = result == null ? null : result.payload();
                 String resultJson = serializePayload(payload);
